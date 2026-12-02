@@ -4,7 +4,9 @@ from typing import Any
 import httpx
 
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
-from scout.vacancy_ingestion.adapters.workable.workable_job_mapper import map_workable_job
+from scout.vacancy_ingestion.adapters.workable.workable_job_mapper import (
+    map_workable_job,
+)
 from scout.vacancy_ingestion.adapters.workable.workable_public_jobs_client import (
     WorkablePublicJobsClient,
 )

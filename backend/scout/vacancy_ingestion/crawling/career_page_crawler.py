@@ -3,7 +3,9 @@ from datetime import timedelta
 from crawlee import ConcurrencySettings
 from crawlee.crawlers import HttpCrawler, HttpCrawlingContext
 
-from scout.vacancy_ingestion.crawling.career_page_observation import CareerPageCrawlResult
+from scout.vacancy_ingestion.crawling.career_page_observation import (
+    CareerPageCrawlResult,
+)
 
 from scout.vacancy_ingestion.crawling.career_page_observer import observe_page
 from scout.vacancy_ingestion.crawling.career_page_url_validation import (

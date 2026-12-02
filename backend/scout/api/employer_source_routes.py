@@ -14,7 +14,10 @@ from scout.api.employer_api_dependencies import (
     get_employer_service,
     get_employer_source_update_service,
 )
-from scout.vacancy_ingestion.adapter_registry import RegistryValidationError, validate_source_config
+from scout.vacancy_ingestion.adapter_registry import (
+    RegistryValidationError,
+    validate_source_config,
+)
 
 router = APIRouter()
 

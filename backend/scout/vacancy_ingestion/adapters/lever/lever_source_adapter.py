@@ -7,7 +7,9 @@ from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterRes
 from scout.vacancy_ingestion.adapters.lever.lever_postings_client import (
     LeverPostingsClient,
 )
-from scout.vacancy_ingestion.adapters.lever.lever_vacancy_mapper import map_lever_posting
+from scout.vacancy_ingestion.adapters.lever.lever_vacancy_mapper import (
+    map_lever_posting,
+)
 
 
 class LeverSourceAdapter:

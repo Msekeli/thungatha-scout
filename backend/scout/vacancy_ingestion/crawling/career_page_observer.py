@@ -8,7 +8,9 @@ from scout.vacancy_ingestion.crawling.career_page_fingerprint import (
     fingerprint_platform,
     parse_job_postings,
 )
-from scout.vacancy_ingestion.crawling.career_page_observation import CareerPageObservation
+from scout.vacancy_ingestion.crawling.career_page_observation import (
+    CareerPageObservation,
+)
 
 
 def observe_page(

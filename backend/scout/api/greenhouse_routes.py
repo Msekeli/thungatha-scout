@@ -6,7 +6,9 @@ import httpx
 from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_career_site_discovery import (
     discover_greenhouse,
 )
-from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_adapter import GreenhouseAdapter
+from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_adapter import (
+    GreenhouseAdapter,
+)
 from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_contracts import (
     GreenhouseUrlError,
     parse_board_token,

@@ -89,7 +89,9 @@ class CareerPageExtractionService:
             f"Matched registered {source['adapter_key']} source; delegated extraction.",
             True,
         )
-        from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
+        from scout.vacancy_ingestion.source_extraction_service import (
+            SourceExtractionService,
+        )
 
         return await SourceExtractionService(
             self._connection_factory, self._adapter_factories

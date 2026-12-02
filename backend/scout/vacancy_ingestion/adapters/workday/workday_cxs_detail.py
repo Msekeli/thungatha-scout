@@ -4,7 +4,9 @@ from typing import Any
 import httpx
 
 from scout.vacancy_ingestion.adapters.workday.workday_config import workday_cxs_base_url
-from scout.vacancy_ingestion.adapters.workday.workday_contracts import WorkdayDetailResult
+from scout.vacancy_ingestion.adapters.workday.workday_contracts import (
+    WorkdayDetailResult,
+)
 from scout.vacancy_ingestion.adapters.workday.workday_response_mapper import (
     map_detail_response,
 )
