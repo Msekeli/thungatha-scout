@@ -2,8 +2,8 @@
 
 **Branch:** dev  
 **Reviewed:** 2 December 2026  
-**Tree:** 566 paths; recursive Git tree retrieval reported truncated=false  
-**Status:** Stage 1 move completed on dev
+**Tree:** 624 entries (565 files, 59 directories); recursive Git tree retrieval reported truncated=false  
+**Status:** Target structure reviewed; Stage 1 move completed; AI cache modules added within the approved AI domain
 
 ## Current structure assessment
 
@@ -30,6 +30,9 @@ Retain the existing top-level and domain-oriented structure. Keep the shared pro
 - ai_runtime.py: bounded execution, validation, fallback and metadata.
 - provider_registry.py: provider selection/ordering.
 - provider_adapters/: SDK/HTTP-specific implementations only.
+- ai_cache.py: provider-neutral typed cache protocol and bounded in-memory adapter.
+- ai_cache_keys.py: task, prompt/schema version and input/context cache identity.
+- postgres_ai_cache.py: Scout PostgreSQL adapter for the existing AI cache table.
 
 Keep feature prompts, schemas, and output transformations with their owning domain:
 
@@ -44,7 +47,7 @@ Keep feature prompts, schemas, and output transformations with their owning doma
 | ----- | ------------------------------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | 1     | backend/scout/ai/vacancy_description_provider.py | backend/scout/vacancy_ingestion/vacancy_description_ai_provider.py | This is a vacancy-specific wrapper around AIRequest/execute_ai_request, not a generic runtime or provider adapter. Keep generic runtime concerns in scout/ai and feature invocation beside vacancy enrichment. | Updated vacancy_ai_enrichment.py and documentation references; no test imports referenced the old module. |
 
-No other file moves are proposed at this stage. In particular, keep employer-branding AI modules in employer_branding, keep provider adapters in ai/provider_adapters, and retain existing diagnostic and maintenance paths.
+No other file moves are proposed at this stage. The added cache contract and adapters are placed inside the existing AI domain because they are provider-independent infrastructure; employer-specific prompts and policy remain in employer_branding and vacancy_ingestion. Keep provider adapters in ai/provider_adapters, and retain existing diagnostic and maintenance paths.
 
 ## Compatibility and verification gates
 
@@ -69,4 +72,4 @@ Do not reorganize extraction-run API, persistence or frontend state as part of t
 
 ## Review decision
 
-The user approved Stage 1 on 2 December 2026. The single file move is complete on dev. Proceed with extraction-run coordinator work only in its own checkpoint; do not combine it with further structure changes.
+The user approved Stage 1 on 2 December 2026. The single file move is complete on dev. The complete recursive tree was rechecked on 3 December (624 entries, 565 files, 59 directories); no additional path moves are justified by the current ownership boundaries. The shared AI cache contract and storage adapters were added under backend/scout/ai without moving existing feature modules. Proceed with extraction-run coordinator work only in its own checkpoint; do not combine it with cosmetic structure changes.
