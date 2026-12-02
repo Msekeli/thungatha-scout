@@ -20,7 +20,7 @@ class Settings(BaseSettings):
         default="", validation_alias="AI_ENABLED_PROVIDERS"
     )
     ai_primary_provider: Literal["ollama", "gemini", "groq"] = Field(
-        default="groq",
+        default="ollama",
         validation_alias=AliasChoices(
             "AI_PROVIDER", "AI_DEFAULT_PROVIDER", "AI_PRIMARY_PROVIDER"
         ),
