@@ -26,20 +26,26 @@ export function useExtractionBatchOperations(options: Options) {
     }
   }, [applyBatch, batch, onError]);
 
-  const runAction = useCallback(async (action: "pause" | "resume" | "cancel") => {
-    if (!batch) return;
-    setActionPending(action);
-    try {
-      const next = action === "pause" ? await scoutApi.pauseExtractionBatch(batch.id)
-        : action === "resume" ? await scoutApi.resumeExtractionBatch(batch.id)
-        : await scoutApi.cancelExtractionBatch(batch.id);
-      await applyBatch(next);
-    } catch (error) {
-      onError(error instanceof Error ? error.message : `Could not ${action} extraction.`);
-    } finally {
-      setActionPending(null);
-    }
-  }, [applyBatch, batch, onError]);
+  const runAction = useCallback(
+    async (action: "pause" | "resume" | "cancel") => {
+      if (!batch) return;
+      setActionPending(action);
+      try {
+        const next =
+          action === "pause"
+            ? await scoutApi.pauseExtractionBatch(batch.id)
+            : action === "resume"
+              ? await scoutApi.resumeExtractionBatch(batch.id)
+              : await scoutApi.cancelExtractionBatch(batch.id);
+        await applyBatch(next);
+      } catch (error) {
+        onError(error instanceof Error ? error.message : `Could not ${action} extraction.`);
+      } finally {
+        setActionPending(null);
+      }
+    },
+    [applyBatch, batch, onError],
+  );
 
   return {
     batch,

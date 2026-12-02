@@ -19,27 +19,37 @@ export function useExtractionBatchPolling(options: Options) {
   const [batch, setBatch] = useState<ExtractionBatch | null>(null);
   const completedId = useRef<string | null>(null);
 
-  const applyBatch = useCallback(async (next: ExtractionBatch) => {
-    setBatch(next);
-    setExtracting(isExtractionBatchActive(next) && next.state !== "paused");
-    if (!isExtractionBatchActive(next) && completedId.current !== next.id) {
-      completedId.current = next.id;
-      await loadWorkspace();
-      onNotice(
-        `Run ${next.state}: ${next.successful_sources}/${next.source_count} sources succeeded; ` +
-        `${next.vacancies_added} added, ${next.vacancies_missing} missing.`,
-      );
-    }
-  }, [loadWorkspace, onNotice, setExtracting]);
+  const applyBatch = useCallback(
+    async (next: ExtractionBatch) => {
+      setBatch(next);
+      setExtracting(isExtractionBatchActive(next) && next.state !== "paused");
+      if (!isExtractionBatchActive(next) && completedId.current !== next.id) {
+        completedId.current = next.id;
+        await loadWorkspace();
+        onNotice(
+          `Run ${next.state}: ${next.successful_sources}/${next.source_count} sources succeeded; ` +
+            `${next.vacancies_added} added, ${next.vacancies_missing} missing.`,
+        );
+      }
+    },
+    [loadWorkspace, onNotice, setExtracting],
+  );
 
   useEffect(() => {
     let mounted = true;
-    scoutApi.getCurrentExtractionBatch().then((current) => {
-      if (!mounted || !current) return;
-      setBatch(current);
-      setExtracting(isExtractionBatchActive(current) && current.state !== "paused");
-    }).catch((error) => onError(error instanceof Error ? error.message : "Could not load run status."));
-    return () => { mounted = false; };
+    scoutApi
+      .getCurrentExtractionBatch()
+      .then((current) => {
+        if (!mounted || !current) return;
+        setBatch(current);
+        setExtracting(isExtractionBatchActive(current) && current.state !== "paused");
+      })
+      .catch((error) =>
+        onError(error instanceof Error ? error.message : "Could not load run status."),
+      );
+    return () => {
+      mounted = false;
+    };
   }, [onError, setExtracting]);
 
   useEffect(() => {
