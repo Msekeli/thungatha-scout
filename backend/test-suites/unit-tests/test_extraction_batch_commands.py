@@ -34,6 +34,7 @@ class FakeRepository:
     def resume(self, batch_id, token):
         self.actions.append("resume")
         self.batch["state"] = "running"
+        return True
 
 
 def test_pause_is_idempotent_after_request():
@@ -58,5 +59,6 @@ def test_resume_only_restarts_paused_batch():
     repository = FakeRepository("paused")
     resume_batch(repository, repository.batch["id"], uuid4())
     assert repository.batch["state"] == "running"
-    with pytest.raises(InvalidExtractionBatchTransition):
-        resume_batch(repository, repository.batch["id"], uuid4())
+    _, resumed = resume_batch(repository, repository.batch["id"], uuid4())
+    assert resumed is False
+    assert repository.actions == ["resume"]
