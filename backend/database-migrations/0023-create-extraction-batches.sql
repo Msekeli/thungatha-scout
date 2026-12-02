@@ -27,7 +27,7 @@ CREATE TABLE extraction_batches (
 );
 
 CREATE UNIQUE INDEX extraction_batches_one_active_idx
-    ON extraction_batches ((state))
+    ON extraction_batches ((1))
     WHERE state IN (
         'queued', 'running', 'pause_requested', 'paused', 'cancel_requested'
     );
