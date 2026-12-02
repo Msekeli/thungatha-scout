@@ -58,6 +58,7 @@ def test_retryable_primary_failure_uses_configured_fallback():
         {"groq": primary, "gemini": fallback},
     )
     assert result.structured_output == Answer(value="valid")
+    assert result.fallback_used is True
     assert (primary.calls, fallback.calls) == (1, 1)
 
 
