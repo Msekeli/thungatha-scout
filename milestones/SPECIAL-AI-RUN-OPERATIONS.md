@@ -416,3 +416,13 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - The AI concurrency test was also corrected to use three combined context managers, ensuring the second bounded slot acquisition is asserted to raise while the first slot remains held.
 - Latest repair commit: `fd163b4c0bcf3b771833442a86b00b852f3c1a81`.
 - The user's pasted output is from before these repairs. The repaired files have been reviewed through the GitHub file contents, but pytest collection, Ruff, formatting, line-limit and naming checks have not yet been rerun. The remaining reported lint findings are not considered resolved.
+
+
+### AI usage inventory — initial evidence snapshot — 3 December 2026
+
+- Added `docs/AI-USAGE-INVENTORY.md` from inspected `dev` implementation files. It records the two code-verified AI capabilities: vacancy description structuring and employer-logo candidate assessment; both use the shared provider runtime.
+- Confirmed provider adapters for Ollama, Gemini and Groq are isolated under `scout/ai/provider_adapters/`. The inspected feature consumers do not call provider SDKs directly.
+- Recorded the current cache split: vacancy descriptions use the PostgreSQL `ai_enrichment_cache`; logo assessments use a bounded process-local cache. Their key identities differ and neither currently shares a cache contract/schema-version policy.
+- Employer/local discovery, careers/ATS discovery, employer/source classification assistance, vacancy classification and AI-assisted extraction are recorded as planned or not code-verified, not as implemented capabilities.
+- This is an initial evidence snapshot, not completion of workstream E. The repository-wide recursive AI-reference/dependency audit and review of all discovery workflows remain open. No code, schema or runtime behavior changed in this documentation increment; no tests were run.
+- Next bounded implementation target: design and test a shared task/schema-aware AI cache contract that preserves the existing best-effort behavior and does not make database availability a prerequisite for deterministic extraction.
