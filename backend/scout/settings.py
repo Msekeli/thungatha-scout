@@ -50,6 +50,12 @@ class Settings(BaseSettings):
     crawler_respect_robots_txt: bool = True
     crawler_browser_fallback_enabled: bool = False
 
+    extraction_batch_concurrency: int = Field(default=3, ge=1, le=10)
+    extraction_adapter_concurrency: int = Field(default=1, ge=1, le=5)
+    extraction_heartbeat_seconds: int = Field(default=15, ge=5, le=60)
+    extraction_stale_after_seconds: int = Field(default=90, ge=30, le=600)
+    extraction_shutdown_grace_seconds: int = Field(default=90, ge=10, le=300)
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
