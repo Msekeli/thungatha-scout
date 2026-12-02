@@ -78,6 +78,30 @@ marked verified is not automatically promoted to an approved database state.
 Confirm employer identity, Cape Town presence, source relationship and
 permission through the admin review process.
 
+## Optional AI enrichment
+
+Vacancy ingestion always performs deterministic extraction first. AI enrichment
+runs only for long descriptions that lack recognizable section headings. Groq
+is the configured primary provider and Gemini is the fallback for transient
+provider failures. Provider errors return the original description; they do not
+fail or pause ingestion. Successful results are cached by source-content hash
+and prompt version. The original ATS payload remains available in
+`raw_payload`.
+
+AI calls have per-request network timeouts, but there is no daily/monthly AI
+budget or per-employer call cap. Keep provider credentials in the server
+environment. The optional SDKs are installed with:
+
+```bash
+pip install -e ".[dev,ai]"
+python -m scout.persistence.migration_runner
+```
+
+Set `AI_PROVIDER=groq`, `AI_ENABLED_PROVIDERS=groq,gemini`,
+`GROQ_ENABLED=true` and `GEMINI_ENABLED=true`. Set the provider API keys and
+model identifiers before enabling AI. With neither provider enabled, ingestion
+remains deterministic and AI-free.
+
 ## Vacancy export API
 
 Scout exposes a read-only vacancy export for server-side consumers such as
