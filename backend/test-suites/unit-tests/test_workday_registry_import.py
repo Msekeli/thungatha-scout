@@ -35,7 +35,7 @@ def test_workday_registry_imports_all_13_missing_employers() -> None:
     data = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     targets = json.loads(TARGETS_PATH.read_text(encoding="utf-8"))["targets"]
     conn = FakeConnection()
-    counts = import_registry(data, conn)
+    import_registry(data, conn)
 
     assert sum(source["adapter_key"] == "workday" for source in conn.sources) == 16
     emp_by_name = {e["name"]: e for e in conn.employers}
@@ -78,7 +78,7 @@ def test_workday_registry_imports_all_13_missing_employers() -> None:
 def test_workday_registry_import_is_repeat_safe_and_idempotent() -> None:
     data = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     conn = FakeConnection()
-    first_counts = import_registry(data, conn)
+    import_registry(data, conn)
     emp_count = len(conn.employers)
     src_count = len(conn.sources)
 
