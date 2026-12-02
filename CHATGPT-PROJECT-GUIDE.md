@@ -109,3 +109,8 @@ AI is a product capability to implement in both applications, not a marketing la
 Scout's optional dependency list and environment template contain Gemini/Groq scaffolding, but `AI_ENABLED=false` and model identifiers/API keys are unset in the example configuration. This is not a working AI integration. Ollama/Qwen workflows and any Camber-assisted development workflow also require validation. Track each feature as planned, implemented, locally tested, provider-tested or accepted with evidence. Do not describe the applications as AI-powered based only on SDK dependencies or configuration placeholders.
 
 See the dated AI strategy decision in `THUNGATHA-SCOUT-SOURCE-OF-TRUTH.md` and the runtime design in `TECHNICAL-APPROACH.md`.
+
+
+## Immediate priority override — 2 December 2026
+
+The next implementation priority on `dev` is the dedicated special milestone `SPECIAL-AI-RUN-OPERATIONS`, documented in `milestones/SPECIAL-AI-RUN-OPERATIONS.md`. Implement it immediately before unrelated roadmap work. It establishes shared provider-independent AI infrastructure and reliable manual extraction run controls, progressive persistence, graceful shutdown and a lightweight Operations UI. Do not activate automated scheduling as part of this milestone. Preserve existing page data while runs are active; show a compact global activity indicator and refresh affected views after terminal completion. The detailed milestone document is authoritative for scope and acceptance.
