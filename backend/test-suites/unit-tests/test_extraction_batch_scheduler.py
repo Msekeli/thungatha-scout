@@ -1,0 +1,61 @@
+import asyncio
+
+from scout.vacancy_ingestion.extraction_batch_scheduler import BatchSourceScheduler
+
+
+def test_scheduler_respects_global_and_per_adapter_limits():
+    async def scenario():
+        scheduler = BatchSourceScheduler(concurrency=3, adapter_limit=1)
+        active = 0
+        maximum = 0
+        by_adapter = {}
+        adapter_maximum = {}
+
+        async def extract(source):
+            nonlocal active, maximum
+            adapter = source["adapter_key"]
+            active += 1
+            by_adapter[adapter] = by_adapter.get(adapter, 0) + 1
+            maximum = max(maximum, active)
+            adapter_maximum[adapter] = max(
+                adapter_maximum.get(adapter, 0), by_adapter[adapter]
+            )
+            await asyncio.sleep(0)
+            active -= 1
+            by_adapter[adapter] -= 1
+
+        sources = [
+            {"id": str(index), "adapter_key": key}
+            for index, key in enumerate(("a", "a", "b", "c", "d"))
+        ]
+        await scheduler.execute(sources, asyncio.Event(), lambda: "running", extract)
+        assert maximum <= 3
+        assert max(adapter_maximum.values()) == 1
+
+    asyncio.run(scenario())
+
+
+def test_scheduler_stops_scheduling_after_pause_request():
+    async def scenario():
+        scheduler = BatchSourceScheduler(concurrency=2, adapter_limit=1)
+        state_calls = 0
+        started = []
+
+        def state():
+            nonlocal state_calls
+            state_calls += 1
+            return "running" if state_calls == 1 else "pause_requested"
+
+        async def extract(source):
+            started.append(source["id"])
+            await asyncio.sleep(0)
+
+        sources = [
+            {"id": str(index), "adapter_key": str(index)}
+            for index in range(5)
+        ]
+        await scheduler.execute(sources, asyncio.Event(), state, extract)
+        assert len(started) == 2
+        assert len(sources) == 3
+
+    asyncio.run(scenario())
