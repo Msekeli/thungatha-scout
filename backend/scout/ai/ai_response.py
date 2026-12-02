@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+
 from pydantic import BaseModel
 
 
@@ -9,3 +10,5 @@ class AIResponse:
     model: str
     structured_output: BaseModel | None = None
     usage: dict[str, int] | None = None
+    latency_ms: int = 0
+    fallback_used: bool = False
