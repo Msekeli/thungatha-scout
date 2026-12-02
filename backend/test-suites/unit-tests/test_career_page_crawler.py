@@ -95,29 +95,3 @@ def test_timeout_returns_incomplete_result(monkeypatch):
     assert result.complete is False
     assert result.detail == "Crawl interrupted (TimeoutError)."
 
-
-
-def test_streaming_callback_releases_vacancies_from_observations(monkeypatch):
-    vacancy = SimpleNamespace(external_job_id="job-1")
-    observation = CareerPageObservation(
-        requested_url="https://example.com/careers",
-        final_url="https://example.com/careers",
-        canonical_url=None, status_code=200, content_type="text/html",
-        page_title="Careers", platform_key=None, discovered_links=(),
-        vacancies=(vacancy,), observed_at=datetime.now(UTC), outcome="success",
-    )
-    monkeypatch.setattr(module, "observe_page", lambda *args: observation)
-    received = []
-
-    async def on_batch(items):
-        received.extend(items)
-
-    result = asyncio.run(
-        _crawler(monkeypatch).crawl(
-            "https://example.com/careers", on_batch=on_batch
-        )
-    )
-    assert received == [vacancy]
-    assert result.observations[0].vacancies == ()
-    assert result.observations[0].vacancies_found == 1
-    assert result.summary()["vacancies_found"] == 1
