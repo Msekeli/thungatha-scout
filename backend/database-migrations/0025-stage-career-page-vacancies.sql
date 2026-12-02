@@ -11,3 +11,6 @@ CREATE TABLE career_page_vacancy_staging (
 
 CREATE INDEX career_page_vacancy_staging_run_idx
     ON career_page_vacancy_staging (extraction_run_id, id);
+
+CREATE INDEX career_page_vacancy_staging_created_at_idx
+    ON career_page_vacancy_staging (created_at);
