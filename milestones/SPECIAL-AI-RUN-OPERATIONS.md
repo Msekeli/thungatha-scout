@@ -346,7 +346,6 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - No migration, new dependency, concurrency increase, scheduler activation, paid service or live ATS request was introduced. Pagination remains sequential; Workday detail concurrency remains 3.
 - New mocked tests cover streaming callbacks, later-page failures, callback persistence errors, cross-batch duplicate handling and chunk boundaries. CI is pending; no passing result is claimed until GitHub Actions completes.
 
-
 ### Adapter streaming verification — 2 December 2026
 
 - GitHub Actions Architecture Compliance passed on implementation commit `255ddc84d5419cef75d029d4986ce65328773157`; repository formatting also passed.

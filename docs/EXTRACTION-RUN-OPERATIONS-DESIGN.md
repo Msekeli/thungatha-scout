@@ -281,7 +281,6 @@ The following implementation has been committed for verification:
 - No schema migration or concurrency increase is introduced. Per-adapter pagination remains sequential; Workday detail concurrency remains 3.
 - Unit coverage has been added for callback ordering, no full-list accumulation in paginated clients, later-page rate-limit partial outcomes, callback persistence failures, cross-batch deduplication and bounded persistence. CI verification is pending.
 
-
 ### Adapter streaming verification — 2 December 2026
 
 - GitHub Actions Architecture Compliance passed on implementation commit `255ddc84d5419cef75d029d4986ce65328773157`; repository formatting also passed.
