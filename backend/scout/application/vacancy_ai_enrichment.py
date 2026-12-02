@@ -70,8 +70,15 @@ def _request(provider: str, prompt: str, settings) -> dict:
         )
         raw = response.text or "{}"
     data = json.loads(raw)
-    if not isinstance(data, dict) or not isinstance(data.get("overview", ""), str):
-        raise ValueError("Invalid vacancy enrichment response")
+    fields = ("overview", "responsibilities", "requirements",
+              "preferred_qualifications", "benefits")
+    if not isinstance(data, dict) or not any(data.get(field) for field in fields):
+        raise ValueError("Empty vacancy enrichment response")
+    if not isinstance(data.get("overview", ""), str):
+        raise ValueError("Invalid vacancy overview")
+    if any(not isinstance(data.get(field, []), list)
+           for field in fields[1:]):
+        raise ValueError("Invalid vacancy section")
     return data
 
 
