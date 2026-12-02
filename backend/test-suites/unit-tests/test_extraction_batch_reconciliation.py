@@ -29,3 +29,19 @@ def test_cancel_requested_batch_defers_lifecycle_reconciliation():
     assert not connection.missing_query
     assert connection.finished_parameters[7] is False
     assert "reconciliation deferred" in connection.finished_parameters[8]
+
+
+class CreateRunConnection:
+    def execute(self, query, parameters):
+        assert "batch_source_id" in query
+        self.parameters = parameters
+        return Result({"id": uuid4()})
+
+
+def test_batch_child_run_keeps_parent_source_identity():
+    source_id, batch_id, parent_source_id = uuid4(), uuid4(), uuid4()
+    connection = CreateRunConnection()
+    ExtractionRunRepository(connection).create(
+        source_id, batch_id, parent_source_id
+    )
+    assert connection.parameters == (source_id, batch_id, parent_source_id)
