@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     ai_max_output_tokens: int = Field(default=2048, ge=128, le=8192)
     ai_max_input_characters: int = Field(default=30000, ge=1000, le=100000)
     ai_max_image_bytes: int = Field(default=5000000, ge=100000, le=20000000)
+    ai_cache_max_entries: int = Field(default=10000, ge=100, le=100000)
     ai_vision_models: str = ""
     ollama_local_enabled: bool = False
     ollama_local_base_url: str = "http://127.0.0.1:11434"
