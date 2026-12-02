@@ -1,7 +1,11 @@
 import asyncio
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 from scout.vacancy_ingestion.crawling import career_page_crawler as module
+from scout.vacancy_ingestion.crawling.career_page_observation import (
+    CareerPageObservation,
+)
 
 
 class _Response:
@@ -95,9 +99,12 @@ def test_timeout_returns_incomplete_result(monkeypatch):
 
 def test_streaming_callback_releases_vacancies_from_observations(monkeypatch):
     vacancy = SimpleNamespace(external_job_id="job-1")
-    observation = SimpleNamespace(
-        vacancies=(vacancy,), outcome="success", platform_key=None,
-        discovered_links=(),
+    observation = CareerPageObservation(
+        requested_url="https://example.com/careers",
+        final_url="https://example.com/careers",
+        canonical_url=None, status_code=200, content_type="text/html",
+        page_title="Careers", platform_key=None, discovered_links=(),
+        vacancies=(vacancy,), observed_at=datetime.now(UTC), outcome="success",
     )
     monkeypatch.setattr(module, "observe_page", lambda *args: observation)
     received = []
