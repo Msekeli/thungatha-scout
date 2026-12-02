@@ -16,9 +16,9 @@ class Settings(BaseSettings):
     scout_export_api_key: SecretStr | None = None
 
     ai_enabled: bool = False
-    gemini_enabled: bool = False
-    groq_enabled: bool = False
-    ai_enabled_providers: str = ""
+    gemini_enabled: bool = Field(default=False, validation_alias="GEMINI_ENABLED")
+    groq_enabled: bool = Field(default=False, validation_alias="GROQ_ENABLED")
+    ai_enabled_providers: str = Field(default="", validation_alias="AI_ENABLED_PROVIDERS")
     ai_primary_provider: Literal["gemini", "groq"] = Field(
         default="groq",
         validation_alias=AliasChoices("AI_PROVIDER", "AI_DEFAULT_PROVIDER", "AI_PRIMARY_PROVIDER"),
