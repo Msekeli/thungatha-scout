@@ -319,7 +319,6 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - No schema migration, concurrency default increase, adapter pagination parallelism, scheduler activation, production deployment or paid service was introduced.
 - Verification is pending. The repository branch cannot be cloned in this execution environment, so no local test, Ruff, formatting, naming or line-limit result is claimed. GitHub Actions must verify the committed changes.
 
-
 ### CI verification — 2 December 2026
 
 - Architecture Compliance passed on implementation commit `544d28b59e03decc0e0c159b7985b678b808ad23`.
