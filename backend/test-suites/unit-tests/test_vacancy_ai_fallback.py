@@ -99,3 +99,19 @@ def test_cached_condensation_skips_provider_request(monkeypatch):
     )
     assert "Degree in Computer Science" in result
     assert "Medical aid" in result
+
+def test_unsupported_ai_evidence_preserves_original_description(monkeypatch):
+    description = "Unstructured vacancy details " * 30
+    settings = SimpleNamespace(
+        ai_enabled=True,
+        ai_enabled_providers="groq,gemini",
+        ai_max_input_characters=30000,
+    )
+    sections = VacancyDescriptionSections(
+        requirements=[
+            {"text": "Remote work", "evidence": "Remote work is available"}
+        ]
+    )
+    monkeypatch.setattr(enrichment, "get_settings", lambda: settings)
+    monkeypatch.setattr(enrichment, "request_sections", lambda *_args: sections)
+    assert enrichment.enrich_description(FakeConnection(), description) == description
