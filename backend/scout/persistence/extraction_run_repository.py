@@ -8,11 +8,11 @@ class ExtractionRunRepository:
     def __init__(self, connection: Connection) -> None:
         self._connection = connection
 
-    def create(self, source_id: UUID) -> UUID:
+    def create(self, source_id: UUID, batch_id: UUID | None = None) -> UUID:
         row = self._connection.execute(
-            "INSERT INTO extraction_runs (source_id, outcome) "
-            "VALUES (%s, 'running') RETURNING id",
-            (source_id,),
+            "INSERT INTO extraction_runs (source_id, batch_id, outcome) "
+            "VALUES (%s, %s, 'running') RETURNING id",
+            (source_id, batch_id),
         ).fetchone()
         return row["id"]
 
