@@ -331,3 +331,18 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - Repository formatting workflow: passed; formatting-only follow-up commit is `a02d32427a6e7b4bb584ea7210ebf716a3cec59d`.
 - The first test run exposed a fixture that did not explicitly enable the shared AI provider boundary; the fixture was corrected and the complete rerun passed.
 - This CI evidence covers mocked/unit/integration test suites and build checks. Live PostgreSQL batch behavior, public ATS requests, and live Ollama/Gemini/Groq calls remain unverified.
+
+
+### Adapter-level streaming persistence increment — 2 December 2026
+
+- Introduced an optional callback-based retrieve_stream capability without removing or changing the existing retrieve contract used by legacy callers.
+- Lever emits validated pages incrementally; Teamtailor emits validated RSS pages incrementally. Their streaming paths retain cross-page ID checks without accumulating all raw jobs in memory.
+- Workday retrieves the listing snapshot, then emits detail results in groups of 20. Existing detail concurrency remains 3; the implementation no longer creates tasks for the entire listing at once.
+- Greenhouse and Workable continue to use the compatibility fallback because their current public retrieval path returns one complete response. Their normalized result is handed to the persistence callback and split into bounded DB chunks; this is not claimed as HTTP-level streaming.
+- ATS source execution now persists each callback batch immediately, updates in-flight child-run counts after committed transactions, and deduplicates identifiers across batch boundaries. Duplicate or invalid identifiers force a partial result.
+- AI enrichment runs from a bounded queue after raw vacancy commits; extraction can continue while enrichment works, and the queue is drained before finalizing the source run.
+- Freshness cleanup executes only after a complete successful/empty inventory. Partial, failed or interrupted inventories do not invoke cleanup or missing-vacancy reconciliation.
+- Existing retrieve methods remain compatible by collecting callback batches into the original result contract.
+- Generic career-page crawling remains on the existing whole-result persistence path and is not yet streaming.
+- No migration, new dependency, concurrency increase, scheduler activation, paid service or live ATS request was introduced. Pagination remains sequential; Workday detail concurrency remains 3.
+- New mocked tests cover streaming callbacks, later-page failures, callback persistence errors, cross-batch duplicate handling and chunk boundaries. CI is pending; no passing result is claimed until GitHub Actions completes.

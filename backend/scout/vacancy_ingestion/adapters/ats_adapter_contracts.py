@@ -1,17 +1,11 @@
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
 
 AdapterOutcome = Literal[
-    "success",
-    "empty",
-    "partial",
-    "not_found",
-    "blocked",
-    "rate_limited",
-    "transient_failure",
-    "malformed",
+    "success", "empty", "partial", "not_found", "blocked",
+    "rate_limited", "transient_failure", "malformed",
 ]
 
 
@@ -37,6 +31,9 @@ class ATSAdapterResult:
     complete: bool
     detail: str | None = None
     total_vacancies: int | None = None
+
+
+VacancyBatchHandler = Callable[[list[NormalizedVacancy]], Awaitable[None]]
 
 
 class ATSAdapter(Protocol):

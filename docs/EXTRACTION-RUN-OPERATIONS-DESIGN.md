@@ -266,3 +266,18 @@ The following implementation has been committed for verification:
 - Repository formatting workflow: passed; formatting-only follow-up commit is `a02d32427a6e7b4bb584ea7210ebf716a3cec59d`.
 - The first test run exposed a fixture that did not explicitly enable the shared AI provider boundary; the fixture was corrected and the complete rerun passed.
 - This CI evidence covers mocked/unit/integration test suites and build checks. Live PostgreSQL batch behavior, public ATS requests, and live Ollama/Gemini/Groq calls remain unverified.
+
+
+## 15. Adapter streaming implementation increment — 2 December 2026
+
+- Added an optional callback-based retrieve_stream capability while retaining the existing retrieve contract for preview and other legacy callers.
+- Lever emits each validated postings page after cross-page ID validation. Teamtailor emits each validated RSS page after channel identity and GUID checks. Both streaming clients avoid retaining the complete raw vacancy list in memory.
+- Workday still obtains its bounded listing snapshot first, then retrieves and emits validated detail batches of at most 20 postings; detail requests remain limited to the existing concurrency of 3. It no longer creates a task for every posting at once.
+- Greenhouse and Workable currently expose a single complete public response rather than page callbacks; the compatibility fallback emits their normalized result as one callback batch. Persistence still splits that batch into configured database transaction chunks. These two adapters are not claimed to stream during the HTTP response.
+- The source execution path now persists callback batches immediately in bounded transactions, updates cumulative child-run counters after each commit, and deduplicates vacancy IDs across callback boundaries. Duplicate/invalid IDs make the final inventory partial.
+- Optional AI enrichment is queued after each raw batch is committed. The bounded queue allows retrieval to continue while enrichment runs, while limiting pending in-memory batches. Enrichment drains before the source run is finalized.
+- Freshness cleanup now runs only after a complete successful/empty inventory; partial, failed and interrupted inventories retain prior records and do not run cleanup/reconciliation.
+- Legacy adapter retrieve methods collect streamed batches and return the same ATSAdapterResult shape, preserving existing call sites.
+- Career-page crawling remains on its existing whole-result persistence path. Its crawl result and observations need a separate incremental design; no claim of generic crawler streaming is made here.
+- No schema migration or concurrency increase is introduced. Per-adapter pagination remains sequential; Workday detail concurrency remains 3.
+- Unit coverage has been added for callback ordering, no full-list accumulation in paginated clients, later-page rate-limit partial outcomes, callback persistence failures, cross-batch deduplication and bounded persistence. CI verification is pending.
