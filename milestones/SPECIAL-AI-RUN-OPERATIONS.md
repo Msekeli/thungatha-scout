@@ -249,7 +249,6 @@ The user approved the repository-backed design defaults. Backend and frontend im
 - Migration application, live database behavior, backend suite, naming/line-limit checks, frontend typecheck/build and live extraction smoke tests remain unverified.
 - No scheduler or external queue was introduced. Vercel has not been accessed or changed.
 
-
 ### Extraction batch migration application — 2 December 2026
 
 - The user ran the documented migration command from the backend virtual environment: `python -m scout.persistence.migration_runner`.
