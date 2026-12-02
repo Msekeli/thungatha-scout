@@ -72,10 +72,14 @@ AI must not invent employer or vacancy evidence, establish source permission, ap
 
 The supplied tree contains 343 backend paths. It includes all backend AI modules, provider adapters, employer-branding consumers, vacancy-enrichment consumers, Workday diagnostic modules, maintenance scripts, migrations and unit/integration test paths. The six Workday diagnostic modules inspected are deterministic retrieval/normalization auditors and contain no AI provider invocation. Logo discovery and refresh remain deterministic URL/page/image candidate workflows with optional AI assessment at the candidate-validation boundary. No AI invocation was identified in the maintenance description sanitizer or Workday diagnostic workflow.
 
-The full 624-entry tree confirms the existing top-level separation: backend, frontend, docs, milestones and scripts. The frontend discovery path (useCareersDiscovery and discovery-api-client) calls deterministic backend discovery endpoints; no frontend AI invocation or AI-specific UI workflow was found. The full tree contains no additional AI-named source modules beyond the backend runtime, vacancy enrichment and logo assessment paths listed above. Project docs describe further AI capabilities as planned, not implemented.
+The full 624-entry tree confirms the existing top-level separation: backend, frontend, docs, milestones and scripts. The frontend discovery path (useCareersDiscovery and discovery-api-client) calls deterministic backend discovery endpoints; no frontend AI invocation or AI-specific UI workflow was found. The full tree contains no additional active AI invocation paths beyond vacancy-description condensation and employer-logo assessment; cache contracts and provider infrastructure are shared support modules, not additional AI workflows. Project docs describe further AI capabilities as planned, not implemented.
 
 ## Evidence inspected
 
+- backend/scout/ai/ai_cache.py
+- backend/scout/ai/ai_cache_keys.py
+- backend/scout/ai/postgres_ai_cache.py
+- backend/scout/ai/ai_execution_controls.py
 - backend/scout/ai/ai_request.py
 - backend/scout/ai/ai_response.py
 - backend/scout/ai/ai_runtime.py
@@ -96,4 +100,4 @@ The full 624-entry tree confirms the existing top-level separation: backend, fro
 
 ## Remaining audit work
 
-The full 624-entry dev tree (565 files, 59 directories) was retrieved with truncated=false. The active backend AI call paths, provider adapters, frontend discovery client, logo discovery/refresh path, Workday diagnostics, maintenance sanitizer, root quality scripts and architecture workflows were inspected. No frontend AI invocation was found. This code-path review does not cover historical branches or untracked local experiments. GitHub Actions Architecture Compliance passed for the shared cache-key increment: backend tests, line-limit/naming checks, employer-branding regression tests, TypeScript typecheck and frontend build passed. The later shared cache-interface integration is awaiting its own CI run. Live provider smoke tests and live PostgreSQL behavior remain unverified.
+The full 624-entry dev tree (565 files, 59 directories) was retrieved with truncated=false. The active backend AI call paths, provider adapters, frontend discovery client, logo discovery/refresh path, Workday diagnostics, maintenance sanitizer, root quality scripts and architecture workflows were inspected. No frontend AI invocation was found. This code-path review does not cover historical branches or untracked local experiments. GitHub Actions Architecture Compliance passed for shared cache-contract commit `e22aa1fe57d893c8d4b49b6a8f029225dbb2ccf0`: 421 passed, 3 skipped, 1 warning; line-limit/naming checks, employer-branding regression tests, TypeScript typecheck and frontend build passed. Format Repository passed. Evidence-backed vacancy output validation was added afterwards and awaits CI. Live provider smoke tests and live PostgreSQL behavior remain unverified.
