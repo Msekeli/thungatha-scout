@@ -36,7 +36,7 @@ export function useExtractionBatchOperations(options: Options) {
     scoutApi.getCurrentExtractionBatch().then((current) => {
       if (!mounted || !current) return;
       setBatch(current);
-      setExtracting(current.state !== "paused");
+      setExtracting(isActive(current) && current.state !== "paused");
     }).catch((error) => onError(error instanceof Error ? error.message : "Could not load run status."));
     return () => { mounted = false; };
   }, [onError, setExtracting]);
