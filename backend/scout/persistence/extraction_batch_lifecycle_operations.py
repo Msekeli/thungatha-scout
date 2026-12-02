@@ -32,7 +32,7 @@ class ExtractionBatchLifecycleOperations:
         latest = (
             "SELECT DISTINCT ON (source_id) source_id, outcome, complete, "
             "jobs_received, jobs_inserted, jobs_updated FROM extraction_runs "
-            "WHERE batch_id = %s ORDER BY source_id, started_at DESC"
+            "WHERE batch_id = %s ORDER BY source_id, started_at DESC, id DESC"
         )
         self._connection.execute(
             "UPDATE extraction_batches SET "
