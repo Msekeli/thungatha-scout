@@ -34,7 +34,7 @@ def test_ai_and_crawler_are_disabled_by_default() -> None:
     settings = Settings(_env_file=None)
     assert settings.ai_enabled is False
     assert settings.crawler_enabled is False
-    assert settings.ai_primary_provider == "groq"
+    assert settings.ai_primary_provider == "ollama"
     assert settings.crawler_respect_robots_txt is True
 
 
