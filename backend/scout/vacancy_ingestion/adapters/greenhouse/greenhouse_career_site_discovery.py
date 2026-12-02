@@ -4,9 +4,10 @@ from urllib.parse import urlparse
 
 import httpx
 
-from .greenhouse_career_site_parser import CareersLinks
 from scout.employers.company_name_matching import company_aliases
+
 from .greenhouse_board_resolver import candidate_tokens, resolve_greenhouse_board
+from .greenhouse_career_site_parser import CareersLinks
 
 
 async def discover_greenhouse(url: str, company_name: str = "") -> dict[str, str]:

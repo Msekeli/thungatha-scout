@@ -1,5 +1,4 @@
 import pytest
-
 from registry_importer_test_connection import FakeConnection
 from registry_source_test_data import add_source, registry_for
 

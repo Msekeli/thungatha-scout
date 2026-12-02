@@ -1,7 +1,7 @@
 import httpx
+
 from scout.employer_branding.logo_crawlee_fallback import discover_with_crawlee
 from scout.employer_branding.logo_http import InvalidLogoAsset, UnavailableLogoAsset
-from scout.employer_branding.logo_workday_discovery import discover_workday_logo
 from scout.employer_branding.logo_page_inspection import (
     MAX_BRANDING_PAGES,
     discover_logo_on_page,
@@ -9,6 +9,7 @@ from scout.employer_branding.logo_page_inspection import (
 from scout.employer_branding.logo_page_url_validation import (
     is_usable_employer_logo_page_url,
 )
+from scout.employer_branding.logo_workday_discovery import discover_workday_logo
 
 
 async def discover_employer_logo(

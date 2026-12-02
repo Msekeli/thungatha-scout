@@ -2,8 +2,6 @@ from collections.abc import Mapping
 from typing import Any
 from uuid import UUID
 
-from psycopg.connection import Connection
-
 
 class EmployerDetailsUpdateOperations:
     def update_details(

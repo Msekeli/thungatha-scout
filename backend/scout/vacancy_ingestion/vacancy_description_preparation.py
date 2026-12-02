@@ -27,7 +27,9 @@ PROMPT_PREFIX = (
 
 def needs_enrichment(description: str) -> bool:
     text = re.sub(r"<[^>]+>", " ", description).strip()
-    headings = sum(bool(re.search(rf"\b{item}\b", text, re.I)) for item in HEADINGS)
+    headings = sum(
+        bool(re.search(rf"\b{item}\b", text, re.IGNORECASE)) for item in HEADINGS
+    )
     return len(text) >= 500 and headings < 2
 
 

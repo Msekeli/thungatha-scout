@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 MAX_VACANCY_AGE_DAYS = 35
 FRESHNESS_SQL = (
@@ -11,12 +11,8 @@ FRESHNESS_SQL = (
 def parse_source_date(value: str | datetime | None) -> datetime | None:
     if value is None:
         return None
-    parsed = (
-        value
-        if isinstance(value, datetime)
-        else datetime.fromisoformat(value.replace("Z", "+00:00"))
-    )
-    return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed
+    parsed = value if isinstance(value, datetime) else datetime.fromisoformat(value)
+    return parsed.replace(tzinfo=UTC) if parsed.tzinfo is None else parsed
 
 
 def is_vacancy_fresh(
@@ -28,6 +24,6 @@ def is_vacancy_fresh(
     updated = parse_source_date(source_updated_at)
     if published is None or updated is None:
         return False
-    current = parse_source_date(now or datetime.now(timezone.utc))
+    current = parse_source_date(now or datetime.now(UTC))
     cutoff = current - timedelta(days=MAX_VACANCY_AGE_DAYS)
     return published >= cutoff and updated >= cutoff

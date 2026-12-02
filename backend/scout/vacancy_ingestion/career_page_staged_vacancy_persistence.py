@@ -4,16 +4,16 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
+from scout.persistence.extraction_run_repository import ExtractionRunRepository
+from scout.settings import get_settings
 from scout.vacancy_ingestion.career_page_vacancy_staging_repository import (
     CareerPageVacancyStagingRepository,
     normalized_vacancy,
 )
-from scout.vacancy_ingestion.vacancy_chunk_writer import VacancyChunkWriter
 from scout.vacancy_ingestion.crawling.career_page_observation import (
     CareerPageCrawlResult,
 )
-from scout.settings import get_settings
-from scout.persistence.extraction_run_repository import ExtractionRunRepository
+from scout.vacancy_ingestion.vacancy_chunk_writer import VacancyChunkWriter
 
 
 async def persist_staged_crawl(
@@ -61,7 +61,7 @@ async def persist_staged_crawl(
         if not complete and not detail:
             detail = "Crawl was partial or included vacancies without a location."
         return _finish_staged(factory, run_id, outcome, writer, complete, detail)
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001
         await writer.finish()
         return _finish_staged(
             factory,

@@ -5,20 +5,19 @@ from datetime import timedelta
 from crawlee import ConcurrencySettings
 from crawlee.crawlers import HttpCrawler, HttpCrawlingContext
 
-from scout.vacancy_ingestion.crawling.career_page_response_reader import (
-    read_bounded_body,
-)
-
+from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.vacancy_ingestion.crawling.career_page_observation import (
     CareerPageCrawlResult,
 )
 from scout.vacancy_ingestion.crawling.career_page_observer import observe_page
+from scout.vacancy_ingestion.crawling.career_page_response_reader import (
+    read_bounded_body,
+)
 from scout.vacancy_ingestion.crawling.career_page_url_validation import (
     validate_public_career_url,
     validated_discovered_links,
 )
-from scout.settings import Settings, get_settings
 
 VacancyBatchHandler = Callable[[list[NormalizedVacancy]], Awaitable[None]]
 
@@ -45,7 +44,8 @@ class CareerPageCrawler:
                 seconds=self._settings.crawler_request_timeout_seconds
             ),
             concurrency_settings=ConcurrencySettings(
-                max_concurrency=self._settings.crawler_max_concurrency
+                max_concurrency=self._settings.crawler_max_concurrency,
+                desired_concurrency=self._settings.crawler_max_concurrency,
             ),
             respect_robots_txt_file=self._settings.crawler_respect_robots_txt,
             retry_on_blocked=False,
@@ -82,7 +82,7 @@ class CareerPageCrawler:
 
         try:
             await crawler.run([safe_start_url])
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
             return CareerPageCrawlResult(
                 tuple(observations),
                 False,

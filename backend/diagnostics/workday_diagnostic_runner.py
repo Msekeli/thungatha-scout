@@ -2,6 +2,7 @@ import argparse
 import asyncio
 import json
 from pathlib import Path
+
 from diagnostics.workday_diagnostic_inspector import inspect_workday_target
 from diagnostics.workday_diagnostic_models import TargetDiagnosticResult
 from diagnostics.workday_diagnostic_reporter import (
@@ -19,13 +20,16 @@ TARGETS_PATH = (
 )
 
 
+def _load_targets() -> list[dict]:
+    data = json.loads(TARGETS_PATH.read_text(encoding="utf-8"))
+    return data.get("targets", [])
+
+
 async def run_diagnostics(
     employer_id: str | None = None,
     sample_limit: int = 3,
 ) -> list[TargetDiagnosticResult]:
-    with open(TARGETS_PATH) as f:
-        data = json.load(f)
-    targets = data.get("targets", [])
+    targets = _load_targets()
     if employer_id:
         targets = [t for t in targets if t.get("employer_id") == employer_id]
         if not targets:

@@ -1,12 +1,8 @@
-from typing import Any
-
 import httpx
 
 from .greenhouse_contracts import (
     API_ROOT,
     GreenhouseResult,
-    GreenhouseUrlError,
-    parse_board_token,
 )
 from .greenhouse_response_mapper import GreenhouseResponseMapper
 

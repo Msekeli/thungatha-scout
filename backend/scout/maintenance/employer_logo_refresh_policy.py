@@ -1,12 +1,7 @@
-from collections import Counter
 import re
+from collections import Counter
 from typing import Any
 from urllib.parse import urlparse
-
-from scout.maintenance.employer_logo_refresh_targeting import (
-    needs_targeted_logo_refresh,
-)
-
 
 VERIFIED_EMPLOYER_WEBSITES = {
     "aleph": "https://getaleph.com/",

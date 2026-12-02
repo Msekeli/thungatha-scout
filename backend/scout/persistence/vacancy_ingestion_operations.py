@@ -1,13 +1,13 @@
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
-from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
 from scout.persistence.vacancy_persistence_mapper import map_normalized_vacancy
 from scout.persistence.vacancy_retention_operations import VacancyRetentionOperations
 from scout.vacancies.geography import is_south_african_location
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 
 class VacancyIngestionOperations(VacancyRetentionOperations):
@@ -24,7 +24,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
             if not is_vacancy_fresh(
                 vacancy.published_at,
                 vacancy.source_updated_at,
-                datetime.now(timezone.utc),
+                datetime.now(UTC),
             ):
                 continue
             if not is_south_african_location(vacancy.location_text):

@@ -5,10 +5,10 @@ from psycopg.connection import Connection
 
 from scout.persistence.employer_source_repository import EmployerSourceRepository
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
-from scout.vacancy_ingestion.extraction_source_eligibility import get_extraction_source
 from scout.vacancy_ingestion.career_page_vacancy_staging_repository import (
     CareerPageVacancyStagingRepository,
 )
+from scout.vacancy_ingestion.extraction_source_eligibility import get_extraction_source
 
 
 class CareerPageVacancyBatchStager:

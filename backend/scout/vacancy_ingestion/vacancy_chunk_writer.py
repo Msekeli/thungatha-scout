@@ -2,8 +2,6 @@ import asyncio
 import logging
 from uuid import UUID
 
-from psycopg.connection import Connection
-
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.persistence.vacancy_repository import VacancyRepository
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
@@ -29,9 +27,7 @@ class VacancyChunkWriter:
             if (
                 not isinstance(vacancy, NormalizedVacancy)
                 or not vacancy.external_job_id
-            ):
-                self.duplicates += 1
-            elif vacancy.external_job_id in self.seen_ids:
+            ) or vacancy.external_job_id in self.seen_ids:
                 self.duplicates += 1
             else:
                 self.seen_ids.add(vacancy.external_job_id)

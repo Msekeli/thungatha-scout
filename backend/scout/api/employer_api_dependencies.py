@@ -1,7 +1,7 @@
-from scout.employers.employer_service import EmployerService
 from scout.employer_sources.employer_source_update_service import (
     EmployerSourceUpdateService,
 )
+from scout.employers.employer_service import EmployerService
 
 
 def get_employer_service() -> EmployerService:

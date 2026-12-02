@@ -3,11 +3,11 @@ import asyncio
 import httpx
 import pytest
 
-from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_page_client import (
-    request_teamtailor_feed_page,
-)
 from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_contracts import (
     TeamtailorFeedResult,
+)
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_page_client import (
+    request_teamtailor_feed_page,
 )
 
 CAREERS_URL = "https://root.teamtailor.com/jobs"

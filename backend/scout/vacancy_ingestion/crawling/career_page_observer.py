@@ -75,12 +75,11 @@ def _career_links(selector: Selector, base_url: str) -> tuple[str, ...]:
         terms = ("career", "job", "vacan", "position")
         if parsed.scheme != "https" or not host:
             continue
-        if host == base_host and any(
-            term in url.lower() or term in label for term in terms
-        ):
-            links.append(url)
-        elif fingerprint_platform(url) and any(
-            term in href.lower() or term in label for term in terms
+        if (
+            host == base_host
+            and any(term in url.lower() or term in label for term in terms)
+            or fingerprint_platform(url)
+            and any(term in href.lower() or term in label for term in terms)
         ):
             links.append(url)
     return tuple(dict.fromkeys(links))[:20]

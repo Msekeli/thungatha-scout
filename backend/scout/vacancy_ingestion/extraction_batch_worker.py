@@ -2,15 +2,15 @@ import asyncio
 from uuid import UUID
 
 from scout.persistence.database_connection import get_database_connection
-
+from scout.persistence.extraction_batch_repository import ExtractionBatchRepository
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.extraction_batch_scheduler import BatchSourceScheduler
 from scout.vacancy_ingestion.extraction_batch_worker_persistence import (
     ExtractionBatchWorkerPersistence,
 )
-from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 from scout.vacancy_ingestion.source_extraction_errors import SourceNotEligibleError
+from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 
 
 class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
@@ -48,7 +48,7 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
         self._write("set_current_source", batch_id, source_id)
         try:
             await SourceExtractionService().extract_source(source_id, batch_id)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
             with get_database_connection() as connection, connection.transaction():
                 runs = ExtractionRunRepository(connection)
                 run_id = runs.create(source_id, batch_id)

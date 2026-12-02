@@ -11,7 +11,6 @@ from scout.vacancy_ingestion.adapters.workday.workday_vacancy_mapper import (
     map_workday_vacancy,
 )
 
-
 LIVE_SOURCES = [
     "https://myhcm.wd3.myworkdayjobs.com/digioutsource",
     "https://oldmutual.wd3.myworkdayjobs.com/Old_Mutual_Careers",

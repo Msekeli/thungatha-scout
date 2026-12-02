@@ -1,7 +1,6 @@
 import re
 from urllib.parse import urlparse
 
-
 _EXCLUDED = (
     "favicon",
     "apple-touch",

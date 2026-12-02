@@ -8,7 +8,6 @@ from scout.vacancy_ingestion.adapters.workday.workday_url_parser import (
     parse_workday_board_url,
 )
 
-
 router = APIRouter(prefix="/workday", tags=["workday"])
 
 

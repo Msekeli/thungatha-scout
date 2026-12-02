@@ -4,11 +4,11 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from scout.api.vacancy_api_dependencies import get_extraction_service
-from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 from scout.vacancy_ingestion.source_extraction_errors import (
     SourceNotFoundError,
     UnsupportedAdapterError,
 )
+from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 
 router = APIRouter(tags=["source extraction"])
 

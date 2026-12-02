@@ -16,7 +16,7 @@ async def ai_accepts_image(image, employer_name, diagnostics):
     if mime == "image/svg+xml":
         try:
             content, mime = rasterize_svg_for_ai(content), "image/png"
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
             diagnostics.append(f"AI_SVG_RASTERIZATION_FAILED:{type(error).__name__}")
             diagnostics.append("DETERMINISTIC_FALLBACK_ACCEPTED")
             return True

@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 from typing import Any
+
 from diagnostics.workday_diagnostic_models import (
     FieldAvailability,
     SampleVacancyAudit,
@@ -70,7 +71,7 @@ async def audit_workday_details(
                     application_url=vac.application_url,
                 )
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             res.failures += 1
             res.errors.append(f"Normalization failed for {path}: {exc}")
     res.field_audit = FieldAvailability(**availability)

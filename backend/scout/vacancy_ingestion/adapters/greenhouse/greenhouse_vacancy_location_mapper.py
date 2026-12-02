@@ -31,9 +31,12 @@ def _office_location_names(offices: Any) -> list[str]:
             continue
         name = office["name"].strip()
         canonical = _OFFICE_SUFFIX.sub("", name).strip(" ,-/")
-        if canonical and canonical.casefold() not in _GENERIC_OFFICES:
-            if canonical.casefold() not in {item.casefold() for item in names}:
-                names.append(canonical)
+        if (
+            canonical
+            and canonical.casefold() not in _GENERIC_OFFICES
+            and canonical.casefold() not in {item.casefold() for item in names}
+        ):
+            names.append(canonical)
     return names
 
 

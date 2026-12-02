@@ -3,10 +3,10 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
+from scout.persistence.employer_source_repository import EmployerSourceRepository
 from scout.vacancy_ingestion.crawling.career_page_observation import (
     CareerPageCrawlResult,
 )
-from scout.persistence.employer_source_repository import EmployerSourceRepository
 
 
 def persist_crawl_observations(

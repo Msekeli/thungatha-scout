@@ -4,17 +4,16 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
-from scout.vacancy_ingestion.source_extraction_execution import (
-    execute_source_extraction,
-)
+from scout.persistence.database_connection import get_database_connection
+from scout.vacancies.vacancy_management_service import VacancyManagementService
+from scout.vacancy_ingestion import source_extraction_history as extraction_history
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter
 from scout.vacancy_ingestion.source_adapter_factories import (
     create_source_adapter_factories,
 )
-from scout.vacancy_ingestion import source_extraction_history as extraction_history
-
-from scout.vacancies.vacancy_management_service import VacancyManagementService
-from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter
-from scout.persistence.database_connection import get_database_connection
+from scout.vacancy_ingestion.source_extraction_execution import (
+    execute_source_extraction,
+)
 
 
 class SourceExtractionService(VacancyManagementService):

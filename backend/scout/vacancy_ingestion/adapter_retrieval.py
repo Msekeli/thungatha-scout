@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Mapping
 from dataclasses import replace
 from typing import Any
@@ -7,6 +8,8 @@ from scout.vacancy_ingestion.adapters.ats_adapter_contracts import (
     ATSAdapterResult,
     VacancyBatchHandler,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class BatchPersistenceError(RuntimeError):
@@ -20,7 +23,7 @@ async def retrieve_adapter_result(
         result = await adapter.retrieve(source_config)
     except ValueError as exception:
         result = _failure("malformed", "Invalid adapter configuration", exception)
-    except Exception as exception:
+    except Exception as exception:  # noqa: BLE001
         result = _failure("transient_failure", "Adapter retrieval failed", exception)
     return await _close_adapter(adapter, result)
 
@@ -48,12 +51,15 @@ async def retrieve_adapter_stream(
     except BatchPersistenceError:
         try:
             await adapter.close()
-        except Exception:
-            pass
+        except Exception as error:  # noqa: BLE001
+            logger.warning(
+                "Adapter close failed while preserving a persistence error (%s).",
+                type(error).__name__,
+            )
         raise
     except ValueError as exception:
         result = _failure("malformed", "Invalid adapter configuration", exception)
-    except Exception as exception:
+    except Exception as exception:  # noqa: BLE001
         result = _failure("transient_failure", "Adapter retrieval failed", exception)
     return await _close_adapter(adapter, result)
 
@@ -61,7 +67,7 @@ async def retrieve_adapter_stream(
 async def _close_adapter(adapter, result):
     try:
         await adapter.close()
-    except Exception as exception:
+    except Exception as exception:  # noqa: BLE001
         if result.outcome in ("success", "empty"):
             return _failure(
                 "transient_failure",

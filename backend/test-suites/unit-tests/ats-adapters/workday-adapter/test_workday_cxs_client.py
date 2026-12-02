@@ -5,7 +5,6 @@ import httpx
 
 from scout.vacancy_ingestion.adapters.workday.workday_cxs_client import WorkdayCxsClient
 
-
 CONFIG = {"host_prefix": "myhcm.wd3", "tenant": "myhcm", "site": "digioutsource"}
 
 

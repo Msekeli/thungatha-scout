@@ -5,11 +5,13 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
+from scout.persistence.database_connection import get_database_connection
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter
 from scout.vacancy_ingestion.career_page_observation_persistence import (
     persist_crawl_observations,
 )
-from scout.vacancy_ingestion.career_page_source_matching import match_existing_source
 from scout.vacancy_ingestion.career_page_source_dispatch import dispatch_existing_source
+from scout.vacancy_ingestion.career_page_source_matching import match_existing_source
 from scout.vacancy_ingestion.career_page_staged_vacancy_persistence import (
     finish_crawl_run,
     persist_staged_crawl,
@@ -18,9 +20,7 @@ from scout.vacancy_ingestion.career_page_vacancy_batch_stager import (
     CareerPageVacancyBatchStager,
     start_career_page_run,
 )
-from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter
 from scout.vacancy_ingestion.crawling.career_page_crawler import CareerPageCrawler
-from scout.persistence.database_connection import get_database_connection
 
 
 class CareerPageExtractionService:
@@ -86,7 +86,7 @@ class CareerPageExtractionService:
             return await persist_staged_crawl(
                 self._connection_factory, source, source_id, run_id, result
             )
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
             return finish_crawl_run(
                 self._connection_factory,
                 run_id,

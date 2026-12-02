@@ -68,7 +68,7 @@ async def execute_source_extraction(
             writer.cleanup_after_complete_inventory()
         with factory() as connection, connection.transaction():
             return _finish(connection, run_id, result, writer)
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001
         await writer.finish()
         with factory() as connection, connection.transaction():
             return ExtractionRunRepository(connection).finish(

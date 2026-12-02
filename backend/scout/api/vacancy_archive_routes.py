@@ -4,8 +4,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from scout.api.vacancy_api_dependencies import get_extraction_service
-from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 from scout.api.vacancy_contracts import VacancyArchiveRequest
+from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 
 router = APIRouter()
 

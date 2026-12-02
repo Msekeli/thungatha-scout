@@ -4,11 +4,11 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
+from scout.persistence.database_connection import get_database_connection
+from scout.persistence.vacancy_repository import VacancyRepository
 from scout.vacancies.vacancy_description_sanitizer import (
     sanitize_vacancy_description,
 )
-from scout.persistence.database_connection import get_database_connection
-from scout.persistence.vacancy_repository import VacancyRepository
 
 
 class VacancyManagementService:

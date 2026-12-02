@@ -3,13 +3,13 @@ from time import perf_counter
 
 from pydantic import ValidationError
 
+from scout.ai.ai_errors import AIExecutionError, AIUnavailable
 from scout.ai.ai_execution_controls import (
     AIConcurrencyLimit,
     ai_execution_slot,
     generate_with_retries,
     is_retryable,
 )
-from scout.ai.ai_errors import AIExecutionError, AIUnavailable
 from scout.ai.ai_request import AIRequest
 from scout.ai.ai_request_validation import validate_ai_request
 from scout.ai.ai_response import AIResponse

@@ -40,5 +40,5 @@ def assess_logo_with_ai(image, mime, employer, settings) -> LogoAssessment:
     )
     response = execute_ai_request(request, settings)
     if not isinstance(response.structured_output, LogoAssessment):
-        raise ValueError("AI returned no valid logo assessment")
+        raise TypeError("AI returned no valid logo assessment")
     return response.structured_output

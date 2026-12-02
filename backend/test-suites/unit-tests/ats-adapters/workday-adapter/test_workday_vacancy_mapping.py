@@ -1,5 +1,6 @@
 import httpx
 import pytest
+
 from scout.vacancy_ingestion.adapters.workday.workday_response_mapper import (
     map_detail_response,
 )

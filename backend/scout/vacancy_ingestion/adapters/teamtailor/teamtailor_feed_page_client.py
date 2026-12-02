@@ -1,5 +1,6 @@
-import httpx
 from xml.etree import ElementTree
+
+import httpx
 
 from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_contracts import (
     TeamtailorFeed,

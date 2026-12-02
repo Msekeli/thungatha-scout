@@ -29,7 +29,7 @@ async def assess_logo_image(image: bytes, mime: str, employer: str) -> LogoAsses
             asyncio.to_thread(assess_logo_with_ai, image, mime, employer, settings),
             timeout=settings.ai_timeout_seconds,
         )
-    except Exception as error:  # noqa: BLE001 - optional AI must not block branding
+    except Exception as error:
         raise LogoAIUnavailable(type(error).__name__) from error
     _CACHE[digest] = result
     if len(_CACHE) > 128:

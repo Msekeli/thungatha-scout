@@ -6,13 +6,13 @@ from typing import Any
 
 from psycopg.connection import Connection
 
-from scout.persistence.database_connection import get_database_connection
-from scout.employers.registry_importer import import_employer
-from scout.vacancy_ingestion.adapter_registry import REGISTRY_DIRECTORY
 from scout.employer_sources.registry_importer import (
     SUPPORTED_IMPORT_ADAPTERS,
     import_employer_sources,
 )
+from scout.employers.registry_importer import import_employer
+from scout.persistence.database_connection import get_database_connection
+from scout.vacancy_ingestion.adapter_registry import REGISTRY_DIRECTORY
 
 
 def import_registry(

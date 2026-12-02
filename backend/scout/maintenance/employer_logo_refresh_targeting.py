@@ -1,7 +1,6 @@
 from typing import Any
 from urllib.parse import urlparse
 
-
 _ATS_SUFFIXES = (
     ".greenhouse.io",
     ".lever.co",

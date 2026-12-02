@@ -1,4 +1,5 @@
 import hashlib
+import logging
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -21,6 +22,8 @@ from scout.vacancy_ingestion.vacancy_description_renderer import (
     render_condensed_description,
 )
 
+logger = logging.getLogger(__name__)
+
 
 def enrich_description(connection_factory, description: str) -> str:
     settings = get_settings()
@@ -38,12 +41,19 @@ def enrich_description(connection_factory, description: str) -> str:
                 cached["structured_content"]
             )
             return render_condensed_description(sections)
-    except Exception:
-        pass
+    except Exception as error:  # noqa: BLE001
+        logger.warning(
+            "Vacancy description cache lookup failed (%s).",
+            type(error).__name__,
+        )
     prompt = build_condensation_prompt(description, settings.ai_max_input_characters)
     try:
         sections = request_sections(prompt, settings, VacancyDescriptionSections)
-    except Exception:
+    except Exception as error:  # noqa: BLE001
+        logger.warning(
+            "Vacancy description enrichment failed; retaining source text (%s).",
+            type(error).__name__,
+        )
         return description
     try:
         with connection_factory() as connection, connection.transaction():
@@ -53,8 +63,11 @@ def enrich_description(connection_factory, description: str) -> str:
                 "VALUES (%s, %s, %s) ON CONFLICT (content_hash) DO NOTHING",
                 (digest, PROMPT_VERSION, Jsonb(sections.model_dump())),
             )
-    except Exception:
-        pass
+    except Exception as error:  # noqa: BLE001
+        logger.warning(
+            "Vacancy description cache write failed (%s).",
+            type(error).__name__,
+        )
     return render_condensed_description(sections)
 
 

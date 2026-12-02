@@ -2,7 +2,6 @@ from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
-
 AdapterOutcome = Literal[
     "success",
     "empty",

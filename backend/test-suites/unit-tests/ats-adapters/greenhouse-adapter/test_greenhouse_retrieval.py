@@ -1,5 +1,4 @@
 import httpx
-
 from greenhouse_adapter_test_client import retrieve_with_handler
 
 

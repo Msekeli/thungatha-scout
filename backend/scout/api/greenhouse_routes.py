@@ -1,13 +1,13 @@
 from dataclasses import asdict
 
-from fastapi import APIRouter, HTTPException, Query
 import httpx
+from fastapi import APIRouter, HTTPException, Query
 
-from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_career_site_discovery import (
-    discover_greenhouse,
-)
 from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_adapter import (
     GreenhouseAdapter,
+)
+from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_career_site_discovery import (
+    discover_greenhouse,
 )
 from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_contracts import (
     GreenhouseUrlError,

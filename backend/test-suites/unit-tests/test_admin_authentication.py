@@ -13,7 +13,12 @@ def test_admin_endpoint_rejects_missing_bearer_token() -> None:
 
 
 def test_admin_endpoint_fails_closed_when_auth_is_not_configured() -> None:
-    client = create_test_client(Settings())
+    settings = Settings(
+        scout_supabase_url=None,
+        scout_supabase_publishable_key=None,
+        scout_admin_email=None,
+    )
+    client = create_test_client(settings)
     response = client.get("/protected", headers={"Authorization": "Bearer test-token"})
     assert response.status_code == 503
 

@@ -1,4 +1,5 @@
 from typing import Any
+
 from diagnostics.workday_detail_auditor import audit_workday_details
 from diagnostics.workday_diagnostic_models import TargetDiagnosticResult
 from diagnostics.workday_listing_scanner import scan_workday_listing
@@ -21,7 +22,7 @@ async def inspect_workday_target(
     res = TargetDiagnosticResult(employer_id=employer_id, name=name, board_url=url)
     try:
         config, _ = parse_workday_board_url(url)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         res.errors.append(f"URL parsing failed: {exc}")
         return res
     res.host = f"{config['host_prefix']}.myworkdayjobs.com"

@@ -2,10 +2,10 @@ import argparse
 import hashlib
 from typing import Any
 
+from scout.persistence.database_connection import get_database_connection
 from scout.vacancies.vacancy_description_sanitizer import (
     sanitize_vacancy_description,
 )
-from scout.persistence.database_connection import get_database_connection
 
 BACKUP_TABLE = "vacancy_description_sanitization_backups"
 

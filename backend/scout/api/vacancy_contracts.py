@@ -2,7 +2,6 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-
 VacancyArchiveReason = Literal[
     "Job filled",
     "Job closed or expired",

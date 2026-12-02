@@ -4,6 +4,7 @@ from typing import Any
 import httpx
 
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
+
 from .greenhouse_adapter import GreenhouseAdapter
 from .greenhouse_vacancy_mapper import map_greenhouse_job
 

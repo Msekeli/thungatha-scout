@@ -3,7 +3,6 @@ from urllib.parse import urljoin, urlparse
 
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
-
 _ATS_HOSTS = {
     "greenhouse": ("greenhouse.io",),
     "lever": ("lever.co",),

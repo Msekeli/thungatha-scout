@@ -4,8 +4,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from scout.api.employer_api_dependencies import get_employer_service
-from scout.api.employer_delete_routes import router as delete_router
 from scout.api.employer_branding_routes import router as branding_router
+from scout.api.employer_delete_routes import router as delete_router
 from scout.api.employer_source_routes import router as source_router
 from scout.employers.employer_contracts import EmployerCreate, EmployerUpdate
 from scout.employers.employer_service import EmployerService

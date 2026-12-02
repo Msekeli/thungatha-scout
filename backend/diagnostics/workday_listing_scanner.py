@@ -1,6 +1,8 @@
 from dataclasses import dataclass, field
 from typing import Any
+
 import httpx
+
 from scout.vacancy_ingestion.adapters.workday.workday_config import (
     PAGE_SIZE,
     RESULT_CAP,
@@ -41,7 +43,7 @@ async def scan_workday_listing(
                     "searchText": "",
                 },
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             res.errors.append(f"HTTP transport failed at offset {offset}: {exc}")
             break
         if res.status_code is None:

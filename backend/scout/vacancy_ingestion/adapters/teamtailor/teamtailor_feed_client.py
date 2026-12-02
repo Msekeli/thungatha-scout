@@ -1,10 +1,10 @@
 import httpx
 
-from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_page_client import (
-    request_teamtailor_feed_page,
-)
 from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_contracts import (
     TeamtailorFeedResult,
+)
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_page_client import (
+    request_teamtailor_feed_page,
 )
 from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_parser import (
     NotTeamtailorFeedError,

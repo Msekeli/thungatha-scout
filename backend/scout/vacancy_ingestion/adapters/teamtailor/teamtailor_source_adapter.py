@@ -31,7 +31,7 @@ class TeamtailorSourceAdapter:
     async def retrieve_stream(self, source_config, on_batch) -> ATSAdapterResult:
         careers_url = source_config.get("careers_url")
         if not isinstance(careers_url, str):
-            raise ValueError("Teamtailor source configuration requires careers_url.")
+            raise TypeError("Teamtailor source configuration requires careers_url.")
         config, feed_url = parse_teamtailor_careers_url(careers_url)
         mapping_errors = emitted = 0
 

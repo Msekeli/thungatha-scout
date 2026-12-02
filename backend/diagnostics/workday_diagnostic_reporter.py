@@ -11,14 +11,19 @@ def format_target_report(r: TargetDiagnosticResult) -> str:
         f"- **Unique Jobs Retrieved:** {r.unique_jobs_retrieved} (pages fetched: {r.pages_fetched})",
         f"- **Detail Requests:** {r.detail_successes} successful, {r.detail_failures} unsuccessful (attempts: {r.detail_attempts})",
         f"- **Normalized Vacancies:** {r.vacancies_normalized}",
-        "- **Sampled Field Availability:** "
-        f"title={r.field_audit.has_title}, "
-        f"description={r.field_audit.has_description}, "
-        f"location={r.field_audit.has_location}, "
-        f"external_id={r.field_audit.has_external_id}, "
-        f"application_url={r.field_audit.has_application_url}",
-        f"- **Pagination Completeness:** {'Complete' if r.pagination_complete else 'Incomplete'}"
-        f"{' (Reached 2000-result cap)' if r.cap_reached else ''}",
+        (
+            "- **Sampled Field Availability:** "
+            f"title={r.field_audit.has_title}, "
+            f"description={r.field_audit.has_description}, "
+            f"location={r.field_audit.has_location}, "
+            f"external_id={r.field_audit.has_external_id}, "
+            f"application_url={r.field_audit.has_application_url}"
+        ),
+        (
+            f"- **Pagination Completeness:** "
+            f"{'Complete' if r.pagination_complete else 'Incomplete'}"
+            f"{' (Reached 2000-result cap)' if r.cap_reached else ''}"
+        ),
         "- **Detail Coverage:** Sampled only; this is not a full-board normalization test.",
     ]
     if r.errors:
@@ -55,8 +60,11 @@ def format_summary_table(results: list[TargetDiagnosticResult]) -> str:
             status += " (capped)"
         cluster = r.host.split(".")[1] if "." in r.host else r.host
         rows.append(
-            f"| {r.name} | `{cluster}` | {r.reported_total} | {r.unique_jobs_retrieved} | "
-            f"{r.detail_successes}/{r.detail_failures} | {r.vacancies_normalized} | "
-            f"{'Complete' if r.pagination_complete else 'Incomplete'} | {status} |"
+            f"| {r.name} | `{cluster}` | {r.reported_total} | "
+            f"{r.unique_jobs_retrieved} | "
+            f"{r.detail_successes}/{r.detail_failures} | "
+            f"{r.vacancies_normalized} | "
+            f"{'Complete' if r.pagination_complete else 'Incomplete'} | "
+            f"{status} |"
         )
     return "\n".join([header, *rows])

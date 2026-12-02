@@ -1,5 +1,3 @@
-from typing import Any
-
 from scout.persistence.vacancy_freshness_policy import FRESHNESS_SQL
 
 
