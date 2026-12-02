@@ -19,6 +19,7 @@ class CareerPageObservation:
     observed_at: datetime
     outcome: str
     detail: str | None = None
+    vacancies_found: int = 0
 
 
 @dataclass(frozen=True)
@@ -36,7 +37,10 @@ class CareerPageCrawlResult:
     def summary(self) -> dict[str, Any]:
         return {
             "pages_observed": len(self.observations),
-            "vacancies_found": len(self.vacancies),
+            "vacancies_found": sum(
+                page.vacancies_found or len(page.vacancies)
+                for page in self.observations
+            ),
             "complete": self.complete,
             "failed_urls": list(self.failed_urls),
             "skipped_urls": list(self.skipped_urls),
