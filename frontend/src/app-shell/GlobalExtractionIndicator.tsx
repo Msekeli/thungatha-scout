@@ -7,6 +7,7 @@ export function GlobalExtractionIndicator({ batch }: { batch: ExtractionBatch | 
   ) {
     return null;
   }
+  const running = batch.source_progress?.filter((source) => source.status === "running").length ?? 0;
   const label =
     batch.state === "paused"
       ? "Extraction paused"
@@ -23,7 +24,7 @@ export function GlobalExtractionIndicator({ batch }: { batch: ExtractionBatch | 
       <span className="h-2 w-2 rounded-full bg-primary" />
       <span>{label}</span>
       <span>
-        · {batch.completed_sources}/{batch.source_count} sources complete
+        · {batch.completed_sources}/{batch.source_count} complete · {running} active
       </span>
       <span className="ml-auto">Operations has the run controls</span>
     </div>
