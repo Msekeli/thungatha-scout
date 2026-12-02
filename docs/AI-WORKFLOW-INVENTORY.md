@@ -1,10 +1,10 @@
 # Scout AI Workflow Inventory
 
-**Status:** Initial code-backed inventory; full repository sweep pending  
+**Status:** Backend tree reviewed; frontend and repository-root sweep pending  
 **Reviewed:** 2 December 2026  
 **Branch:** dev
 
-This inventory separates implemented invocations from planned AI assistance. It does not treat provider dependencies, configuration or roadmap language as proof that a workflow currently uses AI.
+This inventory separates implemented invocations from planned AI assistance. It does not treat provider dependencies, configuration or roadmap language as proof that a workflow currently uses AI. The supplied 343-path tree is the backend subtree (paths begin at .env.example, database-migrations, diagnostics, scout and test-suites), not the full repository tree.
 
 ## Implemented AI invocations
 
@@ -46,11 +46,11 @@ This inventory separates implemented invocations from planned AI assistance. It 
 - Shared contracts: scout.ai.ai_request.AIRequest and scout.ai.ai_response.AIResponse.
 - Execution boundary: scout.ai.ai_runtime.execute_ai_request.
 - Provider registry: scout.ai.provider_registry.
-- Provider adapters: scout.ai.provider_adapters.ollama_adapter, gemini_adapter and groq_adapter.
+- Provider adapters: scout.ai.provider_adapters.ollama_adapter, gemini_adapter and groq_adapter. In the inspected backend tree, SDK execution is confined to these adapter modules; logo_ai_clients.py and vacancy_description_provider.py delegate through the shared runtime.
 - Feature-specific prompts and schemas remain in the vacancy and employer-branding domains.
 - The runtime validates structured JSON, bounds input characters, image bytes and output tokens, records provider/model/usage/latency/fallback metadata, and only fails over on classified transient errors.
 - AI_ENABLED is the master opt-in switch. A registry defect that allowed configured providers to bypass this switch was fixed; a regression test was added.
-- Ollama is now the default local provider in Settings and .env.example; the sample uses Qwen 3.5 4B. Gemini and Groq remain configurable hosted providers. Explicit environment overrides remain supported.
+- Ollama is now the default local provider in Settings and .env.example; the sample uses Qwen 3.5 4B. Gemini and Groq remain configurable hosted providers. Explicit environment overrides remain supported. AI_ENABLED defaults to false, so existing local .env files that do not explicitly set AI_ENABLED=true will keep all AI providers disabled.
 - Provider adapters are implemented but not proven against live services. No provider should be described as smoke-tested.
 
 ## Shared-runtime gaps before acceptance
@@ -65,6 +65,12 @@ This inventory separates implemented invocations from planned AI assistance. It 
 ## Non-negotiable boundaries
 
 AI must not invent employer or vacancy evidence, establish source permission, approve employers/sources, change stable identity, URLs, lifecycle or freshness, bypass deterministic quality gates, write directly to the Thungatha destination, or publish records. Disabled AI, provider outage and invalid output must preserve deterministic processing.
+
+## Backend tree coverage
+
+The supplied tree contains 343 backend paths. It includes all backend AI modules, provider adapters, employer-branding consumers, vacancy-enrichment consumers, Workday diagnostic modules, maintenance scripts, migrations and unit/integration test paths. The six Workday diagnostic modules inspected are deterministic retrieval/normalization auditors and contain no AI provider invocation. Logo discovery and refresh remain deterministic URL/page/image candidate workflows with optional AI assessment at the candidate-validation boundary. No AI invocation was identified in the maintenance description sanitizer or Workday diagnostic workflow.
+
+The supplied tree does not include repository-root paths such as the frontend, scripts, milestones or project-level docs. Frontend run orchestration was inspected separately in the run-operations audit, but the repository-root move map and all-project diagnostics/script sweep are still pending.
 
 ## Evidence inspected
 
@@ -88,4 +94,4 @@ AI must not invent employer or vacancy evidence, establish source permission, ap
 
 ## Remaining audit work
 
-The complete recursive repository tree has not been obtained in this session, and local tests/quality scripts have not been run. Complete the tree-level search for provider SDK imports, AI entry points, diagnostics and research scripts before treating this inventory as complete.
+The backend subtree has been reviewed, but the full repository-root tree has not been obtained. Complete the root-level review of frontend, scripts, milestones, docs, CI and research assets before treating this as a complete repository inventory. Local tests/quality scripts have not been run. The current backend review found provider SDK execution in the three adapter modules; repeat that check against the full repository before final acceptance.
