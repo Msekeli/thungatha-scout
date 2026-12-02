@@ -14,11 +14,15 @@ async def dispatch_existing_source(
     batch_id: UUID | None,
 ) -> dict:
     finish_crawl_run(
-        factory, run_id, "success",
+        factory,
+        run_id,
+        "success",
         f"Matched registered {source['adapter_key']} source; delegated extraction.",
         True,
     )
-    from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
+    from scout.vacancy_ingestion.source_extraction_service import (
+        SourceExtractionService,
+    )
 
     service = SourceExtractionService(factory, adapter_factories)
     return await service.extract_source(source["id"], batch_id)

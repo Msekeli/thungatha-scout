@@ -52,8 +52,11 @@ class CareerPageExtractionService:
             match = match_existing_source(sources, result.observations)
             if match:
                 return await dispatch_existing_source(
-                    self._connection_factory, self._adapter_factories,
-                    match, run_id, batch_id
+                    self._connection_factory,
+                    self._adapter_factories,
+                    match,
+                    run_id,
+                    batch_id,
                 )
             detected = next(
                 (
