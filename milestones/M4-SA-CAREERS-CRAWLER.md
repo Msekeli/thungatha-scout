@@ -93,7 +93,7 @@ Crawlee is not responsible for employer logo discovery or replacement. After M4-
 
 ### AI-ENRICHMENT-A — Gemini/Groq provider foundation
 
-**Status:** Configuration foundation committed; provider implementation not started.
+**Status:** Initial provider implementation committed; verification and pipeline acceptance pending.
 
 1. Define one provider-neutral request/result contract and strict Pydantic output schemas.
 2. Implement Gemini and Groq SDK clients behind the same interface.
@@ -105,6 +105,19 @@ Crawlee is not responsible for employer logo discovery or replacement. After M4-
 8. Never log API keys or unnecessary personal data. AI remains disabled until local credentials and explicit smoke testing.
 
 **Acceptance:** deterministic extraction works with AI disabled; both providers satisfy the same contract under mocked tests; fallback and caching are bounded; AI cannot affect hard gates or publish.
+
+
+
+**Implementation progress (2 December 2026):**
+
+- Added provider-neutral vacancy description enrichment using Groq as primary and Gemini as fallback.
+- Deterministic extraction remains first. AI is attempted only for long descriptions without recognizable section headings.
+- Added persistent content-hash/prompt-version caching, structured response validation and safe HTML rendering.
+- Provider failures preserve the original description and do not fail vacancy ingestion. Failover is limited to transient provider errors.
+- Removed the existing per-employer logo AI assessment cap; logo AI remains optional and uses provider configuration.
+- Added migration `0020-create-ai-enrichment-cache.sql`, environment compatibility for the current Groq/Gemini settings and focused unit tests.
+- Tests have not yet been run. The database migration must be applied before persistent caching is available. AI provider credentials and model availability still require a local smoke test.
+- This is an initial implementation, not acceptance. Review fallback error classification, provider quotas, cache behavior, output quality and ingestion integration before enabling in production.
 
 ### M4-SA-B — Workable adapter implementation
 
