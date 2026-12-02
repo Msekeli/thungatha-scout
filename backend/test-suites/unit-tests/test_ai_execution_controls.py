@@ -9,6 +9,8 @@ from scout.ai.ai_execution_controls import (
 )
 from scout.ai.ai_response import AIResponse
 
+from scout.ai.ai_response import AIResponse
+
 
 class FlakyProvider:
     name = "groq"
@@ -45,5 +47,4 @@ def test_non_transient_failure_is_not_retried():
 def test_concurrency_limit_is_bounded():
     settings = SimpleNamespace(ai_max_concurrency=1, ai_timeout_seconds=0.01)
     with ai_execution_slot(settings), pytest.raises(AIConcurrencyLimit):
-        with ai_execution_slot(settings):
-            pass
+        ai_execution_slot(settings).__enter__()
