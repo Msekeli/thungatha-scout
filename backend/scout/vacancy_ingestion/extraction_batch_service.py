@@ -78,8 +78,12 @@ class ExtractionBatchService:
     async def resume(self, batch_id: UUID) -> dict | None:
         token = uuid4()
         with get_database_connection() as connection, connection.transaction():
-            batch = resume_batch(ExtractionBatchRepository(connection), batch_id, token)
-        if batch and batch["state"] == "running":
+            repository = ExtractionBatchRepository(connection)
+            current = repository.get(batch_id)
+            if current and current["state"] == "running":
+                return current
+            batch = resume_batch(repository, batch_id, token)
+        if batch:
             self._tasks.launch(batch, token)
         return batch
 
