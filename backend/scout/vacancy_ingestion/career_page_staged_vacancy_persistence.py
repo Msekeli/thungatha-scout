@@ -72,3 +72,11 @@ def _finish_staged(factory, run_id, outcome, writer, complete, detail):
             run_id, outcome, writer.received, writer.inserted,
             writer.updated, complete, detail,
         )
+
+
+def finish_crawl_run(factory, run_id, outcome, detail, complete=False):
+    with factory() as connection, connection.transaction():
+        CareerPageVacancyStagingRepository(connection).delete_run(run_id)
+        return ExtractionRunRepository(connection).finish(
+            run_id, outcome, 0, 0, 0, complete, detail
+        )
