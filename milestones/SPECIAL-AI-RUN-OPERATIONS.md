@@ -379,3 +379,10 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - Added an index supporting seven-day stale-staging cleanup. Migration 0025 remains unapplied.
 - Latest reviewed commit: `9692d33cedc2b7f0f0655783969eaba46dcd9b73`.
 - No GitHub Actions run was returned for the latest commit when queried. The new test, full backend suite, Ruff/formatting, line-limit and naming checks therefore remain unverified. No local checkout/test runner was available in this session.
+
+
+### ATS delegation cleanup correction — 2 December 2026
+
+- Updated the shared career-page-to-ATS dispatch path to use the staging-aware terminal helper. This ensures staged generic candidates are deleted whether ATS reclassification occurs inside or outside a manual batch.
+- The production extraction service retains the legacy persistence function only for compatibility; staged promotion is isolated in its own module.
+- Latest implementation commit: `c28932168b4f3c3d9514ed78a61cec2e4f30845c`. GitHub Actions returned no workflow runs for that commit, and no local test runner is available here. Verification remains pending.
