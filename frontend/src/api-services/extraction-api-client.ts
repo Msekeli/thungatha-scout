@@ -32,8 +32,7 @@ export const extractionApiClient = {
   getCurrentExtractionBatch: () =>
     request<ExtractionBatch | null>("/api/v1/extraction-batches/current"),
 
-  getExtractionBatch: (id: string) =>
-    request<ExtractionBatch>(`/api/v1/extraction-batches/${id}`),
+  getExtractionBatch: (id: string) => request<ExtractionBatch>(`/api/v1/extraction-batches/${id}`),
 
   pauseExtractionBatch: (id: string) =>
     request<ExtractionBatch>(`/api/v1/extraction-batches/${id}/pause`, { method: "POST" }),

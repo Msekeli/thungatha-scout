@@ -18,27 +18,37 @@ export function useExtractionBatchOperations(options: Options) {
   const [actionPending, setActionPending] = useState<string | null>(null);
   const completedId = useRef<string | null>(null);
 
-  const applyBatch = useCallback(async (next: ExtractionBatch) => {
-    setBatch(next);
-    setExtracting(isActive(next) && next.state !== "paused");
-    if (!isActive(next) && completedId.current !== next.id) {
-      completedId.current = next.id;
-      await loadWorkspace();
-      onNotice(
-        `Run ${next.state}: ${next.successful_sources}/${next.source_count} sources succeeded; ` +
-        `${next.vacancies_added} added, ${next.vacancies_missing} missing.`,
-      );
-    }
-  }, [loadWorkspace, onNotice, setExtracting]);
+  const applyBatch = useCallback(
+    async (next: ExtractionBatch) => {
+      setBatch(next);
+      setExtracting(isActive(next) && next.state !== "paused");
+      if (!isActive(next) && completedId.current !== next.id) {
+        completedId.current = next.id;
+        await loadWorkspace();
+        onNotice(
+          `Run ${next.state}: ${next.successful_sources}/${next.source_count} sources succeeded; ` +
+            `${next.vacancies_added} added, ${next.vacancies_missing} missing.`,
+        );
+      }
+    },
+    [loadWorkspace, onNotice, setExtracting],
+  );
 
   useEffect(() => {
     let mounted = true;
-    scoutApi.getCurrentExtractionBatch().then((current) => {
-      if (!mounted || !current) return;
-      setBatch(current);
-      setExtracting(isActive(current) && current.state !== "paused");
-    }).catch((error) => onError(error instanceof Error ? error.message : "Could not load run status."));
-    return () => { mounted = false; };
+    scoutApi
+      .getCurrentExtractionBatch()
+      .then((current) => {
+        if (!mounted || !current) return;
+        setBatch(current);
+        setExtracting(isActive(current) && current.state !== "paused");
+      })
+      .catch((error) =>
+        onError(error instanceof Error ? error.message : "Could not load run status."),
+      );
+    return () => {
+      mounted = false;
+    };
   }, [onError, setExtracting]);
 
   useEffect(() => {
@@ -66,22 +76,26 @@ export function useExtractionBatchOperations(options: Options) {
     }
   }, [applyBatch, onError]);
 
-  const runAction = useCallback(async (
-    action: "pause" | "resume" | "cancel",
-  ) => {
-    if (!batch) return;
-    setActionPending(action);
-    try {
-      const next = action === "pause" ? await scoutApi.pauseExtractionBatch(batch.id)
-        : action === "resume" ? await scoutApi.resumeExtractionBatch(batch.id)
-        : await scoutApi.cancelExtractionBatch(batch.id);
-      await applyBatch(next);
-    } catch (error) {
-      onError(error instanceof Error ? error.message : `Could not ${action} extraction.`);
-    } finally {
-      setActionPending(null);
-    }
-  }, [applyBatch, batch, onError]);
+  const runAction = useCallback(
+    async (action: "pause" | "resume" | "cancel") => {
+      if (!batch) return;
+      setActionPending(action);
+      try {
+        const next =
+          action === "pause"
+            ? await scoutApi.pauseExtractionBatch(batch.id)
+            : action === "resume"
+              ? await scoutApi.resumeExtractionBatch(batch.id)
+              : await scoutApi.cancelExtractionBatch(batch.id);
+        await applyBatch(next);
+      } catch (error) {
+        onError(error instanceof Error ? error.message : `Could not ${action} extraction.`);
+      } finally {
+        setActionPending(null);
+      }
+    },
+    [applyBatch, batch, onError],
+  );
 
   return {
     batch,

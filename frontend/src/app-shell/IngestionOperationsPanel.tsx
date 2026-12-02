@@ -29,8 +29,16 @@ const needsAttention = (run: ExtractionRun) =>
   !isSuccessful(run);
 
 export function IngestionOperationsPanel({
-  employers, sources, runs, running, onRunNow, batch, batchActionPending,
-  onPauseBatch, onResumeBatch, onCancelBatch,
+  employers,
+  sources,
+  runs,
+  running,
+  onRunNow,
+  batch,
+  batchActionPending,
+  onPauseBatch,
+  onResumeBatch,
+  onCancelBatch,
 }: Props) {
   const allRuns = Object.values(runs).flat();
   const successfulRuns = allRuns.filter(isSuccessful).length;
