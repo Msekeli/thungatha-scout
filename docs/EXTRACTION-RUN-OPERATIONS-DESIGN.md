@@ -252,4 +252,18 @@ The following implementation has been committed for verification:
 - The generic career-page path still uses its existing crawl-result persistence flow. Its AI enrichment now benefits from bounded concurrent processing, but raw-first chunk persistence has not yet been migrated to that path.
 - Per-source internal stage labels and dedicated AI-enrichment counters are not yet persisted. The current progress counters show chunked source persistence, not a fabricated retrieval/AI stage.
 - The existing AI contract renders structured essential requirements, preferred requirements and explicit benefits into the vacancy description. A separate typed database/API representation and a distinct original-posting URL field have not been introduced; the original provider payload and application URL remain preserved.
-- Local tests, quality scripts, CI and live ATS/database verification are pending. No passing result is claimed until the workflow runs against this commit.
+- CI verification passed on implementation commit `544d28b59e03decc0e0c159b7985b678b808ad23`: backend 404 passed, 3 skipped, 1 warning; line-limit and naming checks; employer-branding tests; TypeScript typecheck; frontend production build; and repository formatting. Live PostgreSQL, ATS and provider smoke tests remain outstanding.
+
+
+### CI verification — 2 December 2026
+
+- Architecture Compliance passed on implementation commit `544d28b59e03decc0e0c159b7985b678b808ad23`.
+- Backend unit and integration suite: **404 passed, 3 skipped, 1 warning**.
+- Repository file-line-limit check: passed.
+- Repository naming-convention check: passed.
+- Employer-branding regression tests: passed.
+- Frontend TypeScript typecheck: passed.
+- Frontend production build: passed.
+- Repository formatting workflow: passed; formatting-only follow-up commit is `a02d32427a6e7b4bb584ea7210ebf716a3cec59d`.
+- The first test run exposed a fixture that did not explicitly enable the shared AI provider boundary; the fixture was corrected and the complete rerun passed.
+- This CI evidence covers mocked/unit/integration test suites and build checks. Live PostgreSQL batch behavior, public ATS requests, and live Ollama/Gemini/Groq calls remain unverified.

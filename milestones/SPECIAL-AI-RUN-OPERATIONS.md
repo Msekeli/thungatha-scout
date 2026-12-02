@@ -318,3 +318,17 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - Important limitation: adapters still return their full result before chunk persistence starts. This increment does not yet stream page retrieval into persistence. The generic career-page path also remains on its existing persistence flow; it only benefits from bounded concurrent AI enrichment.
 - No schema migration, concurrency default increase, adapter pagination parallelism, scheduler activation, production deployment or paid service was introduced.
 - Verification is pending. The repository branch cannot be cloned in this execution environment, so no local test, Ruff, formatting, naming or line-limit result is claimed. GitHub Actions must verify the committed changes.
+
+
+### CI verification — 2 December 2026
+
+- Architecture Compliance passed on implementation commit `544d28b59e03decc0e0c159b7985b678b808ad23`.
+- Backend unit and integration suite: **404 passed, 3 skipped, 1 warning**.
+- Repository file-line-limit check: passed.
+- Repository naming-convention check: passed.
+- Employer-branding regression tests: passed.
+- Frontend TypeScript typecheck: passed.
+- Frontend production build: passed.
+- Repository formatting workflow: passed; formatting-only follow-up commit is `a02d32427a6e7b4bb584ea7210ebf716a3cec59d`.
+- The first test run exposed a fixture that did not explicitly enable the shared AI provider boundary; the fixture was corrected and the complete rerun passed.
+- This CI evidence covers mocked/unit/integration test suites and build checks. Live PostgreSQL batch behavior, public ATS requests, and live Ollama/Gemini/Groq calls remain unverified.
