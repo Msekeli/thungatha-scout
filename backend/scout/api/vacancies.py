@@ -9,7 +9,7 @@ from scout.api.source_preview_routes import router as preview_router
 from scout.api.vacancy_api_dependencies import get_extraction_service
 from scout.api.vacancy_archive_routes import router as archive_router
 from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
-from scout.vacancy_ingestion.source_extraction_service import SourceNotFoundError
+from scout.vacancy_ingestion.source_extraction_errors import SourceNotFoundError
 
 router = APIRouter(tags=["vacancies"])
 router.include_router(archive_router)
