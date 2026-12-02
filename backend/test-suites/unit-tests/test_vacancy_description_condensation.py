@@ -7,6 +7,9 @@ from scout.vacancy_ingestion.vacancy_description_contracts import (
 from scout.vacancy_ingestion.vacancy_description_renderer import (
     render_condensed_description,
 )
+from scout.vacancy_ingestion.vacancy_description_preparation import (
+    build_condensation_prompt,
+)
 
 
 def test_renderer_outputs_only_three_candidate_sections():
@@ -41,3 +44,8 @@ def test_unexpected_output_fields_are_rejected():
             requirements=["Degree"],
             overview="invented extra section",
         )
+
+def test_prompt_stays_within_configured_character_limit():
+    prompt = build_condensation_prompt("A" * 5000, 1000)
+    assert len(prompt) <= 1000
+    assert "[Middle content omitted]" in prompt
