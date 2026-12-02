@@ -2,7 +2,7 @@
 
 **Identifier:** SPECIAL-AI-RUN-OPERATIONS  
 **Priority:** Immediate — next implementation priority on `dev`  
-**Status:** Not started  
+**Status:** In progress  
 **Decision date:** 2 December 2026  
 **Scope:** AI capability mapping and shared architecture, employer/local discovery, reliable extraction run operations, and repository structure
 
@@ -131,6 +131,20 @@ The workstreams may be split into small reviewable commits, but the milestone re
 - The reviewed target repository structure, directory ownership rules and file-move map are documented; reorganised paths preserve imports, test discovery, configuration and CI behavior.
 - Relevant backend/frontend tests, mandatory line-limit and naming checks, and adapter regression checks pass. Exact commands and results are recorded.
 - No scheduler is activated and no unapproved paid resource is introduced.
+
+## Progress record — 2 December 2026
+
+### Initial AI-boundary audit and safety correction
+
+- Confirmed the active vacancy-description path calls the shared runtime through `scout.ai.vacancy_description_provider`; the feature-specific prompt, Pydantic contract, preparation and HTML rendering remain in the vacancy domain.
+- Confirmed the employer-logo assessment path calls the shared runtime through `logo_ai_clients.assess_logo_with_ai`; SVG rasterisation, image capability allowlisting, confidence threshold, cache identity and deterministic fail-open behavior remain in the branding domain.
+- Confirmed Groq, Gemini and Ollama SDK/HTTP execution is isolated in `backend/scout/ai/provider_adapters/` in the inspected `dev` files. No direct provider SDK import was found in the inspected feature consumers.
+- Identified a configuration defect: the provider registry could return configured providers while `AI_ENABLED=false`. The master switch now disables all providers regardless of `AI_ENABLED_PROVIDERS`; focused fixtures explicitly enable AI, and a regression test covers the disabled-master-switch case.
+- Added `AI_ENABLED=false` to `backend/.env.example` to make the opt-in boundary explicit. This does not alter any local `.env` file.
+- Updated files: `backend/scout/ai/provider_registry.py`, `backend/test-suites/unit-tests/test_ai_runtime.py`, `backend/test-suites/unit-tests/test_ai_runtime_validation.py`, `backend/test-suites/unit-tests/test_vacancy_ai_fallback.py`, `backend/test-suites/unit-tests/test_logo_ai_verification.py`, and `backend/.env.example`.
+- File-limit review: the changed Python files inspected are at or below 100 physical lines; `test_ai_runtime.py` is exactly 100 lines and `ai_runtime.py` is 99 lines.
+- Verification is pending: the backend test suite, Ruff, mandatory repository line-limit check and naming check have not been executed. A local checkout could not be refreshed in this environment, so no test result is claimed.
+- This is an initial code-path audit, not the complete AI usage inventory or repository-structure review. Employer/local discovery, careers/ATS discovery, classification assistance, all planned workflows, and the complete recursive repository tree still need evidence-based inspection.
 
 ## Evidence and review
 
