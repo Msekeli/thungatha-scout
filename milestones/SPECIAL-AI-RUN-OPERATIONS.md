@@ -425,3 +425,13 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - Employer/local discovery, careers/ATS discovery, employer/source classification assistance, vacancy classification and AI-assisted extraction are recorded as planned or not code-verified, not as implemented capabilities.
 - This is an initial evidence snapshot, not completion of workstream E. The repository-wide recursive AI-reference/dependency audit and review of all discovery workflows remain open. No code, schema or runtime behavior changed in this documentation increment; no tests were run.
 - Next bounded implementation target: design and test a shared task/schema-aware AI cache contract that preserves the existing best-effort behavior and does not make database availability a prerequisite for deterministic extraction.
+
+
+### Shared AI cache identity — first implementation increment — 3 December 2026
+
+- Added `scout.ai.ai_cache_keys.build_ai_cache_key`, a shared deterministic SHA-256 key builder with length-delimited task, prompt-version, schema-version, content and context fields. Length delimiting avoids ambiguous concatenation boundaries.
+- Migrated vacancy-description and employer-logo cache lookups to the shared key builder. Both keys now include an explicit task namespace and schema version; logo keys also include normalized employer context and MIME type.
+- Added focused tests for stable keys, task/prompt/schema/context isolation and binary image content in `test_ai_cache_keys.py`.
+- This is a cache-identity increment only. The vacancy cache remains PostgreSQL-backed and the logo cache remains process-local; no shared storage backend, TTL/eviction policy, cache metrics or cross-process logo cache was introduced. Existing vacancy cache rows use the old key format and will no longer be cache hits; they are left intact rather than deleted.
+- No migration, external provider call or database operation was performed. GitHub Actions Architecture Compliance was queued for commit `ea9a223711ffde97fc2b1d771c58b04b2f4311c7`; its result is pending. No local test runner is available in this execution context, so tests are not claimed as passed.
+- Remaining design work: define a typed task/schema-aware cache interface and decide whether both capabilities should use the existing Scout database or retain different backends behind the same contract. Preserve best-effort behavior when cache storage is unavailable.
