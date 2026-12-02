@@ -274,4 +274,13 @@ The user approved the repository-backed design defaults. Backend and frontend im
 
 - The first combined CI run after correcting the retry assertion exposed a separate file-size issue: Ruff formatting expanded `ai_runtime.py` to 110 physical lines.
 - Split shared runtime error types into `backend/scout/ai/ai_errors.py` and request-bound validation into `backend/scout/ai/ai_request_validation.py`. The runtime now delegates validation and is 87 lines before the formatting workflow's final pass.
-- The latest combined runtime tree includes the response retry metadata, corrected fallback expectation, and the extracted validation/error modules. CI for commit `ce56716e9b2d5808b65e298fce136cb2153e744f` is pending; no passing result is claimed yet.
+- The latest combined runtime tree includes the response retry metadata, corrected fallback expectation, and the extracted validation/error modules. CI for commit `ce56716e9b2d5808b65e298fce136cb2153e744f` passed: Format repository and Architecture Compliance both succeeded.
+
+
+### Shared AI execution controls — verification result — 2 December 2026
+
+- GitHub Actions for commit `ce56716e9b2d5808b65e298fce136cb2153e744f`: Format repository passed; Architecture Compliance passed.
+- Architecture Compliance completed all gates successfully: backend test suite, file-line limit, naming conventions, employer-branding regression tests, TypeScript typecheck and frontend production build.
+- The earlier failed runs were intermediate commits and are superseded by the passing combined commit. The corrected retry test verifies two primary attempts (one retry) followed by one fallback attempt.
+- This verifies mocked/runtime behavior and repository quality gates only. It does not verify live Ollama/Gemini/Groq behavior, cross-process concurrency, or a shared persistent cache.
+- The shared AI foundation checkpoint remains in progress because cache unification and cache-hit/miss tests are still outstanding.
