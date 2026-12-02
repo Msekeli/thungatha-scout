@@ -4,10 +4,10 @@ from uuid import UUID
 class ExtractionBatchProgressOperations:
     def record_source(self, batch_id: UUID) -> None:
         latest = (
-            "SELECT DISTINCT ON (source_id) source_id, outcome, complete, "
+            "SELECT DISTINCT ON (batch_source_id) batch_source_id, outcome, complete, "
             "jobs_received, jobs_inserted, jobs_updated, jobs_added, "
             "jobs_missing, is_baseline FROM extraction_runs "
-            "WHERE batch_id = %s ORDER BY source_id, started_at DESC, id DESC"
+            "WHERE batch_id = %s ORDER BY batch_source_id, started_at DESC, id DESC"
         )
         query = (
             "UPDATE extraction_batches SET "
