@@ -23,7 +23,7 @@ class VacancyMetricsReadOperations:
                 COUNT(*) FILTER (WHERE GREATEST(published_at, source_updated_at)
                     < NOW() - INTERVAL '31 days') AS stale_vacancies,
                 0 AS undated_vacancies
-            FROM vacancies
+            FROM vacancies v
             WHERE status = 'active' AND archived_at IS NULL
             """
         ).fetchone()
