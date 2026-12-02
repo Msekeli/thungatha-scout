@@ -96,6 +96,7 @@ class CareerPageExtractionService:
         self, source_id: UUID, batch_id: UUID | None, batch_source_id: UUID | None
     ) -> UUID:
         with self._connection_factory() as connection, connection.transaction():
+            CareerPageVacancyStagingRepository(connection).delete_expired()
             return ExtractionRunRepository(connection).create(
                 source_id, batch_id, batch_source_id
             )
