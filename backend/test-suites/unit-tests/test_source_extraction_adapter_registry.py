@@ -1,6 +1,15 @@
+from scout.vacancy_ingestion.adapters.lever.lever_source_adapter import (
+    LeverSourceAdapter,
+)
+from scout.vacancy_ingestion.adapters.workable.workable_source_adapter import (
+    WorkableSourceAdapter,
+)
+from scout.vacancy_ingestion.adapters.workday.workday_source_adapter import (
+    WorkdaySourceAdapter,
+)
 from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 from scout.vacancy_ingestion.source_preview_service import SourcePreviewService
-from scout.vacancy_ingestion.adapters.lever.lever_source_adapter import (
+
     LeverSourceAdapter,
 )
 from scout.vacancy_ingestion.adapters.workable.workable_source_adapter import (
