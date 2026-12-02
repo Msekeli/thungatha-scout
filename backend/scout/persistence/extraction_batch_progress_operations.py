@@ -16,7 +16,8 @@ class ExtractionBatchProgressOperations:
             "successful_sources = (SELECT COUNT(*) FROM (" + latest + ") x "
             "WHERE complete AND outcome IN ('success', 'empty')), "
             "failed_sources = (SELECT COUNT(*) FROM (" + latest + ") x "
-            "WHERE outcome <> 'running' AND (NOT complete OR outcome NOT IN ('success', 'empty'))), "
+            "WHERE outcome <> 'running' AND (NOT complete OR "
+            "outcome NOT IN ('success', 'empty'))), "
             "vacancies_received = (SELECT COALESCE(SUM(jobs_received), 0) FROM ("
             + latest
             + ") x), "
