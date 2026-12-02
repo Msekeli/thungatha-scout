@@ -36,9 +36,9 @@ class ExtractionBatchRecoveryOperations:
 
     def completed_source_ids(self, batch_id: UUID) -> set[UUID]:
         rows = self._connection.execute(
-            "SELECT DISTINCT ON (source_id) source_id, outcome, complete "
+            "SELECT DISTINCT ON (batch_source_id) batch_source_id, outcome, complete "
             "FROM extraction_runs WHERE batch_id = %s "
-            "ORDER BY source_id, started_at DESC, id DESC",
+            "ORDER BY batch_source_id, started_at DESC, id DESC",
             (batch_id,),
         ).fetchall()
         return {
