@@ -77,7 +77,17 @@ def test_stream_adapter_emits_batches_and_closes():
 
 
 def test_stream_persistence_failure_propagates_and_closes():
-    adapter = FailingAdapter(RuntimeError("unused"))
+    class StreamingAdapter:
+        closed = False
+
+        async def retrieve_stream(self, config, emit):
+            await emit(["vacancy"])
+            return ATSAdapterResult("success", [], 1, True)
+
+        async def close(self):
+            self.closed = True
+
+    adapter = StreamingAdapter()
 
     async def fail(_batch):
         raise OSError("database unavailable")

@@ -5,9 +5,7 @@ from typing import Any
 
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
 from scout.vacancy_ingestion.adapters.workday.workday_cxs_client import WorkdayCxsClient
-from scout.vacancy_ingestion.adapters.workday.workday_vacancy_mapper import (
-    map_workday_vacancy,
-)
+from scout.vacancy_ingestion.adapters.workday.workday_vacancy_mapper import map_workday_vacancy
 
 
 class WorkdaySourceAdapter:
@@ -28,25 +26,25 @@ class WorkdaySourceAdapter:
         listing = await self._client.list_jobs(source_config)
         host = f"{source_config['host_prefix']}.myworkdayjobs.com"
         site, locale = source_config["site"], source_config.get("locale", "en-US")
-        emitted, errors, failures = 0, [], []
+        errors, failures, seen_ids = [], [], set()
         for offset in range(0, len(listing.postings), 20):
             jobs = listing.postings[offset : offset + 20]
-            results = await asyncio.gather(
-                *[
-                    _retrieve_one(self._client, source_config, job, host, site, locale)
-                    for job in jobs
-                ]
-            )
+            results = await asyncio.gather(*[
+                _retrieve_one(self._client, source_config, job, host, site, locale)
+                for job in jobs
+            ])
             vacancies = []
             for vacancy, error, failure in results:
                 if error:
                     errors.append(error)
                     if failure in {"blocked", "rate_limited", "transient_failure"}:
                         failures.append(failure)
-                elif vacancy.external_job_id:
+                elif vacancy.external_job_id in seen_ids:
+                    errors.append("Duplicate Workday vacancy identifier.")
+                else:
+                    seen_ids.add(vacancy.external_job_id)
                     vacancies.append(vacancy)
             if vacancies:
-                emitted += len(vacancies)
                 await on_batch(vacancies)
         complete = listing.complete and not errors
         outcome = failures[0] if failures else listing.outcome
@@ -54,8 +52,7 @@ class WorkdaySourceAdapter:
             outcome = "partial"
         detail = listing.detail or (
             f"{len(errors)} Workday postings could not be normalized or detailed."
-            if errors
-            else None
+            if errors else None
         )
         return ATSAdapterResult(
             outcome, [], listing.pages_fetched, complete, detail, listing.total
