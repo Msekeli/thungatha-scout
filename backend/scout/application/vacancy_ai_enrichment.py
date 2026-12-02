@@ -20,7 +20,7 @@ def needs_enrichment(description: str) -> bool:
     return len(text) >= 500 and headings < 2
 
 
-def enrich_description(connection, description: str) -> str:
+def enrich_description(connection_factory, description: str) -> str:
     settings = get_settings()
     enabled = {
         item.strip()
@@ -35,7 +35,7 @@ def enrich_description(connection, description: str) -> str:
         return description
     digest = hashlib.sha256((PROMPT_VERSION + description).encode()).hexdigest()
     try:
-        with connection.transaction():
+        with connection_factory() as connection, connection.transaction():
             cached = connection.execute(
                 "SELECT structured_content FROM ai_enrichment_cache WHERE content_hash = %s",
                 (digest,),
@@ -63,7 +63,7 @@ def enrich_description(connection, description: str) -> str:
         try:
             data = request_sections(provider, prompt, settings)
             try:
-                with connection.transaction():
+                with connection_factory() as connection, connection.transaction():
                     connection.execute(
                         "INSERT INTO ai_enrichment_cache "
                         "(content_hash, prompt_version, structured_content) "
