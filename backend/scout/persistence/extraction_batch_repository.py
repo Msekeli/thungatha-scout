@@ -26,6 +26,8 @@ class ExtractionBatchRepository(
     ExtractionBatchRecoveryOperations,
     ExtractionBatchReadOperations,
 ):
+    """Compose durable batch lifecycle, progress and recovery operations."""
+
     def __init__(self, connection: Connection) -> None:
         self._connection = connection
 
