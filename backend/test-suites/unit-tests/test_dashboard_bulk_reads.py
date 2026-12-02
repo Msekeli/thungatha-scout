@@ -1,8 +1,9 @@
+from dashboard_bulk_read_test_connection import FakeConnection
+
 from scout.employers.employer_service import EmployerService
 from scout.vacancy_ingestion.greenhouse_extraction_service import (
     GreenhouseExtractionService,
 )
-from dashboard_bulk_read_test_connection import FakeConnection
 
 
 def test_employer_sources_are_loaded_with_one_bulk_query() -> None:
