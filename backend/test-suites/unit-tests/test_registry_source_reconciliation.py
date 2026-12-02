@@ -1,7 +1,7 @@
 from registry_importer_test_connection import FakeConnection
 from registry_source_test_data import registry_for
-from scout.registry_importer import import_registry
 
+from scout.registry_importer import import_registry
 
 def test_same_source_url_updates_changed_adapter_config() -> None:
     connection = FakeConnection()
