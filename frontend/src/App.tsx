@@ -1,5 +1,6 @@
 import { AppShellHeader } from "./app-shell/AppShellHeader";
 import { OperationalAlerts } from "./app-shell/OperationalAlerts";
+import { GlobalExtractionIndicator } from "./app-shell/GlobalExtractionIndicator";
 import { JobsWorkspacePanel } from "./job-management/JobsWorkspacePanel";
 import { IngestionOperationsPanel } from "./app-shell/IngestionOperationsPanel";
 import { CompaniesWorkspacePanel } from "./company-management/CompaniesWorkspacePanel";
@@ -21,7 +22,7 @@ export default function App({ onSignOut, administratorEmail }: AppProps) {
         refreshing={jobs.loading}
         onFetchJobs={() => void jobs.fetchJobs()}
         fetching={state.extracting}
-        fetchDisabled={jobs.loading}
+        fetchDisabled={jobs.loading || jobs.batchActive}
         onSignOut={onSignOut}
         administratorEmail={administratorEmail}
       />
@@ -31,13 +32,19 @@ export default function App({ onSignOut, administratorEmail }: AppProps) {
         onDismissError={state.dismissError}
         onDismissNotice={state.dismissNotice}
       />
+      {state.page !== "operations" && <GlobalExtractionIndicator batch={jobs.batch} />}
       {state.page === "operations" && (
         <IngestionOperationsPanel
           employers={jobs.employers}
           sources={jobs.dashboardSources}
           runs={jobs.extractionRuns}
-          running={state.extracting}
+          running={jobs.batchActive}
           onRunNow={() => void jobs.fetchJobs()}
+          batch={jobs.batch}
+          batchActionPending={jobs.actionPending}
+          onPauseBatch={() => void jobs.pauseBatch()}
+          onResumeBatch={() => void jobs.resumeBatch()}
+          onCancelBatch={() => void jobs.cancelBatch()}
         />
       )}
       {state.page === "jobs" && <JobsWorkspacePanel jobs={jobs} state={state} />}
