@@ -3,9 +3,8 @@ from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 
-from scout.ai.postgres_ai_cache import postgres_ai_cache
-
 from scout.ai.ai_cache_keys import build_ai_cache_key
+from scout.ai.postgres_ai_cache import postgres_ai_cache
 from scout.ai.provider_registry import enabled_provider_names
 from scout.settings import get_settings
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
@@ -42,6 +41,7 @@ def enrich_description(connection_factory, description: str) -> str:
     try:
         cached = cache.get(digest, VacancyDescriptionSections)
         if cached:
+            validate_source_evidence(cached, description)
             return render_condensed_description(cached)
     except Exception as error:  # noqa: BLE001
         logger.warning(
