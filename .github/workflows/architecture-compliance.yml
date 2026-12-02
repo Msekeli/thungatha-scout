@@ -28,15 +28,15 @@ jobs:
         working-directory: backend
         run: python -m pip install -e ".[dev,crawler]"
 
-      - name: Run backend unit and integration test suites
-        working-directory: backend
-        run: python -m pytest -q
-
       - name: Verify file line limits (<= 100 lines)
         run: python3 scripts/check-file-line-limits.py
 
       - name: Verify descriptive naming conventions
         run: python3 scripts/check-naming-conventions.py
+
+      - name: Run backend unit and integration test suites
+        working-directory: backend
+        run: python -m pytest -q
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
