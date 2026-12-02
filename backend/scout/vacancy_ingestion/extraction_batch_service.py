@@ -8,7 +8,9 @@ from scout.persistence.extraction_batch_repository import ExtractionBatchReposit
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.extraction_batch_errors import ActiveExtractionBatchError
 from scout.vacancy_ingestion.extraction_batch_commands import (
-    pause_batch, cancel_batch, resume_batch,
+    pause_batch,
+    cancel_batch,
+    resume_batch,
 )
 from scout.vacancy_ingestion.extraction_batch_task_manager import (
     ExtractionBatchTaskManager,

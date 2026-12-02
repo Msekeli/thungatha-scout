@@ -1,7 +1,9 @@
 from uuid import UUID
 
 from scout.persistence.extraction_batch_repository import ExtractionBatchRepository
-from scout.vacancy_ingestion.extraction_batch_errors import InvalidExtractionBatchTransition
+from scout.vacancy_ingestion.extraction_batch_errors import (
+    InvalidExtractionBatchTransition,
+)
 
 
 def pause_batch(repository: ExtractionBatchRepository, batch_id: UUID) -> dict | None:
@@ -28,8 +30,9 @@ def cancel_batch(repository: ExtractionBatchRepository, batch_id: UUID) -> dict 
     return repository.get(batch_id)
 
 
-def resume_batch(repository: ExtractionBatchRepository, batch_id: UUID,
-                 token: UUID) -> dict | None:
+def resume_batch(
+    repository: ExtractionBatchRepository, batch_id: UUID, token: UUID
+) -> dict | None:
     batch = repository.get(batch_id)
     if batch is None:
         return None

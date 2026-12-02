@@ -4,7 +4,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from scout.vacancy_ingestion.extraction_batch_errors import (
-    ActiveExtractionBatchError, InvalidExtractionBatchTransition,
+    ActiveExtractionBatchError,
+    InvalidExtractionBatchTransition,
 )
 from scout.vacancy_ingestion.extraction_batch_service import (
     ExtractionBatchService,

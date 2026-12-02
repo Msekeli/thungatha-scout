@@ -78,6 +78,16 @@ class ExtractionBatchLifecycleOperations:
             "('cancelled', 'succeeded', 'partial', 'failed', 'interrupted') "
             "THEN NOW() ELSE finished_at END "
             "WHERE id = %s AND state = ANY(%s) RETURNING id",
-            (target, detail, target, target, target, target, target, batch_id, list(allowed)),
+            (
+                target,
+                detail,
+                target,
+                target,
+                target,
+                target,
+                target,
+                batch_id,
+                list(allowed),
+            ),
         ).fetchone()
         return row is not None

@@ -10,10 +10,14 @@ from scout.vacancy_ingestion.source_adapter_factories import (
     create_source_adapter_factories,
 )
 from scout.vacancy_ingestion.source_extraction_errors import (
-    SourceNotFoundError, UnsupportedAdapterError,
+    SourceNotFoundError,
+    UnsupportedAdapterError,
 )
 from scout.vacancy_ingestion.extraction_source_eligibility import get_extraction_source
-from scout.vacancy_ingestion.source_extraction_history import list_source_runs, list_all_runs
+from scout.vacancy_ingestion.source_extraction_history import (
+    list_source_runs,
+    list_all_runs,
+)
 
 from scout.vacancies.vacancy_management_service import VacancyManagementService
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter

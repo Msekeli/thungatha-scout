@@ -9,7 +9,9 @@ from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.vacancy_ingestion.source_extraction_errors import SourceNotFoundError
 
 
-def list_source_runs(factory: Callable[[], Connection], source_id: UUID) -> list[dict[str, Any]]:
+def list_source_runs(
+    factory: Callable[[], Connection], source_id: UUID
+) -> list[dict[str, Any]]:
     with factory() as connection:
         if EmployerSourceRepository(connection).get_by_id(source_id) is None:
             raise SourceNotFoundError("Employer source not found.")
