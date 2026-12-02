@@ -37,6 +37,9 @@ CREATE UNIQUE INDEX extraction_batches_one_active_idx
     );
 
 ALTER TABLE extraction_runs
-    ADD COLUMN batch_id UUID REFERENCES extraction_batches(id) ON DELETE RESTRICT;
+    ADD COLUMN batch_id UUID REFERENCES extraction_batches(id) ON DELETE RESTRICT,
+    ADD COLUMN batch_source_id UUID REFERENCES employer_sources(id) ON DELETE RESTRICT;
 
 CREATE INDEX extraction_runs_batch_id_idx ON extraction_runs (batch_id);
+CREATE INDEX extraction_runs_batch_source_idx
+    ON extraction_runs (batch_id, batch_source_id, started_at DESC);
