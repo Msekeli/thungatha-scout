@@ -31,17 +31,17 @@ class ExtractionBatchService:
                 repository = ExtractionBatchRepository(connection)
                 existing = repository.get_by_key(idempotency_key)
                 if existing:
-                    return existing
+                    return repository.with_source_progress(existing)
                 batch, token = create_extraction_batch(repository, idempotency_key)
         except UniqueViolation:
             with get_database_connection() as connection:
                 repository = ExtractionBatchRepository(connection)
                 existing = repository.get_by_key(idempotency_key)
                 if existing:
-                    return existing
+                    return repository.with_source_progress(existing)
                 raise ActiveExtractionBatchError(repository.get_current())
         self._tasks.launch(batch, token)
-        return batch
+        return self.get(batch["id"])
 
     def get(self, batch_id: UUID) -> dict | None:
         with get_database_connection() as connection, connection.transaction():
@@ -67,11 +67,13 @@ class ExtractionBatchService:
 
     def pause(self, batch_id: UUID) -> dict | None:
         with get_database_connection() as connection, connection.transaction():
-            return pause_batch(ExtractionBatchRepository(connection), batch_id)
+            repository = ExtractionBatchRepository(connection)
+            return repository.with_source_progress(pause_batch(repository, batch_id))
 
     def cancel(self, batch_id: UUID) -> dict | None:
         with get_database_connection() as connection, connection.transaction():
-            return cancel_batch(ExtractionBatchRepository(connection), batch_id)
+            repository = ExtractionBatchRepository(connection)
+            return repository.with_source_progress(cancel_batch(repository, batch_id))
 
     async def resume(self, batch_id: UUID) -> dict | None:
         token = uuid4()
@@ -83,7 +85,7 @@ class ExtractionBatchService:
             batch, resumed = resume_batch(repository, batch_id, token)
         if batch and resumed:
             self._tasks.launch(batch, token)
-        return batch
+        return self.get(batch_id) if batch else None
 
     async def shutdown(self) -> None:
         await self._tasks.shutdown()
