@@ -1,6 +1,6 @@
-from scout.registry_importer import import_registry
 from registry_importer_test_connection import FakeConnection
 
+from scout.registry_importer import import_registry
 
 def _employer_registry(name: str, careers_url: str) -> dict:
     slug = name.lower().replace(" ", "-")
