@@ -1,4 +1,5 @@
 import hashlib
+from dataclasses import replace
 import json
 from uuid import UUID
 
@@ -26,9 +27,9 @@ class VacancyIngestionOperations:
                 continue
             raw = json.dumps(vacancy.raw_payload, sort_keys=True, separators=(",", ":"))
             fingerprint = hashlib.sha256(raw.encode()).hexdigest()
-            enriched = enrich_description(self._connection, vacancy.description)
+            enriched = enrich_description(self._connection, vacancy.description or "")
             if enriched != vacancy.description:
-                vacancy = vacancy.model_copy(update={"description": enriched})
+                vacancy = replace(vacancy, description=enriched)
             values = map_normalized_vacancy(
                 employer_id, source_id, source_url, vacancy, fingerprint
             )
