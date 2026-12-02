@@ -434,3 +434,24 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - This is a cache-identity increment only. The vacancy cache remains PostgreSQL-backed and the logo cache remains process-local; no shared storage backend, TTL/eviction policy, cache metrics or cross-process logo cache was introduced. Existing vacancy cache rows use the old key format and will no longer be cache hits; they are left intact rather than deleted.
 - No migration, external provider call or database operation was performed. GitHub Actions Architecture Compliance was queued for commit `ea9a223711ffde97fc2b1d771c58b04b2f4311c7`; its result is pending. No local test runner is available in this execution context, so tests are not claimed as passed.
 - Remaining design work: define a typed task/schema-aware cache interface and decide whether both capabilities should use the existing Scout database or retain different backends behind the same contract. Preserve best-effort behavior when cache storage is unavailable.
+
+
+### Shared typed AI cache contract — 3 December 2026
+
+- Added `scout.ai.ai_cache.AIResultCache`, a provider-neutral cache protocol with typed Pydantic result validation, plus a thread-safe bounded LRU in-memory implementation.
+- Added `scout.ai.postgres_ai_cache.PostgresAIResultCache`, an adapter over the existing Scout `ai_enrichment_cache` table. No migration was required; the existing table contract is retained.
+- Migrated logo assessment to the shared in-memory cache and vacancy description enrichment to the shared PostgreSQL adapter. Both now use the same cache contract and task/prompt/schema/input/context key builder while retaining their existing storage characteristics.
+- Added focused cache tests for typed round-tripping, invalid schema misses, bounded LRU eviction, stable identities and task/prompt/schema/context separation. Existing vacancy cache tests continue to exercise the persistent adapter through their fake connection.
+- No cache storage migration or database operation was performed. Legacy vacancy cache rows with old hashes remain untouched and naturally miss under the new key namespace.
+- GitHub Actions Architecture Compliance and Format Repository are running for the cache-contract integration commit `e22aa1fe57d893c8d4b49b6a8f029225dbb2ccf0`; do not mark this increment verified until that run completes. The prior cache-key-only increment passed both workflows and reported 418 backend tests passed, 3 skipped, 1 warning, plus line-limit, naming, employer-branding, TypeScript and frontend build checks.
+- Live provider requests and live PostgreSQL cache behavior remain unverified.
+
+### Repository and AI audit close-out — 3 December 2026
+
+- Retrieved the full recursive `dev` Git tree with `truncated=false`: 624 entries, 565 files and 59 directories. This supersedes earlier 566-path counts in historical notes.
+- The current repository boundaries are documented in `docs/REPOSITORY-STRUCTURE-REVIEW.md`: root project governance; backend application, migrations, registries, diagnostics, maintenance and explicit test suites; frontend feature-oriented application; docs; milestones; scripts; and GitHub workflows. The existing backend domain folders and frontend feature folders have clear ownership. No broad restructure or speculative directory move is justified.
+- The only approved path move remains the completed vacancy-specific AI wrapper move from `scout/ai` into `scout/vacancy_ingestion`. New cache contract/key/storage-adapter modules are correctly located in `scout/ai`; domain prompts and policies remain in their feature domains. No additional file moves are proposed.
+- Updated `docs/AI-WORKFLOW-INVENTORY.md` with the current shared cache contract and adapter split. Employer/local discovery, careers/ATS discovery, employer/source classification assistance, vacancy extraction/classification remain planned or not code-verified AI workflows; they were not falsely labelled implemented.
+- Removed the duplicate `docs/AI-USAGE-INVENTORY.md` created during this work and retained the repository's established `docs/AI-WORKFLOW-INVENTORY.md` as the single inventory.
+- The source-level extraction batch coordinator, pause/resume/cancel operations, per-source progress, bounded source concurrency, ATS streaming persistence, generic career-page staging, partial-run reconciliation safeguards and graceful shutdown hooks are present on `dev`. Manual retrieval remains the only trigger; scheduler activation remains explicitly out of scope.
+- Remaining evidence boundary: live PostgreSQL concurrent batch/pause/resume/cancel/recovery smoke tests and live ATS/provider requests have not been run. These are not replaced by mocked CI. No production database, Thungatha destination, scheduler, Vercel deployment or paid resource was touched.
