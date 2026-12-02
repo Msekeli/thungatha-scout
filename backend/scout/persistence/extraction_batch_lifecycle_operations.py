@@ -17,7 +17,7 @@ class ExtractionBatchLifecycleOperations:
             (source_id, batch_id),
         )
 
-    def record_source(self, batch_id: UUID, result: dict) -> None:
+    def record_source(self, batch_id: UUID) -> None:
         failed = result.get("outcome") not in ("success", "empty")
         self._connection.execute(
             "UPDATE extraction_batches SET completed_sources = completed_sources + 1, "
