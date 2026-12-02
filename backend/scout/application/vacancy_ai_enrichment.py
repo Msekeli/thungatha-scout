@@ -1,5 +1,6 @@
 import hashlib
 import re
+from dataclasses import replace
 
 from psycopg.types.json import Jsonb
 
@@ -8,6 +9,7 @@ from scout.application.vacancy_ai_provider import (
     request_sections,
     retryable_provider_error,
 )
+from scout.ats_adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.settings import get_settings
 
 PROMPT_VERSION = "vacancy-sections-v1"
@@ -77,3 +79,17 @@ def enrich_description(connection_factory, description: str) -> str:
             if not retryable_provider_error(error):
                 break
     return description
+
+
+
+def enrich_vacancies(connection_factory, vacancies: tuple | list) -> list:
+    enriched = []
+    for vacancy in vacancies:
+        description = enrich_description(
+            connection_factory, vacancy.description or ""
+        )
+        enriched.append(
+            replace(vacancy, description=description)
+            if description != vacancy.description else vacancy
+        )
+    return enriched
