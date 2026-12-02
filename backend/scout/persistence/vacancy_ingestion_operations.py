@@ -1,29 +1,16 @@
 import hashlib
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from uuid import UUID
 
 from scout.ats_adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.geography import is_south_african_location
+from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
 from scout.persistence.vacancy_persistence_mapper import map_normalized_vacancy
-
-MAX_VACANCY_AGE_DAYS = 35
-
-
-def is_eligible_by_update_date(
-    updated_at: datetime | None, now: datetime | None = None
-) -> bool:
-    if updated_at is None:
-        return True
-    current_time = now or datetime.now(timezone.utc)
-    if updated_at.tzinfo is None:
-        updated_at = updated_at.replace(tzinfo=timezone.utc)
-    if current_time.tzinfo is None:
-        current_time = current_time.replace(tzinfo=timezone.utc)
-    return updated_at >= current_time - timedelta(days=MAX_VACANCY_AGE_DAYS)
+from scout.persistence.vacancy_retention_operations import VacancyRetentionOperations
 
 
-class VacancyIngestionOperations:
+class VacancyIngestionOperations(VacancyRetentionOperations):
     def upsert_batch(
         self,
         employer_id: UUID,
@@ -33,7 +20,10 @@ class VacancyIngestionOperations:
     ) -> tuple[int, int]:
         inserted = updated = 0
         for vacancy in vacancies:
-            if not is_eligible_by_update_date(vacancy.source_updated_at):
+            has_employer_date = bool(vacancy.published_at or vacancy.source_updated_at)
+            if has_employer_date and not is_vacancy_fresh(
+                vacancy.published_at, vacancy.source_updated_at, datetime.now(timezone.utc)
+            ):
                 continue
             if not is_south_african_location(vacancy.location_text):
                 self._connection.execute(
@@ -79,4 +69,5 @@ class VacancyIngestionOperations:
                 inserted += 1
             else:
                 updated += 1
+        self.delete_expired_vacancies()
         return inserted, updated

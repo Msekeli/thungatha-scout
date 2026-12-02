@@ -1,6 +1,8 @@
 from typing import Any
 from uuid import UUID
 
+from scout.persistence.vacancy_freshness_policy import FRESHNESS_SQL
+
 
 class VacancyCollectionReadOperations:
     def list_for_employer(
@@ -33,11 +35,8 @@ class VacancyCollectionReadOperations:
             FROM vacancies v JOIN employer_sources s ON s.id = v.source_id
             JOIN employers e ON e.id = v.employer_id
             WHERE v.status = 'active' AND v.archived_at IS NULL
-              AND (v.source_updated_at IS NULL OR
-                   v.source_updated_at >= NOW() - INTERVAL '35 days')
-              {employer_filter}
+              AND ({FRESHNESS_SQL}) {employer_filter}
             ORDER BY v.source_updated_at DESC NULLS LAST, v.created_at DESC
             LIMIT %s OFFSET %s
-            """,
-            parameters,
+            """, parameters,
         ).fetchall()

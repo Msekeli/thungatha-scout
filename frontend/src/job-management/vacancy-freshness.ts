@@ -1,6 +1,10 @@
 export type VacancyFreshnessTone = "fresh" | "recent" | "aging" | "stale";
 
-export type VacancyFreshness = { dateLabel: string; ageLabel: string; tone: VacancyFreshnessTone };
+export type VacancyFreshness = {
+  dateLabel: string;
+  ageLabel: string;
+  tone: VacancyFreshnessTone;
+};
 
 function parseTimestamp(value?: string | null): Date | null {
   if (!value) return null;
@@ -24,14 +28,18 @@ export function getVacancyFreshness(
   now = Date.now(),
 ): VacancyFreshness | null {
   const updatedAt = parseTimestamp(sourceUpdatedAt);
-  const effectiveDate = updatedAt ?? parseTimestamp(publishedAt);
+  const published = parseTimestamp(publishedAt);
+  const effectiveDate = updatedAt && published
+    ? updatedAt > published ? updatedAt : published
+    : updatedAt ?? published;
   if (!effectiveDate) return null;
   const age = Math.max(0, now - effectiveDate.getTime());
   const days = Math.floor(age / 86_400_000);
   const tone: VacancyFreshnessTone =
     days <= 7 ? "fresh" : days <= 14 ? "recent" : days <= 30 ? "aging" : "stale";
   return {
-    dateLabel: (updatedAt ? "Updated " : "Posted ") + effectiveDate.toLocaleDateString(),
+    dateLabel: (updatedAt && updatedAt >= (published ?? updatedAt) ? "Updated " : "Posted ")
+      + effectiveDate.toLocaleDateString(),
     ageLabel: getAgeLabel(age),
     tone,
   };
