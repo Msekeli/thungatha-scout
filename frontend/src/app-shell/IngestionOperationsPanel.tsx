@@ -24,21 +24,11 @@ const blockedOutcomes = ["blocked", "rate_limited"];
 const isSuccessful = (run: ExtractionRun) =>
   run.complete && ["success", "empty"].includes(run.outcome);
 const needsAttention = (run: ExtractionRun) =>
-  failedOutcomes.includes(run.outcome) ||
-  blockedOutcomes.includes(run.outcome) ||
-  !isSuccessful(run);
+  failedOutcomes.includes(run.outcome) || blockedOutcomes.includes(run.outcome) || !isSuccessful(run);
 
 export function IngestionOperationsPanel({
-  employers,
-  sources,
-  runs,
-  running,
-  onRunNow,
-  batch,
-  batchActionPending,
-  onPauseBatch,
-  onResumeBatch,
-  onCancelBatch,
+  employers, sources, runs, running, onRunNow, batch, batchActionPending,
+  onPauseBatch, onResumeBatch, onCancelBatch,
 }: Props) {
   const allRuns = Object.values(runs).flat();
   const successfulRuns = allRuns.filter(isSuccessful).length;
@@ -49,19 +39,17 @@ export function IngestionOperationsPanel({
         <div>
           <h2 className="text-lg font-semibold">Operations dashboard</h2>
           <p className="text-sm text-muted-foreground">
-            Monitor employer sources, retrieval health and recent activity.
+            Monitor active extraction, employer sources and retrieval health.
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button
-            className="bg-scout-cyan text-scout-navy hover:brightness-95"
-            onClick={onRunNow}
-            disabled={running || !sources.length}
-          >
-            <Play className="mr-2 h-4 w-4" />
-            {running ? "Retrieval running…" : "Run retrieval"}
-          </Button>
-        </div>
+        <Button
+          className="bg-scout-cyan text-scout-navy hover:brightness-95"
+          onClick={onRunNow}
+          disabled={running || !sources.length}
+        >
+          <Play className="mr-2 h-4 w-4" />
+          {running ? "Retrieval running…" : "Run retrieval"}
+        </Button>
       </div>
       <ExtractionBatchControls
         batch={batch}
@@ -71,21 +59,13 @@ export function IngestionOperationsPanel({
         onCancel={onCancelBatch}
       />
       <div className="grid shrink-0 grid-cols-2 gap-2 xl:grid-cols-4">
-        <DashboardMetricCard
-          label="Registered employers"
-          value={employers.length}
-          icon={Building2}
-        />
+        <DashboardMetricCard label="Registered employers" value={employers.length} icon={Building2} />
         <DashboardMetricCard label="Configured sources" value={sources.length} icon={Activity} />
-        <DashboardMetricCard label="Successful runs" value={successfulRuns} icon={CheckCircle2} />
-        <DashboardMetricCard
-          label="Runs needing attention"
-          value={attentionRuns}
-          icon={AlertTriangle}
-        />
+        <DashboardMetricCard label="Successful attempts · history" value={successfulRuns} icon={CheckCircle2} />
+        <DashboardMetricCard label="Attempts needing attention · history" value={attentionRuns} icon={AlertTriangle} />
       </div>
       <p className="shrink-0 text-xs text-muted-foreground">
-        Run metrics reflect the retrieval history currently loaded for each source.
+        Historical attempt totals reflect the latest 20 records loaded per source; they are not live batch counts.
       </p>
       <SourceStatusPanel employers={employers} sources={sources} runs={runs} />
     </section>

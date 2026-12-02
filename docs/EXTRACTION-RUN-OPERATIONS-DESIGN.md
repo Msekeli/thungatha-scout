@@ -233,3 +233,24 @@ The Operations experience now exposes the latest child extraction attempt for ev
 ### Review boundary
 
 No concurrency default is increased by this plan. No adapter-specific rate limit is raised. No migration is created by this plan. The per-source stage column and migration 0024 require separate user approval. Vercel and production deployment remain out of scope.
+
+
+## 14. First performance and dashboard implementation increment — 2 December 2026
+
+The following implementation has been committed for verification:
+
+- ATS source execution now persists the normalized adapter result in configurable chunks (`EXTRACTION_PERSISTENCE_CHUNK_SIZE`, default 50) rather than one large vacancy transaction.
+- Each committed chunk updates the existing child extraction-run counters, so the Operations source-progress panel can show cumulative received/inserted/updated counts while AI enrichment is still running.
+- Global freshness cleanup is suppressed for individual chunks and executed once after the source's chunk writes, preserving the existing freshness policy.
+- Raw provider payloads and normalized source descriptions are persisted before optional AI enrichment. AI then runs with bounded thread concurrency using the existing shared AI runtime, persistent content-hash cache and structured `requirements`, `preferred_qualifications` and `benefits` contract. Only the condensed description is updated; `raw_payload` remains the source evidence.
+- AI provider/cache failure leaves the original persisted description intact and does not turn a successful retrieval into a failed extraction.
+- The scheduler test now exercises global concurrency candidates 3, 5 and 6 while retaining the per-adapter limit of 1. The configured default remains 3 pending measured results.
+- Operations dashboard history metrics are labelled as historical, sources needing attention sort first, active vacancy counts distinguish unavailable values from zero, and the batch panel shows elapsed time and waiting/running source counts.
+
+### Explicit limitations of this increment
+
+- ATS adapters still return a complete `ATSAdapterResult` before the first persistence chunk is written. This is chunked persistence after retrieval, not yet page-by-page streaming retrieval. True adapter callbacks/streaming require a separate adapter-contract change and adapter-by-adapter regression coverage.
+- The generic career-page path still uses its existing crawl-result persistence flow. Its AI enrichment now benefits from bounded concurrent processing, but raw-first chunk persistence has not yet been migrated to that path.
+- Per-source internal stage labels and dedicated AI-enrichment counters are not yet persisted. The current progress counters show chunked source persistence, not a fabricated retrieval/AI stage.
+- The existing AI contract renders structured essential requirements, preferred requirements and explicit benefits into the vacancy description. A separate typed database/API representation and a distinct original-posting URL field have not been introduced; the original provider payload and application URL remain preserved.
+- Local tests, quality scripts, CI and live ATS/database verification are pending. No passing result is claimed until the workflow runs against this commit.

@@ -16,14 +16,10 @@ class Settings(BaseSettings):
     scout_export_api_key: SecretStr | None = None
 
     ai_enabled: bool = False
-    ai_enabled_providers: str = Field(
-        default="", validation_alias="AI_ENABLED_PROVIDERS"
-    )
+    ai_enabled_providers: str = Field(default="", validation_alias="AI_ENABLED_PROVIDERS")
     ai_primary_provider: Literal["ollama", "gemini", "groq"] = Field(
         default="ollama",
-        validation_alias=AliasChoices(
-            "AI_PROVIDER", "AI_DEFAULT_PROVIDER", "AI_PRIMARY_PROVIDER"
-        ),
+        validation_alias=AliasChoices("AI_PROVIDER", "AI_DEFAULT_PROVIDER", "AI_PRIMARY_PROVIDER"),
     )
     ai_fallback_enabled: bool = True
     ai_timeout_seconds: int = Field(default=30, ge=1, le=120)
@@ -55,6 +51,7 @@ class Settings(BaseSettings):
 
     extraction_batch_concurrency: int = Field(default=3, ge=1, le=10)
     extraction_adapter_concurrency: int = Field(default=1, ge=1, le=5)
+    extraction_persistence_chunk_size: int = Field(default=50, ge=1, le=500)
     extraction_heartbeat_seconds: int = Field(default=15, ge=5, le=60)
     extraction_stale_after_seconds: int = Field(default=90, ge=30, le=600)
     extraction_shutdown_grace_seconds: int = Field(default=90, ge=10, le=300)

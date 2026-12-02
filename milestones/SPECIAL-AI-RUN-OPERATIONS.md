@@ -304,3 +304,18 @@ Confirmed baseline: source orchestration is already asynchronous (global concurr
 Implementation safeguards: keep source eligibility and adapter rate limits; do not parallelize pagination without a stable provider contract; persist only validated chunks; deduplicate across chunk boundaries; retain committed chunks after partial failure; finalize aggregate counts once; never reconcile missing vacancies unless the final inventory is complete and successful/empty. Global freshness cleanup must not run for every chunk. AI enrichment remains best-effort and is to be measured separately.
 
 No implementation, schema migration, live ATS benchmark, database integration test or production action is claimed by this planning update. A durable per-source stage field would require migration 0024 and remains pending explicit user approval.
+
+
+### First extraction performance and Operations UI implementation increment — 2 December 2026
+
+- Implemented configurable chunked persistence for ATS adapter results (default 50 vacancies per transaction) after the adapter returns its complete result list.
+- Updated in-flight child extraction counters after each committed chunk. The existing Operations source-progress API reads these counters, so received/inserted/updated counts become cumulative while subsequent chunks and AI enrichment continue.
+- Moved optional AI enrichment after raw vacancy persistence for ATS adapters. Enrichment runs concurrently within the configured `AI_MAX_CONCURRENCY`, uses the shared provider runtime and existing content-hash cache, and updates only the condensed description. The original provider payload remains stored in `raw_payload`.
+- AI failures are logged and leave the original description in place; they do not fail retrieval or prevent persisted vacancies from remaining available.
+- Freshness cleanup is no longer invoked for each chunk; it runs once after the source chunk sequence.
+- Added scheduler coverage for concurrency candidates 3, 5 and 6 while retaining per-adapter concurrency 1. The default remains 3 until benchmark evidence supports changing it.
+- Improved Operations labels and ordering: historical attempt metrics are identified as historical, failed/blocked sources appear first, missing vacancy-count values are distinguished from zero, and batch elapsed/running/waiting counts are visible.
+- Added `EXTRACTION_PERSISTENCE_CHUNK_SIZE=50` to `.env.example`.
+- Important limitation: adapters still return their full result before chunk persistence starts. This increment does not yet stream page retrieval into persistence. The generic career-page path also remains on its existing persistence flow; it only benefits from bounded concurrent AI enrichment.
+- No schema migration, concurrency default increase, adapter pagination parallelism, scheduler activation, production deployment or paid service was introduced.
+- Verification is pending. The repository branch cannot be cloned in this execution environment, so no local test, Ruff, formatting, naming or line-limit result is claimed. GitHub Actions must verify the committed changes.

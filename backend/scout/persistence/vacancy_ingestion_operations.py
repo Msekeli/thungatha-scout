@@ -17,6 +17,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
         source_id: UUID,
         source_url: str,
         vacancies: list[NormalizedVacancy],
+        cleanup_expired: bool = True,
     ) -> tuple[int, int]:
         inserted = updated = 0
         for vacancy in vacancies:
@@ -70,5 +71,14 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
                 inserted += 1
             else:
                 updated += 1
-        self.delete_expired_vacancies()
+        if cleanup_expired:
+            self.delete_expired_vacancies()
         return inserted, updated
+
+    def update_descriptions(self, source_id: UUID, vacancies: list[NormalizedVacancy]) -> None:
+        for vacancy in vacancies:
+            self._connection.execute(
+                "UPDATE vacancies SET description = %s, updated_at = NOW() "
+                "WHERE source_id = %s AND external_job_id = %s",
+                (vacancy.description, source_id, vacancy.external_job_id),
+            )

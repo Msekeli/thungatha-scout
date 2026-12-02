@@ -1,13 +1,15 @@
 import asyncio
 
+import pytest
+
 from scout.vacancy_ingestion.extraction_batch_scheduler import BatchSourceScheduler
 
 
-def test_scheduler_respects_global_and_per_adapter_limits():
+@pytest.mark.parametrize("limit", [3, 5, 6])
+def test_scheduler_benchmark_candidates_respect_global_and_adapter_limits(limit):
     async def scenario():
-        scheduler = BatchSourceScheduler(concurrency=3, adapter_limit=1)
-        active = 0
-        maximum = 0
+        scheduler = BatchSourceScheduler(concurrency=limit, adapter_limit=1)
+        active = maximum = 0
         by_adapter = {}
         adapter_maximum = {}
 
@@ -20,17 +22,18 @@ def test_scheduler_respects_global_and_per_adapter_limits():
             adapter_maximum[adapter] = max(
                 adapter_maximum.get(adapter, 0), by_adapter[adapter]
             )
-            await asyncio.sleep(0)
+            await asyncio.sleep(0.005)
             active -= 1
             by_adapter[adapter] -= 1
 
         sources = [
             {"id": str(index), "adapter_key": key}
-            for index, key in enumerate(("a", "a", "b", "c", "d"))
+            for index, key in enumerate(("a", "a", "b", "c", "d", "e", "f"))
         ]
         await scheduler.execute(sources, asyncio.Event(), lambda: "running", extract)
-        assert maximum <= 3
+        assert maximum == limit
         assert max(adapter_maximum.values()) == 1
+        assert len(adapter_maximum) == 6
 
     asyncio.run(scenario())
 

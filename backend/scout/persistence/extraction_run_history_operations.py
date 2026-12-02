@@ -3,6 +3,15 @@ from uuid import UUID
 
 
 class ExtractionRunHistoryOperations:
+    def update_progress(
+        self, run_id: UUID, received: int, inserted: int, updated: int
+    ) -> None:
+        self._connection.execute(
+            "UPDATE extraction_runs SET jobs_received = %s, jobs_inserted = %s, "
+            "jobs_updated = %s WHERE id = %s AND outcome = 'running'",
+            (received, inserted, updated, run_id),
+        )
+
     def list_for_source(self, source_id: UUID) -> list[dict[str, Any]]:
         return self._connection.execute(
             "SELECT * FROM extraction_runs WHERE source_id = %s "

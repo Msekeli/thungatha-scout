@@ -45,19 +45,9 @@ export function CompanyRetrievalRow({ employer, sources, runs }: Props) {
   const failed = latest.some((run) => failedOutcomes.includes(run.outcome));
   const blocked = !failed && latest.some((run) => blockedOutcomes.includes(run.outcome));
   const partial = !failed && !blocked && latest.some((run) => !goodRun(run));
-  const noChanges =
-    latest.length > 0 && latest.every((run) => goodRun(run)) && added === 0 && updated === 0;
-  const status = !latest.length
-    ? "Never retrieved"
-    : failed
-      ? "Failed"
-      : blocked
-        ? "Blocked / limited"
-        : partial
-          ? "Partial"
-          : noChanges
-            ? "No changes"
-            : "Retrieved";
+  const noChanges = latest.length > 0 && latest.every(goodRun) && added === 0 && updated === 0;
+  const status = !latest.length ? "Never retrieved" : failed ? "Failed" :
+    blocked ? "Blocked / limited" : partial ? "Partial" : noChanges ? "No changes" : "Retrieved";
   const statusClass = failed
     ? "border-destructive/30 bg-destructive/10 text-destructive"
     : blocked || partial || !latest.length
@@ -65,10 +55,7 @@ export function CompanyRetrievalRow({ employer, sources, runs }: Props) {
       : noChanges
         ? "border-accent bg-accent text-accent-foreground"
         : "border-success/30 bg-success-surface text-success";
-  const lastAttempt = latest
-    .map((run) => run.started_at ?? "")
-    .sort()
-    .slice(-1)[0];
+  const lastAttempt = latest.map((run) => run.started_at ?? "").sort().slice(-1)[0];
   return (
     <div className="grid gap-3 border-b border-[var(--scout-border)] px-4 py-4 transition-colors last:border-b-0 hover:bg-[var(--scout-surface-hover)] xl:grid-cols-[minmax(11rem,1.5fr)_repeat(5,minmax(4.5rem,.65fr))_auto] xl:items-center">
       <div className="min-w-0">
@@ -78,17 +65,12 @@ export function CompanyRetrievalRow({ employer, sources, runs }: Props) {
         </p>
         <p className="text-xs text-muted-foreground">{dateLabel(lastAttempt)}</p>
       </div>
-      <Metric label="Active jobs" value={employer.vacancy_count ?? "—"} />
+      <Metric label="Active vacancies" value={employer.vacancy_count ?? "Not loaded"} />
       <Metric label="New this run" value={added} />
       <Metric label="Updated" value={updated} />
       <Metric label="Unchanged" value={unchanged} />
-      <Metric
-        label="Observed jobs Δ"
-        value={hasComparison ? `${observedDelta > 0 ? "+" : ""}${observedDelta}` : "—"}
-      />
-      <Badge variant="outline" className={statusClass}>
-        {status}
-      </Badge>
+      <Metric label="Observed vacancy Δ" value={hasComparison ? `${observedDelta > 0 ? "+" : ""}${observedDelta}` : "—"} />
+      <Badge variant="outline" className={statusClass}>{status}</Badge>
     </div>
   );
 }

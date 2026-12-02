@@ -4,16 +4,18 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
-from scout.persistence.vacancy_repository import VacancyRepository
 from scout.persistence.employer_source_repository import EmployerSourceRepository
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
+from scout.settings import get_settings
 from scout.vacancy_ingestion.adapter_retrieval import retrieve_adapter_result
 from scout.vacancy_ingestion.extraction_source_eligibility import get_extraction_source
 from scout.vacancy_ingestion.source_extraction_errors import UnsupportedAdapterError
 from scout.vacancy_ingestion.source_extraction_run_start import (
     start_source_extraction_run,
 )
-from scout.vacancy_ingestion.vacancy_ai_pipeline import enrich_adapter_result
+from scout.vacancy_ingestion.source_extraction_chunk_persistence import (
+    persist_vacancy_chunks,
+)
 
 
 async def execute_source_extraction(
@@ -39,38 +41,23 @@ async def execute_source_extraction(
         raise UnsupportedAdapterError("No adapter is registered for this source.")
     run_id = start_source_extraction_run(factory, source_id, batch_id, batch_source_id)
     result = await retrieve_adapter_result(adapter_factory(), source["adapter_config"])
-    result = enrich_adapter_result(factory, result)
+    received = inserted = updated = 0
     try:
+        received, inserted, updated = await persist_vacancy_chunks(
+            factory, source, source_id, run_id, result.vacancies,
+            get_settings().extraction_persistence_chunk_size,
+        )
         with factory() as connection, connection.transaction():
-            inserted = updated = 0
-            if result.vacancies:
-                inserted, updated = VacancyRepository(connection).upsert_batch(
-                    source["employer_id"],
-                    source_id,
-                    source["source_url"],
-                    result.vacancies,
-                )
-            return _finish(connection, run_id, result, inserted, updated)
+            return _finish(connection, run_id, result, received, inserted, updated)
     except Exception as error:
         with factory() as connection, connection.transaction():
             return ExtractionRunRepository(connection).finish(
-                run_id,
-                "persistence_failure",
-                len(result.vacancies),
-                0,
-                0,
-                False,
+                run_id, "persistence_failure", received, inserted, updated, False,
                 f"Persistence failed ({type(error).__name__}).",
             )
 
 
-def _finish(connection, run_id, result, inserted, updated):
+def _finish(connection, run_id, result, received, inserted, updated):
     return ExtractionRunRepository(connection).finish(
-        run_id,
-        result.outcome,
-        len(result.vacancies),
-        inserted,
-        updated,
-        result.complete,
-        result.detail,
+        run_id, result.outcome, received, inserted, updated, result.complete, result.detail
     )

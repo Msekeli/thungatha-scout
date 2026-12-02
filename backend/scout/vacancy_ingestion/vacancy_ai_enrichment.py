@@ -1,13 +1,14 @@
 import hashlib
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 
 from psycopg.types.json import Jsonb
 
 from scout.ai.provider_registry import enabled_provider_names
-from scout.vacancy_ingestion.vacancy_description_ai_provider import request_sections
 from scout.settings import get_settings
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
+from scout.vacancy_ingestion.vacancy_description_ai_provider import request_sections
 from scout.vacancy_ingestion.vacancy_description_contracts import (
     VacancyDescriptionSections,
 )
@@ -57,15 +58,23 @@ def enrich_description(connection_factory, description: str) -> str:
     return render_condensed_description(sections)
 
 
+def _enrich_one(connection_factory, vacancy: NormalizedVacancy) -> NormalizedVacancy:
+    description = enrich_description(connection_factory, vacancy.description or "")
+    if description == vacancy.description:
+        return vacancy
+    return replace(vacancy, description=description)
+
+
 def enrich_vacancies(
     connection_factory, vacancies: Sequence[NormalizedVacancy]
 ) -> list[NormalizedVacancy]:
-    enriched = []
-    for vacancy in vacancies:
-        description = enrich_description(connection_factory, vacancy.description or "")
-        enriched.append(
-            replace(vacancy, description=description)
-            if description != vacancy.description
-            else vacancy
-        )
-    return enriched
+    if not vacancies:
+        return []
+    settings = get_settings()
+    if not enabled_provider_names(settings):
+        return list(vacancies)
+    workers = min(getattr(settings, "ai_max_concurrency", 1), len(vacancies))
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        return list(executor.map(
+            lambda vacancy: _enrich_one(connection_factory, vacancy), vacancies
+        ))
