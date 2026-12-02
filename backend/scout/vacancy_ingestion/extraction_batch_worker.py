@@ -64,7 +64,7 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
                     0,
                     0,
                     False,
-                    f"Batch source failed ({type(error).__name__}): {error}",
+                    f"Batch source failed ({type(error).__name__}).",
                 )
         self._write("record_source", batch_id)
 
