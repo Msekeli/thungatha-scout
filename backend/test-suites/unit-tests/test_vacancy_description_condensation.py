@@ -45,6 +45,7 @@ def test_unexpected_output_fields_are_rejected():
             overview="invented extra section",
         )
 
+
 def test_prompt_stays_within_configured_character_limit():
     prompt = build_condensation_prompt("A" * 5000, 1000)
     assert len(prompt) <= 1000
