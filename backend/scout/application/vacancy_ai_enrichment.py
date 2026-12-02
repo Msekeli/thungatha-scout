@@ -3,6 +3,8 @@ import json
 import re
 from html import escape
 
+from psycopg.types.json import Jsonb
+
 from scout.settings import get_settings
 
 PROMPT_VERSION = "vacancy-sections-v1"
@@ -91,7 +93,7 @@ def enrich_description(connection, description: str) -> str:
             connection.execute(
                 "INSERT INTO ai_enrichment_cache (content_hash, prompt_version, structured_content) "
                 "VALUES (%s, %s, %s) ON CONFLICT (content_hash) DO NOTHING",
-                (digest, PROMPT_VERSION, json.dumps(data)),
+                (digest, PROMPT_VERSION, Jsonb(data)),
             )
             return _render(data)
         except Exception:
