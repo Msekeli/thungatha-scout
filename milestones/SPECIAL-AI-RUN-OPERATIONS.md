@@ -212,7 +212,6 @@ The workstreams may be split into small reviewable commits, but the milestone re
 
 Record each checkpoint's changed files, schema/migration impact, tests, commands, CI evidence, known limitations and user review. Status remains **Not started** until implementation begins; it must not be marked Accepted without verified evidence and explicit user acceptance.
 
-
 ### Repository structure Stage 1 move — 2 December 2026
 
 - User approved the single proposed move from `backend/scout/ai/vacancy_description_provider.py` to `backend/scout/vacancy_ingestion/vacancy_description_ai_provider.py`.
@@ -221,7 +220,6 @@ Record each checkpoint's changed files, schema/migration impact, tests, commands
 - The wrapper remains a thin feature-specific delegate to the shared `scout.ai` request/runtime contracts; provider adapters and shared runtime remain in `scout.ai`.
 - No schema, migration, configuration, frontend or Vercel changes were made.
 - Verification limitation: repository files were updated through GitHub. No local checkout or test runner was available, so backend pytest, Ruff, naming and line-limit checks remain unexecuted. Runtime acceptance is not claimed.
-
 
 ### Extraction-run design review — 2 December 2026
 

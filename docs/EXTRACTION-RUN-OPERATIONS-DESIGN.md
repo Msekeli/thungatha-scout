@@ -105,7 +105,6 @@ Keep existing per-source extraction and history endpoints for compatibility. Dec
 
 No database migration or execution-control code should be implemented from this proposal until these boundaries are reviewed against the complete repository tree and existing persistence behavior.
 
-
 ## 9. Repository-backed review findings and recommended defaults — 2 December 2026
 
 The proposal was checked against the current `dev` implementation and the source-of-truth rules.
@@ -122,18 +121,18 @@ The proposal was checked against the current `dev` implementation and the source
 
 ### Recommended defaults for approval
 
-| Decision | Recommended default | Reason |
-| --- | --- | --- |
-| Parent record | `extraction_batches` | Explicitly represents one administrator-triggered all-sources operation while preserving `extraction_runs` as source-level history. |
-| Overlap policy | One active manual batch globally | Prevents duplicate concurrent all-source retrieval and makes pause/resume/cancel semantics unambiguous. Enforce in PostgreSQL, not only in process memory. |
-| Source scope | Snapshot sources where employer is `approved`, source is `verified`, and permission is `allowed` | Matches the source-of-truth onboarding and permission boundaries. Keep legacy single-source endpoints unchanged in this checkpoint. |
-| Global concurrency | 3 source operations | Conservative and consistent with the existing crawler default concurrency of 3. Make configurable. |
-| Per-adapter concurrency | 1 source per adapter key | Avoids bursts against a single ATS/provider and simplifies safe pausing. Make configurable. |
-| Pause/cancel boundary | Finish the current source operation; schedule no next source after the request is observed | Existing adapters are not resumable mid-request. Avoid claiming mid-source pause. |
-| Resume behavior | Skip complete successful/empty sources; retry partial/failed/incomplete sources as new child attempts | Preserves committed work and historical attempts while allowing recovery of unfinished sources. |
-| AI enrichment | Keep current best-effort enrichment before persistence | Raw provider payload is retained separately; a post-persistence AI redesign is not required for run control. |
-| Scheduling | Manual batch only in this milestone | The active milestone explicitly defers scheduler activation. The source-of-truth describes a future target cadence; it is not permission to activate it in this checkpoint. |
-| Recovery | Mark stale parent leases `interrupted`; never auto-resume after process loss | Safer than silently continuing work whose in-flight request/transaction outcome may be unknown. |
+| Decision                | Recommended default                                                                                   | Reason                                                                                                                                                                      |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parent record           | `extraction_batches`                                                                                  | Explicitly represents one administrator-triggered all-sources operation while preserving `extraction_runs` as source-level history.                                         |
+| Overlap policy          | One active manual batch globally                                                                      | Prevents duplicate concurrent all-source retrieval and makes pause/resume/cancel semantics unambiguous. Enforce in PostgreSQL, not only in process memory.                  |
+| Source scope            | Snapshot sources where employer is `approved`, source is `verified`, and permission is `allowed`      | Matches the source-of-truth onboarding and permission boundaries. Keep legacy single-source endpoints unchanged in this checkpoint.                                         |
+| Global concurrency      | 3 source operations                                                                                   | Conservative and consistent with the existing crawler default concurrency of 3. Make configurable.                                                                          |
+| Per-adapter concurrency | 1 source per adapter key                                                                              | Avoids bursts against a single ATS/provider and simplifies safe pausing. Make configurable.                                                                                 |
+| Pause/cancel boundary   | Finish the current source operation; schedule no next source after the request is observed            | Existing adapters are not resumable mid-request. Avoid claiming mid-source pause.                                                                                           |
+| Resume behavior         | Skip complete successful/empty sources; retry partial/failed/incomplete sources as new child attempts | Preserves committed work and historical attempts while allowing recovery of unfinished sources.                                                                             |
+| AI enrichment           | Keep current best-effort enrichment before persistence                                                | Raw provider payload is retained separately; a post-persistence AI redesign is not required for run control.                                                                |
+| Scheduling              | Manual batch only in this milestone                                                                   | The active milestone explicitly defers scheduler activation. The source-of-truth describes a future target cadence; it is not permission to activate it in this checkpoint. |
+| Recovery                | Mark stale parent leases `interrupted`; never auto-resume after process loss                          | Safer than silently continuing work whose in-flight request/transaction outcome may be unknown.                                                                             |
 
 ### One implementation dependency still requiring inspection before coding
 
