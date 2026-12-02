@@ -60,7 +60,9 @@ class CareerPageExtractionService:
                     inserted = CareerPageVacancyStagingRepository(connection).add_batch(
                         run_id, vacancies
                     )
-                    duplicate_detected = duplicate_detected or inserted != len(vacancies)
+                    duplicate_detected = duplicate_detected or inserted != len(
+                        vacancies
+                    )
 
             result = await self._crawler_factory().crawl(
                 source["adapter_config"].get("start_url") or source["source_url"],
@@ -68,23 +70,34 @@ class CareerPageExtractionService:
             )
             if duplicate_detected:
                 result = replace(
-                    result, complete=False,
+                    result,
+                    complete=False,
                     detail="Duplicate vacancy identifiers were found across crawl pages.",
                 )
             persist_crawl_observations(self._connection_factory, source_id, result)
             match = match_existing_source(sources, result.observations)
             if match:
                 return await dispatch_existing_source(
-                    self._connection_factory, self._adapter_factories,
-                    match, run_id, batch_id, batch_source_id,
+                    self._connection_factory,
+                    self._adapter_factories,
+                    match,
+                    run_id,
+                    batch_id,
+                    batch_source_id,
                 )
             detected = next(
-                (page.platform_key for page in result.observations if page.platform_key),
+                (
+                    page.platform_key
+                    for page in result.observations
+                    if page.platform_key
+                ),
                 None,
             )
             if detected:
                 return finish_crawl_run(
-                    self._connection_factory, run_id, "not_found",
+                    self._connection_factory,
+                    run_id,
+                    "not_found",
                     f"Detected {detected}, but no matching registered source exists.",
                 )
             return await persist_staged_crawl(
@@ -92,6 +105,8 @@ class CareerPageExtractionService:
             )
         except Exception as error:
             return finish_crawl_run(
-                self._connection_factory, run_id, "transient_failure",
+                self._connection_factory,
+                run_id,
+                "transient_failure",
                 f"Crawl failed ({type(error).__name__}).",
             )

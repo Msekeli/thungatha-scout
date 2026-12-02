@@ -357,7 +357,6 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - This verifies mocked adapter and persistence behavior, not live ATS requests or PostgreSQL transaction behavior.
 - Remaining scope: generic career-page crawl persistence still waits for the complete crawl result; Greenhouse and Workable remain single-response adapters; live database/ATS smoke tests remain unverified.
 
-
 ### Generic career-page progressive staging implementation — 2 December 2026
 
 - The user approved a Scout-only, run-scoped staging table to preserve ATS reclassification safety while streaming generic career-page vacancies.
