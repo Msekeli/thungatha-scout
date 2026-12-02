@@ -435,7 +435,6 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - No migration, external provider call or database operation was performed. GitHub Actions Architecture Compliance was queued for commit `ea9a223711ffde97fc2b1d771c58b04b2f4311c7`; its result is pending. No local test runner is available in this execution context, so tests are not claimed as passed.
 - Remaining design work: define a typed task/schema-aware cache interface and decide whether both capabilities should use the existing Scout database or retain different backends behind the same contract. Preserve best-effort behavior when cache storage is unavailable.
 
-
 ### Shared typed AI cache contract — 3 December 2026
 
 - Added `scout.ai.ai_cache.AIResultCache`, a provider-neutral cache protocol with typed Pydantic result validation, plus a thread-safe bounded LRU in-memory implementation.
