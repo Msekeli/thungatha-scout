@@ -31,6 +31,15 @@ def test_provider_failure_returns_original_description(monkeypatch) -> None:
     )
 
     class Connection:
+        def __call__(self):
+            return self
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
         def execute(self, *_args):
             return self
 
@@ -62,6 +71,12 @@ def test_retryable_primary_failure_uses_gemini_fallback(monkeypatch) -> None:
         gemini_api_key="gemini-key", gemini_model="model",
     )
     class Connection:
+        def __call__(self):
+            return self
+        def __enter__(self):
+            return self
+        def __exit__(self, *_args):
+            return False
         def execute(self, *_args):
             return self
         def fetchone(self):
