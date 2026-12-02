@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import type { Employer, EmployerSource, ExtractionRun } from "../api";
 import { DashboardMetricCard } from "./DashboardMetricCard";
 import { SourceStatusPanel } from "./SourceStatusPanel";
+import { ExtractionBatchControls } from "./ExtractionBatchControls";
+import type { ExtractionBatch } from "../api";
 
 type Props = {
   employers: Employer[];
@@ -10,6 +12,11 @@ type Props = {
   runs: Record<string, ExtractionRun[]>;
   running: boolean;
   onRunNow: () => void;
+  batch: ExtractionBatch | null;
+  batchActionPending: string | null;
+  onPauseBatch: () => void;
+  onResumeBatch: () => void;
+  onCancelBatch: () => void;
 };
 
 const failedOutcomes = ["transient_failure", "persistence_failure", "failed", "http_failure"];
@@ -21,7 +28,10 @@ const needsAttention = (run: ExtractionRun) =>
   blockedOutcomes.includes(run.outcome) ||
   !isSuccessful(run);
 
-export function IngestionOperationsPanel({ employers, sources, runs, running, onRunNow }: Props) {
+export function IngestionOperationsPanel({
+  employers, sources, runs, running, onRunNow, batch, batchActionPending,
+  onPauseBatch, onResumeBatch, onCancelBatch,
+}: Props) {
   const allRuns = Object.values(runs).flat();
   const successfulRuns = allRuns.filter(isSuccessful).length;
   const attentionRuns = allRuns.filter(needsAttention).length;
@@ -45,6 +55,14 @@ export function IngestionOperationsPanel({ employers, sources, runs, running, on
           </Button>
         </div>
       </div>
+      <ExtractionBatchControls
+        batch={batch}
+        sources={sources}
+        actionPending={batchActionPending}
+        onPause={onPauseBatch}
+        onResume={onResumeBatch}
+        onCancel={onCancelBatch}
+      />
       <div className="grid shrink-0 grid-cols-2 gap-2 xl:grid-cols-4">
         <DashboardMetricCard
           label="Registered employers"
