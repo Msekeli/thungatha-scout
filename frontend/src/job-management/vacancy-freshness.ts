@@ -29,17 +29,21 @@ export function getVacancyFreshness(
 ): VacancyFreshness | null {
   const updatedAt = parseTimestamp(sourceUpdatedAt);
   const published = parseTimestamp(publishedAt);
-  const effectiveDate = updatedAt && published
-    ? updatedAt > published ? updatedAt : published
-    : updatedAt ?? published;
+  const effectiveDate =
+    updatedAt && published
+      ? updatedAt > published
+        ? updatedAt
+        : published
+      : (updatedAt ?? published);
   if (!effectiveDate) return null;
   const age = Math.max(0, now - effectiveDate.getTime());
   const days = Math.floor(age / 86_400_000);
   const tone: VacancyFreshnessTone =
     days <= 7 ? "fresh" : days <= 14 ? "recent" : days <= 30 ? "aging" : "stale";
   return {
-    dateLabel: (updatedAt && updatedAt >= (published ?? updatedAt) ? "Updated " : "Posted ")
-      + effectiveDate.toLocaleDateString(),
+    dateLabel:
+      (updatedAt && updatedAt >= (published ?? updatedAt) ? "Updated " : "Posted ") +
+      effectiveDate.toLocaleDateString(),
     ageLabel: getAgeLabel(age),
     tone,
   };

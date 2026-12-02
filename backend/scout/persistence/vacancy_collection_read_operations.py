@@ -38,5 +38,6 @@ class VacancyCollectionReadOperations:
               AND ({FRESHNESS_SQL}) {employer_filter}
             ORDER BY v.source_updated_at DESC NULLS LAST, v.created_at DESC
             LIMIT %s OFFSET %s
-            """, parameters,
+            """,
+            parameters,
         ).fetchall()

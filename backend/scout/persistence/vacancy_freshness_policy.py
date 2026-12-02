@@ -11,8 +11,10 @@ FRESHNESS_SQL = (
 def parse_source_date(value: str | datetime | None) -> datetime | None:
     if value is None:
         return None
-    parsed = value if isinstance(value, datetime) else datetime.fromisoformat(
-        value.replace("Z", "+00:00")
+    parsed = (
+        value
+        if isinstance(value, datetime)
+        else datetime.fromisoformat(value.replace("Z", "+00:00"))
     )
     return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed
 
@@ -23,9 +25,12 @@ def effective_vacancy_date(
     first_seen_at: datetime,
 ) -> datetime:
     employer_dates = [
-        date for date in (
-            parse_source_date(published_at), parse_source_date(source_updated_at)
-        ) if date is not None
+        date
+        for date in (
+            parse_source_date(published_at),
+            parse_source_date(source_updated_at),
+        )
+        if date is not None
     ]
     if employer_dates:
         return max(employer_dates)
