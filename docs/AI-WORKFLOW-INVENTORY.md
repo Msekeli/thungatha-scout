@@ -1,0 +1,91 @@
+# Scout AI Workflow Inventory
+
+**Status:** Initial code-backed inventory; full repository sweep pending  
+**Reviewed:** 2 December 2026  
+**Branch:** dev
+
+This inventory separates implemented invocations from planned AI assistance. It does not treat provider dependencies, configuration or roadmap language as proof that a workflow currently uses AI.
+
+## Implemented AI invocations
+
+| Capability | Entry point | Inputs and output | Deterministic owner and failure behavior | Verification status |
+|---|---|---|---|---|
+| Vacancy-description condensation | scout.vacancy_ingestion.vacancy_ai_enrichment.enrich_description via scout.ai.vacancy_description_provider.request_sections | Long, weakly structured description; returns strict requirements, preferred_qualifications and benefits arrays | Deterministic heading/length check decides whether to call AI. Provider/cache failure returns the original description. HTML output is escaped. AI does not own vacancy identity, location, freshness, lifecycle or publication gates. | Code present; mocked tests added; tests and provider smoke tests not run. |
+| Employer-logo candidate assessment | scout.employer_branding.logo_ai_image_assessment.ai_accepts_image via logo_ai_verification.assess_logo_image and logo_ai_clients.assess_logo_with_ai | Candidate image, MIME type and employer name; strict is_logo, confidence and reason response | Existing discovery/preprocessing selects candidates. SVG is rasterized before assessment. AI rejection occurs when is_logo is false or confidence is below 0.82. If AI is disabled, unavailable or rasterization fails, deterministic fallback accepts the candidate for the existing pipeline to handle. | Code present; mocked regression tests added; no live vision model verified. |
+
+### Vacancy-description constraints and open risk
+
+- Invocation requires at least 500 characters and fewer than two recognizable section headings.
+- The prompt asks the model not to invent facts and separates mandatory requirements, optional qualifications and explicit benefits.
+- Pydantic rejects empty candidate information and unexpected fields; the renderer escapes model-provided text.
+- The schema does not attach source quotations, source offsets or per-bullet evidence. Prompt instructions plus schema validation do not prove factual support. Treat evidence-backed output validation as an open acceptance gap.
+- enrich_vacancies replaces the normalized description with condensed HTML. NormalizedVacancy also has raw_payload, but the inspected code does not establish that every adapter preserves the original description there. Confirm original-description retention before enabling this path broadly.
+- Persistent caching is implemented in the vacancy feature using a content hash that includes the prompt version. The migration's deployed state has not been verified.
+
+### Logo-assessment constraints and open risk
+
+- Vision requests are restricted to exact provider:model entries in AI_VISION_MODELS; image byte size and MIME type are bounded by the runtime.
+- Logo results are cached in-process by employer, MIME type and image digest, with a 128-entry limit. This cache is not durable or shared across workers.
+- AI can reject a logo candidate, but it cannot approve an employer, verify source ownership or change employer/source state.
+
+## Planned or not found as an active AI invocation
+
+| Workflow | Current evidence/status | Appropriate future boundary |
+|---|---|---|
+| Local employer discovery and Cape Town candidate research | Planned in the special milestone. The inspected discovery documentation describes search/evidence workflows; no active AI invocation was identified in the inspected code. | AI may suggest candidate employers and careers entry points, but every identity, Cape Town connection and recruitment-history claim needs independently recorded evidence. |
+| Careers-page discovery | Current architecture assigns bounded retrieval, link discovery and page inspection to Crawlee. No active AI invocation was identified in the inspected crawler code paths. | Optional assistance for ambiguous page content only; retrieval limits, source scope and evidence capture remain deterministic. |
+| ATS/platform identification | Current crawler strategy uses fingerprints, redirects, metadata, scripts, embeds and public endpoint patterns. No active AI invocation was identified. | AI may suggest a platform when deterministic fingerprints are inconclusive; adapter selection must validate the suggestion against registered capabilities and evidence. |
+| Employer/source classification and verification | No active AI invocation identified in the inspected code. | AI may suggest an organization classification with cited evidence and uncertainty. It must not approve an employer/source, grant permission or replace administrator review. |
+| Vacancy extraction | Existing ATS adapters and deterministic parsers own retrieval and normalization. No AI extraction invocation identified beyond description condensation. | AI assistance may be considered for difficult public-page extraction only, with field-level evidence and strict schema validation. |
+| Vacancy classification and normalization | Planned in the project AI strategy; no active AI invocation identified in the inspected code. | AI may suggest ambiguous fields/classifications; deterministic normalization, identity, URLs, dates, location rules and quality gates remain authoritative. |
+
+"Not found" means no active invocation was found in the inspected paths and documentation. It is not a claim that a complete repository-wide search has been performed.
+
+## Shared runtime and provider boundary
+
+- Shared contracts: scout.ai.ai_request.AIRequest and scout.ai.ai_response.AIResponse.
+- Execution boundary: scout.ai.ai_runtime.execute_ai_request.
+- Provider registry: scout.ai.provider_registry.
+- Provider adapters: scout.ai.provider_adapters.ollama_adapter, gemini_adapter and groq_adapter.
+- Feature-specific prompts and schemas remain in the vacancy and employer-branding domains.
+- The runtime validates structured JSON, bounds input characters, image bytes and output tokens, records provider/model/usage/latency/fallback metadata, and only fails over on classified transient errors.
+- AI_ENABLED is the master opt-in switch. A registry defect that allowed configured providers to bypass this switch was fixed; a regression test was added.
+- Ollama is now the default local provider in Settings and .env.example; the sample uses Qwen 3.5 4B. Gemini and Groq remain configurable hosted providers. Explicit environment overrides remain supported.
+- Provider adapters are implemented but not proven against live services. No provider should be described as smoke-tested.
+
+## Shared-runtime gaps before acceptance
+
+1. No shared concurrency limiter is present in the inspected runtime.
+2. Caching remains feature-owned: persistent vacancy cache and process-local logo cache. There is no shared cache contract/implementation.
+3. Fallback is bounded to one configured alternate provider; there is no general retry/backoff loop. Confirm this is the intended policy.
+4. Vacancy output needs source-evidence validation and an explicit original-description retention guarantee.
+5. Ollama, Gemini and Groq require local mocked and live smoke verification; model-specific structured-output and image capabilities must be tested.
+6. Confirm migration 0020-create-ai-enrichment-cache.sql exists at the current path and has been applied to the intended Scout database before relying on persistent cache behavior.
+
+## Non-negotiable boundaries
+
+AI must not invent employer or vacancy evidence, establish source permission, approve employers/sources, change stable identity, URLs, lifecycle or freshness, bypass deterministic quality gates, write directly to the Thungatha destination, or publish records. Disabled AI, provider outage and invalid output must preserve deterministic processing.
+
+## Evidence inspected
+
+- backend/scout/ai/ai_request.py
+- backend/scout/ai/ai_response.py
+- backend/scout/ai/ai_runtime.py
+- backend/scout/ai/ai_provider.py
+- backend/scout/ai/provider_registry.py
+- backend/scout/ai/provider_adapters/
+- backend/scout/ai/vacancy_description_provider.py
+- backend/scout/vacancy_ingestion/vacancy_ai_enrichment.py
+- backend/scout/vacancy_ingestion/vacancy_description_contracts.py
+- backend/scout/vacancy_ingestion/vacancy_description_preparation.py
+- backend/scout/vacancy_ingestion/vacancy_description_renderer.py
+- backend/scout/vacancy_ingestion/adapters/ats_adapter_contracts.py
+- backend/scout/employer_branding/logo_ai_clients.py
+- backend/scout/employer_branding/logo_ai_verification.py
+- backend/scout/employer_branding/logo_ai_image_assessment.py
+- docs/CAREER-PAGE-CRAWLER-IMPLEMENTATION.md
+- milestones/M1-EMPLOYER-DISCOVERY-AND-SOURCE-REGISTRY.md
+
+## Remaining audit work
+
+The complete recursive repository tree has not been obtained in this session, and local tests/quality scripts have not been run. Complete the tree-level search for provider SDK imports, AI entry points, diagnostics and research scripts before treating this inventory as complete.
