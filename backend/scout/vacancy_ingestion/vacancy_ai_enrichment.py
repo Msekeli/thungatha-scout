@@ -1,4 +1,3 @@
-import hashlib
 import logging
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -6,6 +5,7 @@ from dataclasses import replace
 
 from psycopg.types.json import Jsonb
 
+from scout.ai.ai_cache_keys import build_ai_cache_key
 from scout.ai.provider_registry import enabled_provider_names
 from scout.settings import get_settings
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
@@ -29,7 +29,12 @@ def enrich_description(connection_factory, description: str) -> str:
     settings = get_settings()
     if not enabled_provider_names(settings) or not needs_enrichment(description):
         return description
-    digest = hashlib.sha256((PROMPT_VERSION + description).encode()).hexdigest()
+    digest = build_ai_cache_key(
+        "vacancy-description",
+        PROMPT_VERSION,
+        "vacancy-description-sections-v1",
+        description,
+    )
     try:
         with connection_factory() as connection, connection.transaction():
             cached = connection.execute(
