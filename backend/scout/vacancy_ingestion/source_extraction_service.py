@@ -9,17 +9,11 @@ from scout.vacancy_ingestion.vacancy_ai_pipeline import enrich_adapter_result
 from scout.vacancy_ingestion.source_adapter_factories import (
     create_source_adapter_factories,
 )
-from scout.vacancy_ingestion.source_extraction_errors import (
-    SourceNotFoundError,
-    UnsupportedAdapterError,
-)
+from scout.vacancy_ingestion.source_extraction_errors import UnsupportedAdapterError
 from scout.vacancy_ingestion.extraction_source_eligibility import (
     get_extraction_source,
 )
-from scout.vacancy_ingestion.source_extraction_history import (
-    list_source_runs,
-    list_all_runs,
-)
+from scout.vacancy_ingestion import source_extraction_history as extraction_history
 
 from scout.vacancies.vacancy_management_service import VacancyManagementService
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter
@@ -97,7 +91,7 @@ class SourceExtractionService(VacancyManagementService):
                 )
 
     def list_extraction_runs(self, source_id: UUID) -> list[dict[str, Any]]:
-        return list_source_runs(self._connection_factory, source_id)
+        return extraction_history.list_source_runs(self._connection_factory, source_id)
 
     def list_all_extraction_runs(self) -> list[dict[str, Any]]:
-        return list_all_runs(self._connection_factory)
+        return extraction_history.list_all_runs(self._connection_factory)
