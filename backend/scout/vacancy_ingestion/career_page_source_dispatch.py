@@ -36,7 +36,7 @@ async def dispatch_existing_source(
         run_id,
         "success",
         f"Matched registered {source['adapter_key']} source; delegated extraction.",
-        True,
+        False,
     )
     from scout.vacancy_ingestion.source_extraction_service import (
         SourceExtractionService,
