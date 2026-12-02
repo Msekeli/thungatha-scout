@@ -34,7 +34,7 @@ def test_ai_and_crawler_are_disabled_by_default() -> None:
     settings = Settings(_env_file=None)
     assert settings.ai_enabled is False
     assert settings.crawler_enabled is False
-    assert settings.ai_primary_provider == "gemini"
+    assert settings.ai_primary_provider == "groq"
     assert settings.crawler_respect_robots_txt is True
 
 
@@ -64,3 +64,16 @@ def test_invalid_provider_and_out_of_range_limits_are_rejected(monkeypatch) -> N
     monkeypatch.setenv("CRAWLER_MAX_CONCURRENCY", "99")
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
+
+
+
+def test_current_local_ai_provider_variables_are_supported(monkeypatch) -> None:
+    monkeypatch.setenv("AI_PROVIDER", "groq")
+    monkeypatch.setenv("AI_ENABLED_PROVIDERS", "groq,gemini")
+    monkeypatch.setenv("GEMINI_ENABLED", "true")
+    monkeypatch.setenv("GROQ_ENABLED", "true")
+    settings = Settings(_env_file=None)
+    assert settings.ai_primary_provider == "groq"
+    assert settings.ai_enabled_providers == "groq,gemini"
+    assert settings.gemini_enabled is True
+    assert settings.groq_enabled is True
