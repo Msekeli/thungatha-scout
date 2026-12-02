@@ -11,12 +11,13 @@ class ExtractionBatchLifecycleOperations:
         )
 
     def resume(self, batch_id: UUID, token: UUID) -> bool:
-        return self.transition(
-            batch_id, ("paused",), "running"
-        ) and self._connection.execute(
-            "UPDATE extraction_batches SET worker_token = %s, heartbeat_at = NOW() "
-            "WHERE id = %s", (token, batch_id)
-        )
+        row = self._connection.execute(
+            "UPDATE extraction_batches SET state = 'running', worker_token = %s, "
+            "heartbeat_at = NOW(), finished_at = NULL, detail = NULL "
+            "WHERE id = %s AND state = 'paused' RETURNING id",
+            (token, batch_id),
+        ).fetchone()
+        return row is not None
 
     def recover_stale(self, batch_id: UUID, seconds: int) -> bool:
         row = self._connection.execute(
