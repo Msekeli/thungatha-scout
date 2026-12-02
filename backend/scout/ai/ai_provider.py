@@ -13,5 +13,7 @@ class AIProvider(Protocol):
 
 def vision_model_enabled(provider: str, model: str, settings) -> bool:
     configured = getattr(settings, "ai_vision_models", "")
-    allowed = {item.strip().casefold() for item in configured.split(",") if item.strip()}
+    allowed = {
+        item.strip().casefold() for item in configured.split(",") if item.strip()
+    }
     return f"{provider}:{model}".casefold() in allowed

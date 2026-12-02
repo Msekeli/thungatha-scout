@@ -43,8 +43,12 @@ class GeminiAdapter:
             model=model, contents=contents, config=config
         )
         metadata = result.usage_metadata
-        usage = {
-            "input_tokens": metadata.prompt_token_count,
-            "output_tokens": metadata.candidates_token_count,
-        } if metadata else None
+        usage = (
+            {
+                "input_tokens": metadata.prompt_token_count,
+                "output_tokens": metadata.candidates_token_count,
+            }
+            if metadata
+            else None
+        )
         return AIResponse(result.text or "", self.name, model, usage=usage)

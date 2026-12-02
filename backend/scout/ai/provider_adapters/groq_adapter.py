@@ -27,19 +27,35 @@ class GroqAdapter:
         if request.image is not None:
             encoded = base64.b64encode(request.image).decode("ascii")
             mime = request.image_mime_type or "image/png"
-            content.append({
-                "type": "image_url",
-                "image_url": {"url": f"data:{mime};base64,{encoded}"},
-            })
+            content.append(
+                {
+                    "type": "image_url",
+                    "image_url": {"url": f"data:{mime};base64,{encoded}"},
+                }
+            )
         payload = {
             "model": model,
             "temperature": request.temperature,
             "max_tokens": request.max_output_tokens,
-            "messages": [{"role": "user", "content": content if request.image else request.prompt}],
+            "messages": [
+                {
+                    "role": "user",
+                    "content": content if request.image else request.prompt,
+                }
+            ],
         }
         if request.output_schema:
             payload["response_format"] = {"type": "json_object"}
-        result = Groq(api_key=key, timeout=settings.ai_timeout_seconds).chat.completions.create(**payload)
+        result = Groq(
+            api_key=key, timeout=settings.ai_timeout_seconds
+        ).chat.completions.create(**payload)
         text = result.choices[0].message.content or ""
-        usage = {"input_tokens": result.usage.prompt_tokens, "output_tokens": result.usage.completion_tokens} if result.usage else None
+        usage = (
+            {
+                "input_tokens": result.usage.prompt_tokens,
+                "output_tokens": result.usage.completion_tokens,
+            }
+            if result.usage
+            else None
+        )
         return AIResponse(text, self.name, model, usage=usage)
