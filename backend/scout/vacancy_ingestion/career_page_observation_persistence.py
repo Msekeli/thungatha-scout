@@ -13,6 +13,7 @@ def persist_crawl_observations(
     factory: Callable[[], Connection],
     source_id: UUID,
     result: CareerPageCrawlResult,
+    sample: list | None = None,
 ) -> None:
     pages = [
         {
@@ -36,7 +37,15 @@ def persist_crawl_observations(
         "pages_observed": len(pages),
         "vacancies_found": vacancy_count,
         "total_vacancies": vacancy_count,
-        "jobs": [],
+        "jobs": [
+            {
+                "id": item.external_job_id,
+                "title": item.title,
+                "absolute_url": item.application_url,
+                "location": {"name": item.location_text},
+            }
+            for item in (sample or [])
+        ],
         "failed_urls": list(result.failed_urls[:20]),
         "skipped_urls": list(result.skipped_urls[:20]),
         "pages": pages,
