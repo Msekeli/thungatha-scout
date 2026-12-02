@@ -6,6 +6,7 @@ from psycopg.connection import Connection
 
 from scout.persistence.vacancy_repository import VacancyRepository
 from scout.persistence.employer_source_repository import EmployerSourceRepository
+from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.vacancy_ingestion.adapter_retrieval import retrieve_adapter_result
 from scout.vacancy_ingestion.extraction_source_eligibility import get_extraction_source
 from scout.vacancy_ingestion.source_extraction_errors import UnsupportedAdapterError
@@ -58,8 +59,6 @@ async def execute_source_extraction(
 
 
 def _finish(connection, run_id, result, inserted, updated):
-    from scout.persistence.extraction_run_repository import ExtractionRunRepository
-
     return ExtractionRunRepository(connection).finish(
         run_id, result.outcome, len(result.vacancies), inserted, updated,
         result.complete, result.detail,
