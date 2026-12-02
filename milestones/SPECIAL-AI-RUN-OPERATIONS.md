@@ -366,6 +366,17 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - Generic inventories are promoted from staging through the existing VacancyChunkWriter in configured bounded chunks. The writer maintains cross-chunk deduplication, progress counters and bounded best-effort AI enrichment. Only a complete inventory can finish successfully/empty and reconcile missing vacancies.
 - Partial crawls retain already promoted valid vacancies and finish partial. Missing-location records and duplicate external IDs prevent a complete outcome. Promotion failures retain accurate committed counters and finish partial rather than reporting success.
 - Staging rows are deleted after classification/promotion and stale rows older than seven days are cleaned at the start of a new career-page run. Staging is isolated from the live vacancies table and is never published directly.
-- Discovery preview now reports vacancy counts from streamed page metadata. The streamed preview currently omits the five-job sample because vacancy objects are not retained in memory; this UI detail needs review.
+- Discovery preview reports vacancy counts from streamed page metadata and retains only the first five normalized vacancies as a bounded sample.
 - Changed code and migration are committed on `dev`. Automated tests, Ruff/formatting, line-limit and naming checks have **not** yet been run against this increment. GitHub Actions verification is pending. Migration application and live crawl/database tests are not authorized or performed.
 - No scheduler, Vercel deployment, production database operation, Thungatha database write, or paid service was introduced.
+
+
+### Generic crawler bounded-preview follow-up — 2 December 2026
+
+- Retained the discovery preview's existing five-vacancy sample without retaining the full crawl inventory: the batch stager holds at most five sample objects while all other vacancy payloads are stored in PostgreSQL staging.
+- Preserved the legacy `persist_crawl_vacancies` function for its existing unit-test and compatibility call sites; the production extraction service uses the new staged-promotion module.
+- Added a focused crawler test proving callback-mode observations release their vacancy objects while retaining the accurate per-page count.
+- Extracted the bounded HTTP response reader and staging callback/run initialization into focused modules to keep handwritten Python files within the 100-line rule.
+- Added an index supporting seven-day stale-staging cleanup. Migration 0025 remains unapplied.
+- Latest reviewed commit: `9692d33cedc2b7f0f0655783969eaba46dcd9b73`.
+- No GitHub Actions run was returned for the latest commit when queried. The new test, full backend suite, Ruff/formatting, line-limit and naming checks therefore remain unverified. No local checkout/test runner was available in this session.
