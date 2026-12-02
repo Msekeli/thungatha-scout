@@ -232,3 +232,20 @@ Record each checkpoint's changed files, schema/migration impact, tests, commands
 - Added repository-backed findings and recommended defaults to docs/EXTRACTION-RUN-OPERATIONS-DESIGN.md. No schema, API, coordinator or UI code was changed.
 - Before implementation, the user must approve the parent/overlap policy, eligible source criteria, concurrency defaults and safe-boundary semantics. The deployment's API worker/replica topology must also be confirmed to select a safe database-backed worker lease strategy.
 - The active milestone continues to defer scheduler activation. No Vercel operation was performed.
+
+
+## Extraction batch operations implementation — 2 December 2026
+
+The user approved the repository-backed design defaults. Backend and frontend implementation has started on `dev`.
+
+- Added migration `0023-create-extraction-batches.sql`; it is committed but has not been applied to the database.
+- Added parent batch persistence, idempotency, globally exclusive active-run constraint, eligible-source snapshot and nullable child `batch_id`.
+- Batch eligibility requires approved employers, verified sources and allowed permission. Eligibility is rechecked immediately before extraction.
+- Added bounded scheduling (global 3, per adapter 1), heartbeat, stale-run recovery and graceful-shutdown interruption.
+- Added protected batch start/status/pause/resume/cancel API routes. Existing per-source extraction endpoints remain.
+- Preserved vacancy lifecycle safety: source-level missing-vacancy reconciliation is suppressed whenever the parent batch is no longer running. Paused sources are retried on resume.
+- Replaced the Operations screen's browser-side all-source fan-out with the batch API; added batch controls and a global activity indicator on other workspace pages.
+- Added unit tests for scheduler limits, state commands, source eligibility and cancellation reconciliation.
+- GitHub Actions on intermediate commits failed during import while batch repository mixins and the source error import were being corrected. Those failures are superseded by subsequent fixes; no passing full-suite result is yet confirmed for the latest tree.
+- Migration application, live database behavior, backend suite, naming/line-limit checks, frontend typecheck/build and live extraction smoke tests remain unverified.
+- No scheduler or external queue was introduced. Vercel has not been accessed or changed.
