@@ -41,7 +41,5 @@ class CreateRunConnection:
 def test_batch_child_run_keeps_parent_source_identity():
     source_id, batch_id, parent_source_id = uuid4(), uuid4(), uuid4()
     connection = CreateRunConnection()
-    ExtractionRunRepository(connection).create(
-        source_id, batch_id, parent_source_id
-    )
+    ExtractionRunRepository(connection).create(source_id, batch_id, parent_source_id)
     assert connection.parameters == (source_id, batch_id, parent_source_id)
