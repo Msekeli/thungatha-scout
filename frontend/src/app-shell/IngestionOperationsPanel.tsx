@@ -65,7 +65,6 @@ export function IngestionOperationsPanel({
       </div>
       <ExtractionBatchControls
         batch={batch}
-        sources={sources}
         actionPending={batchActionPending}
         onPause={onPauseBatch}
         onResume={onResumeBatch}
