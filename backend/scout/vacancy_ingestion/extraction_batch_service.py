@@ -80,8 +80,8 @@ class ExtractionBatchService:
             current = repository.get(batch_id)
             if current and current["state"] == "running":
                 return current
-            batch = resume_batch(repository, batch_id, token)
-        if batch:
+            batch, resumed = resume_batch(repository, batch_id, token)
+        if batch and resumed:
             self._tasks.launch(batch, token)
         return batch
 
