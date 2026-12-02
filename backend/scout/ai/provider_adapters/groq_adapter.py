@@ -1,6 +1,6 @@
 import base64
 
-from scout.ai.ai_provider import vision_model_enabled
+from scout.ai.ai_provider import secret_is_configured, vision_model_enabled
 from scout.ai.ai_request import AIRequest
 from scout.ai.ai_response import AIResponse
 
@@ -13,7 +13,7 @@ class GroqAdapter:
 
     def supports(self, request: AIRequest, settings) -> bool:
         model = self.model_for(settings)
-        configured = bool(settings.groq_api_key and model)
+        configured = secret_is_configured(settings.groq_api_key) and bool(model)
         return configured and (
             request.image is None or vision_model_enabled(self.name, model, settings)
         )
