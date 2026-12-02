@@ -42,7 +42,7 @@ class ExtractionBatchRecoveryOperations:
             (batch_id,),
         ).fetchall()
         return {
-            row["source_id"]
+            row["batch_source_id"]
             for row in rows
             if row["complete"] and row["outcome"] in ("success", "empty")
         }
