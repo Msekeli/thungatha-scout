@@ -32,10 +32,16 @@ def needs_enrichment(description: str) -> bool:
 
 
 def build_condensation_prompt(description: str, max_characters: int) -> str:
-    source_limit = max(1, max_characters - len(PROMPT_PREFIX))
+    prefix = PROMPT_PREFIX[:max_characters]
+    source_limit = max(0, max_characters - len(prefix))
     if len(description) > source_limit:
-        half = source_limit // 2
+        marker = "\n[Middle content omitted]\n"
+        retained = max(0, source_limit - len(marker))
+        head = (retained + 1) // 2
+        tail = retained - head
         description = (
-            description[:half] + "\n[Middle content omitted]\n" + description[-half:]
+            description[:head] + marker + description[-tail:]
+            if tail and source_limit >= len(marker)
+            else description[:source_limit]
         )
-    return PROMPT_PREFIX + description
+    return prefix + description
