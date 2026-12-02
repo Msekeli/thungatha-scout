@@ -10,9 +10,10 @@ from scout.vacancy_ingestion.source_adapter_factories import (
     create_source_adapter_factories,
 )
 from scout.vacancy_ingestion.source_extraction_errors import (
-    SourceNotFoundError,
-    UnsupportedAdapterError,
+    SourceNotFoundError, UnsupportedAdapterError,
 )
+from scout.vacancy_ingestion.extraction_source_eligibility import get_extraction_source
+from scout.vacancy_ingestion.source_extraction_history import list_source_runs, list_all_runs
 
 from scout.vacancies.vacancy_management_service import VacancyManagementService
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter
@@ -37,9 +38,8 @@ class SourceExtractionService(VacancyManagementService):
         self, source_id: UUID, batch_id: UUID | None = None
     ) -> dict[str, Any]:
         with self._connection_factory() as connection:
-            source = EmployerSourceRepository(connection).get_by_id(source_id)
-        if source is None:
-            raise SourceNotFoundError("Employer source not found.")
+            repository = EmployerSourceRepository(connection)
+            source = get_extraction_source(repository, source_id, batch_id)
         if source["adapter_key"] == "career_page":
             from scout.vacancy_ingestion.career_page_extraction_service import (
                 CareerPageExtractionService,
@@ -91,11 +91,7 @@ class SourceExtractionService(VacancyManagementService):
                 )
 
     def list_extraction_runs(self, source_id: UUID) -> list[dict[str, Any]]:
-        with self._connection_factory() as connection:
-            if EmployerSourceRepository(connection).get_by_id(source_id) is None:
-                raise SourceNotFoundError("Employer source not found.")
-            return ExtractionRunRepository(connection).list_for_source(source_id)
+        return list_source_runs(self._connection_factory, source_id)
 
     def list_all_extraction_runs(self) -> list[dict[str, Any]]:
-        with self._connection_factory() as connection:
-            return ExtractionRunRepository(connection).list_latest_for_all_sources()
+        return list_all_runs(self._connection_factory)
