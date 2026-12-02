@@ -26,15 +26,22 @@ class GroqAdapter:
         if request.image is not None:
             encoded = base64.b64encode(request.image).decode("ascii")
             mime = request.image_mime_type or "image/png"
-            content.append({
-                "type": "image_url",
-                "image_url": {"url": f"data:{mime};base64,{encoded}"},
-            })
+            content.append(
+                {
+                    "type": "image_url",
+                    "image_url": {"url": f"data:{mime};base64,{encoded}"},
+                }
+            )
         payload = {
             "model": model,
             "temperature": request.temperature,
             "max_tokens": request.max_output_tokens,
-            "messages": [{"role": "user", "content": content if request.image else request.prompt}],
+            "messages": [
+                {
+                    "role": "user",
+                    "content": content if request.image else request.prompt,
+                }
+            ],
         }
         if request.output_schema:
             payload["response_format"] = {"type": "json_object"}

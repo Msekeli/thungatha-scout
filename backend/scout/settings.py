@@ -16,7 +16,9 @@ class Settings(BaseSettings):
     scout_export_api_key: SecretStr | None = None
 
     ai_enabled: bool = False
-    ai_enabled_providers: str = Field(default="", validation_alias="AI_ENABLED_PROVIDERS")
+    ai_enabled_providers: str = Field(
+        default="", validation_alias="AI_ENABLED_PROVIDERS"
+    )
     ai_primary_provider: Literal["ollama", "gemini", "groq"] = Field(
         default="ollama",
         validation_alias=AliasChoices(
