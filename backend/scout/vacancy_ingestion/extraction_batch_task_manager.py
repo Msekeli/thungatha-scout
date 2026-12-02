@@ -19,7 +19,13 @@ class ExtractionBatchTaskManager:
             ExtractionBatchWorker(self._settings).run(batch_id, token, stopping)
         )
         self._tasks[batch_id] = task
-        task.add_done_callback(lambda _: self._tasks.pop(batch_id, None))
+        task.add_done_callback(lambda done: self._finished(batch_id, done))
+
+    def _finished(self, batch_id: UUID, task: asyncio.Task) -> None:
+        self._tasks.pop(batch_id, None)
+        self._stopping.pop(batch_id, None)
+        if not task.cancelled():
+            task.exception()
 
     async def shutdown(self) -> None:
         for event in self._stopping.values():
