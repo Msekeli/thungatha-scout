@@ -11,10 +11,12 @@ from scout.vacancy_ingestion.career_page_observation_persistence import (
 from scout.vacancy_ingestion.career_page_source_matching import match_existing_source
 from scout.vacancy_ingestion.career_page_source_dispatch import dispatch_existing_source
 from scout.vacancy_ingestion.career_page_staged_vacancy_persistence import (
-    finish_crawl_run,
     persist_staged_crawl,
 )
 from scout.vacancy_ingestion.career_page_vacancy_persistence import finish_crawl_run
+from scout.vacancy_ingestion.career_page_vacancy_batch_stager import (
+    CareerPageVacancyBatchStager,
+)
 from scout.vacancy_ingestion.career_page_vacancy_staging_repository import (
     CareerPageVacancyStagingRepository,
 )
@@ -53,23 +55,12 @@ class CareerPageExtractionService:
                 source_id, batch_id, batch_source_id
             )
         try:
-            duplicate_detected = False
-
-            async def stage_batch(vacancies):
-                nonlocal duplicate_detected
-                with self._connection_factory() as connection, connection.transaction():
-                    inserted = CareerPageVacancyStagingRepository(connection).add_batch(
-                        run_id, vacancies
-                    )
-                    duplicate_detected = duplicate_detected or inserted != len(
-                        vacancies
-                    )
-
+            stager = CareerPageVacancyBatchStager(self._connection_factory, run_id)
             result = await self._crawler_factory().crawl(
                 source["adapter_config"].get("start_url") or source["source_url"],
-                on_batch=stage_batch,
+                on_batch=stager.write,
             )
-            if duplicate_detected:
+            if stager.duplicates:
                 result = replace(
                     result,
                     complete=False,
