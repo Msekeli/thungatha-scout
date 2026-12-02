@@ -1,16 +1,14 @@
 import asyncio
-from datetime import UTC, datetime
 from types import SimpleNamespace
 
 from scout.vacancy_ingestion.crawling import career_page_crawler as module
-from scout.vacancy_ingestion.crawling.career_page_observation import (
-    CareerPageObservation,
-)
 
 
 class _Response:
     status_code = 200
-    headers = {"content-type": "text/html"}
+
+    def __init__(self):
+        self.headers = {"content-type": "text/html"}
 
     async def read_stream(self):
         yield b"<html><title>Careers</title></html>"
