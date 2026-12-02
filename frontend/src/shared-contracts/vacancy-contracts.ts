@@ -47,7 +47,22 @@ export type ExtractionBatchState =
   | "failed"
   | "interrupted";
 
+export type ExtractionBatchSourceProgress = {
+  source_id: string;
+  employer_name: string;
+  adapter_key: string;
+  source_url: string;
+  status: string;
+  jobs_received: number | null;
+  jobs_inserted: number | null;
+  jobs_updated: number | null;
+  detail: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+};
+
 export type ExtractionBatch = {
+  source_progress: ExtractionBatchSourceProgress[];
   id: string;
   state: ExtractionBatchState;
   source_snapshot: { id: string; adapter_key: string }[];
