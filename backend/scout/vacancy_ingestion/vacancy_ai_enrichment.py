@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 
-from psycopg.types.json import Jsonb
+from scout.ai.postgres_ai_cache import postgres_ai_cache
 
 from scout.ai.ai_cache_keys import build_ai_cache_key
 from scout.ai.provider_registry import enabled_provider_names
@@ -35,17 +35,11 @@ def enrich_description(connection_factory, description: str) -> str:
         "vacancy-description-sections-v1",
         description,
     )
+    cache = postgres_ai_cache(connection_factory)
     try:
-        with connection_factory() as connection, connection.transaction():
-            cached = connection.execute(
-                "SELECT structured_content FROM ai_enrichment_cache WHERE content_hash = %s",
-                (digest,),
-            ).fetchone()
+        cached = cache.get(digest, VacancyDescriptionSections)
         if cached:
-            sections = VacancyDescriptionSections.model_validate(
-                cached["structured_content"]
-            )
-            return render_condensed_description(sections)
+            return render_condensed_description(cached)
     except Exception as error:  # noqa: BLE001
         logger.warning(
             "Vacancy description cache lookup failed (%s).",
@@ -61,13 +55,7 @@ def enrich_description(connection_factory, description: str) -> str:
         )
         return description
     try:
-        with connection_factory() as connection, connection.transaction():
-            connection.execute(
-                "INSERT INTO ai_enrichment_cache "
-                "(content_hash, prompt_version, structured_content) "
-                "VALUES (%s, %s, %s) ON CONFLICT (content_hash) DO NOTHING",
-                (digest, PROMPT_VERSION, Jsonb(sections.model_dump())),
-            )
+        cache.set(digest, PROMPT_VERSION, sections)
     except Exception as error:  # noqa: BLE001
         logger.warning(
             "Vacancy description cache write failed (%s).",
