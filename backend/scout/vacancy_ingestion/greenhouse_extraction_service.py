@@ -3,7 +3,7 @@
 from scout.vacancy_ingestion.source_extraction_service import (
     SourceExtractionService as GreenhouseExtractionService,
 )
-from scout.vacancy_ingestion.source_extraction_service import (
+from scout.vacancy_ingestion.source_extraction_errors import (
     SourceNotFoundError,
     UnsupportedAdapterError,
 )
