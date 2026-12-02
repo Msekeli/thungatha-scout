@@ -31,7 +31,8 @@ class ExtractionBatchLifecycleOperations:
     def record_source(self, batch_id: UUID) -> None:
         latest = (
             "SELECT DISTINCT ON (source_id) source_id, outcome, complete, "
-            "jobs_received, jobs_inserted, jobs_updated FROM extraction_runs "
+            "jobs_received, jobs_inserted, jobs_updated, jobs_added, "
+            "jobs_missing, is_baseline FROM extraction_runs "
             "WHERE batch_id = %s ORDER BY source_id, started_at DESC, id DESC"
         )
         self._connection.execute(
@@ -50,9 +51,18 @@ class ExtractionBatchLifecycleOperations:
             + ") x), "
             "vacancies_updated = (SELECT COALESCE(SUM(jobs_updated), 0) FROM ("
             + latest
-            + ") x) "
+            + ") x), "
+            "vacancies_added = (SELECT COALESCE(SUM(jobs_added), 0) FROM ("
+            + latest
+            + ") x), "
+            "vacancies_missing = (SELECT COALESCE(SUM(jobs_missing), 0) FROM ("
+            + latest
+            + ") x), "
+            "baseline_sources = (SELECT COUNT(*) FROM (" + latest + ") x "
+            "WHERE is_baseline) "
             "WHERE id = %s",
-            (batch_id, batch_id, batch_id, batch_id, batch_id, batch_id, batch_id),
+            (batch_id, batch_id, batch_id, batch_id, batch_id, batch_id,
+             batch_id, batch_id, batch_id, batch_id),
         )
 
     def transition(
