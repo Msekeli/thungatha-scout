@@ -248,3 +248,12 @@ The user approved the repository-backed design defaults. Backend and frontend im
 - GitHub Actions on intermediate commits failed during import while batch repository mixins and the source error import were being corrected. Those failures are superseded by subsequent fixes; no passing full-suite result is yet confirmed for the latest tree.
 - Migration application, live database behavior, backend suite, naming/line-limit checks, frontend typecheck/build and live extraction smoke tests remain unverified.
 - No scheduler or external queue was introduced. Vercel has not been accessed or changed.
+
+
+### Extraction batch migration application — 2 December 2026
+
+- The user ran the documented migration command from the backend virtual environment: `python -m scout.persistence.migration_runner`.
+- The migration runner reported: `Applied migrations: 0023`.
+- Migration `0023-create-extraction-batches.sql` is now applied to the configured Scout database. This closes the migration-application checkpoint; it does not by itself verify batch API behavior, PostgreSQL concurrency, pause/resume/cancel, recovery or live ATS extraction.
+- Database integration tests and operational smoke tests remain outstanding. They must be run against the dedicated Scout database only, never the Thungatha destination database.
+- Vercel was not accessed or changed.
