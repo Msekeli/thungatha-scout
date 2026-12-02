@@ -380,7 +380,6 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - Latest reviewed commit: `9692d33cedc2b7f0f0655783969eaba46dcd9b73`.
 - No GitHub Actions run was returned for the latest commit when queried. The new test, full backend suite, Ruff/formatting, line-limit and naming checks therefore remain unverified. No local checkout/test runner was available in this session.
 
-
 ### ATS delegation cleanup correction — 2 December 2026
 
 - Updated the shared career-page-to-ATS dispatch path to use the staging-aware terminal helper. This ensures staged generic candidates are deleted whether ATS reclassification occurs inside or outside a manual batch.
