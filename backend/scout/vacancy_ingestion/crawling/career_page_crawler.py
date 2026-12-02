@@ -1,12 +1,14 @@
+from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from datetime import timedelta
 
 from crawlee import ConcurrencySettings
 from crawlee.crawlers import HttpCrawler, HttpCrawlingContext
 
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.vacancy_ingestion.crawling.career_page_observation import (
     CareerPageCrawlResult,
 )
-
 from scout.vacancy_ingestion.crawling.career_page_observer import observe_page
 from scout.vacancy_ingestion.crawling.career_page_url_validation import (
     validate_public_career_url,
@@ -14,12 +16,16 @@ from scout.vacancy_ingestion.crawling.career_page_url_validation import (
 )
 from scout.settings import Settings, get_settings
 
+VacancyBatchHandler = Callable[[list[NormalizedVacancy]], Awaitable[None]]
+
 
 class CareerPageCrawler:
     def __init__(self, settings: Settings | None = None) -> None:
         self._settings = settings or get_settings()
 
-    async def crawl(self, start_url: str) -> CareerPageCrawlResult:
+    async def crawl(
+        self, start_url: str, on_batch: VacancyBatchHandler | None = None
+    ) -> CareerPageCrawlResult:
         if not self._settings.crawler_enabled:
             raise RuntimeError("Career-page crawling is disabled.")
         safe_start_url = validate_public_career_url(start_url)
@@ -47,6 +53,13 @@ class CareerPageCrawler:
                 context, self._settings.crawler_max_response_bytes
             )
             observation = observe_page(context, body, too_large)
+            if on_batch and observation.vacancies:
+                await on_batch(list(observation.vacancies))
+                observation = replace(
+                    observation,
+                    vacancies_found=len(observation.vacancies),
+                    vacancies=(),
+                )
             observations.append(observation)
             if observation.outcome == "success" and not observation.platform_key:
                 links = validated_discovered_links(observation.discovered_links)
@@ -67,10 +80,7 @@ class CareerPageCrawler:
             await crawler.run([safe_start_url])
         except Exception as error:
             return CareerPageCrawlResult(
-                tuple(observations),
-                False,
-                tuple(failed),
-                tuple(skipped),
+                tuple(observations), False, tuple(failed), tuple(skipped),
                 f"Crawl interrupted ({type(error).__name__}).",
             )
         complete = bool(observations) and not failed and not skipped
