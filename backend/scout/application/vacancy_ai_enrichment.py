@@ -82,6 +82,13 @@ def _request(provider: str, prompt: str, settings) -> dict:
     return data
 
 
+def _retryable(error: Exception) -> bool:
+    status = getattr(error, "status_code", None) or getattr(error, "code", None)
+    return isinstance(error, (TimeoutError, ConnectionError)) or status in {
+        408, 409, 425, 429, 500, 502, 503, 504
+    }
+
+
 def enrich_description(connection, description: str) -> str:
     settings = get_settings()
     enabled = {
@@ -134,6 +141,7 @@ def enrich_description(connection, description: str) -> str:
             except Exception:
                 pass
             return _render(data)
-        except Exception:
-            continue
+        except Exception as error:
+            if not _retryable(error):
+                break
     return description
