@@ -112,7 +112,7 @@ The proposal was checked against the current `dev` implementation and the source
 
 ### Confirmed implementation constraints
 
-- `source_extraction_routes` is nested under the admin-protected employers router. The new batch endpoints must remain under the same `require_admin` protection.
+- `source_extraction_routes` is included by `vacancies.py`, and `router_registration.py` registers the vacancies router with `require_admin`. New batch endpoints should be registered under this same protected router.
 - `EmployerSourceReadOperations.list_all` currently returns every source without eligibility filtering. `SourceExtractionService.extract_source` loads a source by ID but does not itself enforce employer approval, source verification or permission status. Do not copy this behavior into the batch source snapshot.
 - The source-of-truth requires administrator-confirmed employer/source onboarding. For a batch, the eligible snapshot should therefore require employer status `approved`, source status `verified`, and source permission status `allowed`. Preserve the snapshot on the parent so later source changes do not silently change the run's scope.
 - The existing child table has source-level outcomes and the `finish` method reconciles missing vacancies only for complete `success`/`empty` results. Preserve this behavior; parent pause/cancel/partial/interrupted states must never trigger reconciliation.
