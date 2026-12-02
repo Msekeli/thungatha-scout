@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,7 +16,13 @@ class Settings(BaseSettings):
     scout_export_api_key: SecretStr | None = None
 
     ai_enabled: bool = False
-    ai_primary_provider: Literal["gemini", "groq"] = "gemini"
+    gemini_enabled: bool = False
+    groq_enabled: bool = False
+    ai_enabled_providers: str = ""
+    ai_primary_provider: Literal["gemini", "groq"] = Field(
+        default="groq",
+        validation_alias=AliasChoices("AI_PROVIDER", "AI_DEFAULT_PROVIDER", "AI_PRIMARY_PROVIDER"),
+    )
     ai_fallback_enabled: bool = True
     ai_timeout_seconds: int = Field(default=30, ge=1, le=120)
     ai_max_output_tokens: int = Field(default=2048, ge=128, le=8192)
