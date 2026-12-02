@@ -16,8 +16,10 @@ class CareerPageVacancyBatchStager:
         self._factory = factory
         self._run_id = run_id
         self.duplicates = False
+        self.sample = []
 
     async def write(self, vacancies) -> None:
+        self.sample.extend(vacancies[: 5 - len(self.sample)])
         with self._factory() as connection, connection.transaction():
             inserted = CareerPageVacancyStagingRepository(connection).add_batch(
                 self._run_id, vacancies
