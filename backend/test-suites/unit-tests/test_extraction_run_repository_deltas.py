@@ -24,7 +24,7 @@ class FakeConnection:
 
     def execute(self, query, parameters=None):
         if "SELECT source_id, started_at" in query:
-            return Result({"source_id": uuid4(), "started_at": datetime.now(UTC)})
+            return Result({"source_id": uuid4(), "started_at": datetime.now(UTC), "batch_id": None})
         if "SELECT EXISTS" in query:
             return Result({"exists": self.previous})
         if "UPDATE vacancies" in query:
