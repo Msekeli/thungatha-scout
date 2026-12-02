@@ -14,6 +14,8 @@ HEADINGS = (
 PROMPT_PREFIX = (
     "Condense this employer job description for a job seeker. Return JSON with "
     "exactly three array fields: requirements, preferred_qualifications, benefits. "
+    "Each item must be an object with concise text and an exact evidence quote copied "
+    "verbatim from the employer description. Never create a bullet without a quote. "
     "Requirements are mandatory: education, qualifications, years of experience, "
     "skills, technologies, certifications and licences. Preferred qualifications "
     "are explicitly optional or nice-to-have. Benefits include only explicit pay, "
