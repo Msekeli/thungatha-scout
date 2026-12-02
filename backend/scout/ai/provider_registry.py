@@ -10,6 +10,8 @@ PROVIDER_TYPES = {
 
 
 def enabled_provider_names(settings) -> tuple[str, ...]:
+    if not getattr(settings, "ai_enabled", False):
+        return ()
     configured = [
         item.strip().lower()
         for item in getattr(settings, "ai_enabled_providers", "").split(",")
@@ -25,7 +27,7 @@ def enabled_provider_names(settings) -> tuple[str, ...]:
             )
             if enabled
         ]
-    if not configured and getattr(settings, "ai_enabled", False):
+    if not configured:
         configured = [getattr(settings, "ai_primary_provider", "ollama")]
     return tuple(dict.fromkeys(name for name in configured if name in PROVIDER_TYPES))
 
