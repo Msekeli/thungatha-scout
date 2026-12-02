@@ -18,8 +18,13 @@ from scout.settings import get_settings
 
 PROMPT_VERSION = "vacancy-condensed-v2"
 HEADINGS = (
-    "requirements", "qualifications", "skills", "experience",
-    "benefits", "preferred qualifications", "nice to have",
+    "requirements",
+    "qualifications",
+    "skills",
+    "experience",
+    "benefits",
+    "preferred qualifications",
+    "nice to have",
 )
 
 
@@ -64,9 +69,8 @@ def enrich_description(connection_factory, description: str) -> str:
         "Exclude company history, marketing, introductions, responsibilities, repeated "
         "text and application instructions. Never infer, upgrade preferences to "
         "requirements, or invent facts. Use empty arrays when a section is absent.\\n"
-        "Employer description:\\n" + _bounded_source(
-            description, settings.ai_max_input_characters
-        )
+        "Employer description:\\n"
+        + _bounded_source(description, settings.ai_max_input_characters)
     )
     try:
         sections = request_sections(prompt, settings, VacancyDescriptionSections)
