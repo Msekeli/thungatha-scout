@@ -1,6 +1,6 @@
 # Extraction Run Operations — Design Proposal
 
-**Status:** Approved defaults; implementation in progress on dev; database migration not yet applied  
+**Status:** Batch implementation present on dev; migration 0023 applied; source-level progress visibility added; stage-level instrumentation pending  
 **Reviewed:** 2 December 2026  
 **Branch:** dev
 
@@ -156,7 +156,7 @@ The user approved the recommended defaults in section 9. The following implement
 
 ### Remaining verification and scope
 
-- Migration 0023 has not been applied to or verified against the configured database.
+- Migration 0023 was applied to the configured Scout database by the user on 2 December 2026; the migration runner reported `Applied migrations: 0023`. This confirms schema application, not live batch execution.
 - The backend unit/ integration suite and frontend typecheck/build must pass on the latest commit. GitHub Actions runs from earlier intermediate commits failed during Python import while the repository mixin wiring and source-error import were being corrected; those failures are not evidence of a passing final implementation.
 - The existing test assertion for export ordering was corrected to match the repository's current freshness-based SQL ordering.
 - No automated schedule or external queue was introduced. The batch worker is process-owned and uses database state/heartbeat for recovery.
@@ -176,4 +176,19 @@ The latest dev tree was checked by GitHub Actions on commit `be2a72325f5fbcb95dc
 
 A batch-source identity column was added to source-level runs so delegated career-page/ATS attempts can be attributed to the original source in the batch snapshot. Career-page discovery now avoids dispatching a duplicate ATS retrieval when that ATS source is already included in the batch; an out-of-snapshot match is recorded as blocked.
 
-Still unverified: applying migration 0023 to the configured database, live concurrent batch execution against PostgreSQL, API-level pause/resume/cancel smoke tests, and live ATS extraction. Automated checks do not substitute for those runtime checks.
+Still unverified: live concurrent batch execution against PostgreSQL, API-level pause/resume/cancel smoke tests, and live ATS extraction. Automated checks do not substitute for those runtime checks.
+
+
+## 12. Source-level extraction progress visibility — 2 December 2026
+
+The Operations experience now exposes the latest child extraction attempt for every source in the batch snapshot.
+
+- `GET /extraction-batches/current` and `GET /extraction-batches/{id}` include a `source_progress` array, built from the batch's immutable source snapshot and the latest child `extraction_runs` row for each `batch_source_id`.
+- Each source reports its employer, adapter, source URL, state (waiting, running, succeeded or the recorded failure outcome), elapsed duration, received/inserted/updated counts and sanitized failure detail.
+- Start, pause, resume and cancel responses return the same progress shape so the UI does not temporarily lose source rows after an action.
+- The Operations panel shows completed/succeeded/failed/running totals and a per-source list. The Jobs/Companies global activity indicator also shows the number of active sources.
+- This uses the existing `extraction_runs` and migration 0023 schema; no new database migration was introduced.
+- Repository quality gates passed on commit `96286a3fc695ea4ddc60fecebd42fd97fb5dcacc`: backend suite, line-limit/naming checks, employer-branding tests, TypeScript typecheck and frontend build. A subsequent small response-consistency fix and global-indicator enhancement are undergoing CI on the latest `dev` commit.
+- This is source-level progress, not streaming vacancy-level progress. Existing adapters return complete result lists, and the child run only records counts when the source attempt finishes. The batch's single `current_stage` remains coarse and cannot accurately describe multiple concurrent source stages.
+- No ETA is shown because there is not enough reliable historical duration data to produce one. No progress percentage is fabricated within an individual source.
+- Live PostgreSQL batch execution and live ATS extraction remain unverified. Vercel remains untouched.
