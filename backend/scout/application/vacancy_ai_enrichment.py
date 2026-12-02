@@ -58,7 +58,12 @@ def _request(provider: str, prompt: str, settings) -> dict:
 
 def enrich_description(connection, description: str) -> str:
     settings = get_settings()
-    if not settings.ai_enabled or not needs_enrichment(description):
+    enabled = {item.strip() for item in settings.ai_enabled_providers.split(",") if item.strip()}
+    if settings.gemini_enabled:
+        enabled.add("gemini")
+    if settings.groq_enabled:
+        enabled.add("groq")
+    if not (settings.ai_enabled or enabled) or not needs_enrichment(description):
         return description
     digest = hashlib.sha256((PROMPT_VERSION + description).encode()).hexdigest()
     cached = connection.execute(
@@ -74,6 +79,8 @@ def enrich_description(connection, description: str) -> str:
     providers = [settings.ai_primary_provider]
     if settings.ai_fallback_enabled:
         providers.append("groq" if providers[0] == "gemini" else "gemini")
+    if enabled:
+        providers = [provider for provider in providers if provider in enabled]
     for provider in providers:
         key = settings.groq_api_key if provider == "groq" else settings.gemini_api_key
         model = settings.groq_model if provider == "groq" else settings.gemini_model
