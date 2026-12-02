@@ -1,6 +1,6 @@
 # Scout AI Workflow Inventory
 
-**Status:** Full repository tree reviewed; targeted code-path audit complete  
+**Status:** Full repository tree reviewed; targeted code-path audit complete; shared cache contract implemented  
 **Reviewed:** 2 December 2026  
 **Branch:** dev
 
@@ -44,6 +44,8 @@ This inventory separates implemented invocations from planned AI assistance. It 
 ## Shared runtime and provider boundary
 
 - Shared contracts: scout.ai.ai_request.AIRequest and scout.ai.ai_response.AIResponse.
+- Shared result-cache contract: scout.ai.ai_cache.AIResultCache. It validates cached payloads against the requested Pydantic result schema. The bounded, thread-safe InMemoryAIResultCache is used by logo assessment; PostgresAIResultCache adapts the existing ai_enrichment_cache table for vacancy descriptions.
+- Shared cache identity: scout.ai.ai_cache_keys.build_ai_cache_key includes task, prompt version, schema version, content and context with length-delimited hashing. Vacancy and logo cache keys use separate task/schema namespaces.
 - Execution boundary: scout.ai.ai_runtime.execute_ai_request.
 - Provider registry: scout.ai.provider_registry.
 - Provider adapters: scout.ai.provider_adapters.ollama_adapter, gemini_adapter and groq_adapter. In the inspected backend tree, SDK execution is confined to these adapter modules; logo_ai_clients.py and vacancy_description_provider.py delegate through the shared runtime.
@@ -55,12 +57,11 @@ This inventory separates implemented invocations from planned AI assistance. It 
 
 ## Shared-runtime gaps before acceptance
 
-1. No shared concurrency limiter is present in the inspected runtime.
-2. Caching remains feature-owned: persistent vacancy cache and process-local logo cache. There is no shared cache contract/implementation.
-3. Fallback is bounded to one configured alternate provider; there is no general retry/backoff loop. Confirm this is the intended policy.
-4. Vacancy output needs source-evidence validation and an explicit original-description retention guarantee.
-5. Ollama, Gemini and Groq require local mocked and live smoke verification; model-specific structured-output and image capabilities must be tested.
-6. Confirm migration 0020-create-ai-enrichment-cache.sql exists at the current path and has been applied to the intended Scout database before relying on persistent cache behavior.
+1. Provider implementations are covered by mocked tests, but Ollama, Gemini and Groq still require explicit live smoke verification; model-specific structured-output and image capabilities are not proven against live services.
+2. Vacancy condensation does not yet attach source quotations or offsets to each generated bullet. Preserve the original description in raw_payload and treat the condensed description as optional presentation enrichment, not verified source evidence.
+3. Vacancy cache rows written with the previous key format remain in the table but are no longer cache hits after the shared task/schema-version key change. They are retained rather than destructively migrated.
+4. The shared cache contract currently has two storage adapters (Scout PostgreSQL and bounded in-process memory); the storage backends are not cross-process unified. This is intentional for this increment and should be revisited only if a shared persistent logo cache is justified.
+5. Verify migration 0020 against the user's intended Scout database before relying on persistent vacancy cache behavior. No database migration was run by this implementation.
 
 ## Non-negotiable boundaries
 
@@ -94,4 +95,4 @@ The full 566-path tree confirms the existing top-level separation: backend, fron
 
 ## Remaining audit work
 
-The full 566-path dev tree was retrieved with truncated=false. The active backend AI call paths, provider adapters, frontend discovery client, logo discovery/refresh path, Workday diagnostics, maintenance sanitizer, root quality scripts and architecture workflows were inspected. No frontend AI invocation was found. This code-path review does not cover historical branches or untracked local experiments. Local tests/quality scripts and live provider smoke tests have not been run, so runtime acceptance remains pending.
+The full 624-entry dev tree (565 files, 59 directories) was retrieved with truncated=false. The active backend AI call paths, provider adapters, frontend discovery client, logo discovery/refresh path, Workday diagnostics, maintenance sanitizer, root quality scripts and architecture workflows were inspected. No frontend AI invocation was found. This code-path review does not cover historical branches or untracked local experiments. GitHub Actions Architecture Compliance passed for the shared cache-key increment: backend tests, line-limit/naming checks, employer-branding regression tests, TypeScript typecheck and frontend build passed. The later shared cache-interface integration is awaiting its own CI run. Live provider smoke tests and live PostgreSQL behavior remain unverified.
