@@ -16,6 +16,7 @@ CREATE TABLE extraction_batches (
     vacancies_inserted INTEGER NOT NULL DEFAULT 0 CHECK (vacancies_inserted >= 0),
     vacancies_updated INTEGER NOT NULL DEFAULT 0 CHECK (vacancies_updated >= 0),
     current_source_id UUID REFERENCES employer_sources(id) ON DELETE RESTRICT,
+    current_stage TEXT,
     worker_token UUID,
     heartbeat_at TIMESTAMPTZ,
     pause_requested_at TIMESTAMPTZ,
