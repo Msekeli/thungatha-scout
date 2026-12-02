@@ -38,7 +38,7 @@ class ExtractionBatchRecoveryOperations:
         rows = self._connection.execute(
             "SELECT DISTINCT ON (source_id) source_id, outcome, complete "
             "FROM extraction_runs WHERE batch_id = %s "
-            "ORDER BY source_id, started_at DESC",
+            "ORDER BY source_id, started_at DESC, id DESC",
             (batch_id,),
         ).fetchall()
         return {
