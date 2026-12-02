@@ -66,7 +66,6 @@ def test_invalid_provider_and_out_of_range_limits_are_rejected(monkeypatch) -> N
         Settings(_env_file=None)
 
 
-
 def test_current_local_ai_provider_variables_are_supported(monkeypatch) -> None:
     monkeypatch.setenv("AI_PROVIDER", "groq")
     monkeypatch.setenv("AI_ENABLED_PROVIDERS", "groq,gemini")

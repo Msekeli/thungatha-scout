@@ -17,7 +17,14 @@ class LogoAIUnavailable(RuntimeError):
 def _retryable(error: Exception) -> bool:
     status = getattr(error, "status_code", None) or getattr(error, "code", None)
     return isinstance(error, (TimeoutError, ConnectionError)) or status in {
-        408, 409, 425, 429, 500, 502, 503, 504
+        408,
+        409,
+        425,
+        429,
+        500,
+        502,
+        503,
+        504,
     }
 
 
