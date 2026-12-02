@@ -196,6 +196,18 @@ The workstreams may be split into small reviewable commits, but the milestone re
 - Confirmed the architecture compliance workflow runs backend pytest, line-limit and naming checks, frontend branding tests, TypeScript typecheck and frontend build. These have not been run in this session. No CI result is claimed.
 - Vercel has not been accessed or modified.
 
+### Full-tree and regression follow-up — 2 December 2026
+
+- The user's 343-path attachment is the backend subtree. Retrieved the actual recursive dev Git tree separately: 566 paths, truncated=false, including backend, frontend, root docs, milestones, scripts and GitHub workflows.
+- Updated docs/AI-WORKFLOW-INVENTORY.md to close the stale backend-only audit wording. The current active AI call paths are vacancy-description condensation and logo candidate assessment. Frontend careers discovery calls deterministic API endpoints and contains no model invocation. Planned employer/ATS discovery assistance and vacancy classification/normalization remain planned.
+- Corrected the inventory's original-description note: all five ATS mappers inspected preserve the original provider payload, and the generic JSON-LD mapper retains the JobPosting object. Persistence stores raw_payload separately from the condensed description. Added backend/test-suites/unit-tests/test_vacancy_ai_raw_payload.py to lock this behavior.
+- Fixed the exact prompt budget defect and added test_vacancy_description_condensation.py coverage. The two changed Python files are 47 and 51 physical lines; the new raw-payload regression test is 24 lines.
+- Added docs/REPOSITORY-STRUCTURE-REVIEW.md. The proposed structure retains the existing domain-oriented backend/frontend layout and proposes one move only: backend/scout/ai/vacancy_description_provider.py to backend/scout/vacancy_ingestion/vacancy_description_ai_provider.py. No move has been made; review is required before applying it.
+- The migration file 0020 exists in backend/database-migrations. Whether it is applied in the Scout database remains unknown.
+- AI_ENABLED defaults false. AI remains disabled until the local environment explicitly sets AI_ENABLED=true; no local .env was edited.
+- The architecture workflow and mandatory naming/line-limit scripts were inspected. No backend/frontend tests, Ruff, naming check, line-limit check or provider smoke test has been executed in this environment.
+- No Vercel operation was performed.
+
 ## Evidence and review
 
 Record each checkpoint's changed files, schema/migration impact, tests, commands, CI evidence, known limitations and user review. Status remains **Not started** until implementation begins; it must not be marked Accepted without verified evidence and explicit user acceptance.
