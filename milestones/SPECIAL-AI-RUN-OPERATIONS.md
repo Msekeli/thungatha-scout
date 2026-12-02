@@ -256,3 +256,17 @@ The user approved the repository-backed design defaults. Backend and frontend im
 - Migration `0023-create-extraction-batches.sql` is now applied to the configured Scout database. This closes the migration-application checkpoint; it does not by itself verify batch API behavior, PostgreSQL concurrency, pause/resume/cancel, recovery or live ATS extraction.
 - Database integration tests and operational smoke tests remain outstanding. They must be run against the dedicated Scout database only, never the Thungatha destination database.
 - Vercel was not accessed or changed.
+
+
+### Shared AI runtime execution controls — 2 December 2026
+
+- Added a process-wide, thread-safe bounded execution slot around shared provider execution. The synchronous runtime uses a bounded semaphore rather than an asyncio semaphore, matching the current synchronous provider adapters and the existing `asyncio.to_thread` logo call path.
+- Added configurable retry count and exponential backoff for classified transient provider failures. A provider is retried before the existing configured fallback is attempted; malformed structured output is still rejected without fallback.
+- Added `AI_MAX_CONCURRENCY=4`, `AI_MAX_RETRIES=1` and `AI_RETRY_BACKOFF_SECONDS=0.5` settings, with bounded validation in Settings and documented examples.
+- Added retry-count response metadata and structured success logs containing provider, model, latency, fallback usage and retry count. Prompts, image bytes and credentials are not logged.
+- Added focused tests for transient retry, non-transient no-retry and concurrency-limit enforcement. Updated the existing fallback test to expect the new retry-before-fallback behavior.
+- Changed files: `backend/scout/ai/ai_execution_controls.py`, `backend/scout/ai/ai_runtime.py`, `backend/scout/ai/ai_response.py`, `backend/scout/settings.py`, `backend/.env.example`, `backend/test-suites/unit-tests/test_ai_execution_controls.py`, and `backend/test-suites/unit-tests/test_ai_runtime.py`.
+- File-limit and naming checks passed on the latest pre-test run. The backend suite then reported 398 passed, 3 skipped and one failed assertion because the pre-existing fallback test still expected one provider attempt. The assertion was corrected to expect one bounded retry followed by fallback. CI for that correction is pending; do not treat this slice as accepted until the rerun passes.
+- The first intermediate CI failure also exposed an ordering issue between separate GitHub contents commits (runtime was updated before the response metadata field); the response contract was added in a subsequent commit. The latest branch contains both changes.
+- Shared cache unification is not implemented in this slice. Existing vacancy persistence and logo in-process caching remain unchanged; a cache contract and backend policy still need to be designed and tested before replacing them. No database migration or cache persistence behavior was changed.
+- No provider live smoke test, database integration test, frontend change, scheduler activation or Vercel operation was performed.
