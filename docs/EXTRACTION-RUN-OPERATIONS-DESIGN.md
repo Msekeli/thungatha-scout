@@ -161,3 +161,20 @@ The user approved the recommended defaults in section 9. The following implement
 - The existing test assertion for export ordering was corrected to match the repository's current freshness-based SQL ordering.
 - No automated schedule or external queue was introduced. The batch worker is process-owned and uses database state/heartbeat for recovery.
 - No live provider smoke tests or database concurrency tests have been run.
+
+
+## 11. Verification update — 2 December 2026
+
+The latest dev tree was checked by GitHub Actions on commit `be2a72325f5fbcb95dc76e5753a3636cddd88765`.
+
+- Repository file-line-limit check: passed.
+- Repository naming-convention check: passed.
+- Backend test suite: **395 passed, 3 skipped, 1 warning**.
+- Frontend branding regression test: passed.
+- TypeScript typecheck: passed.
+- Vite production build: passed.
+- Repository formatting workflow: passed.
+
+A batch-source identity column was added to source-level runs so delegated career-page/ATS attempts can be attributed to the original source in the batch snapshot. Career-page discovery now avoids dispatching a duplicate ATS retrieval when that ATS source is already included in the batch; an out-of-snapshot match is recorded as blocked.
+
+Still unverified: applying migration 0023 to the configured database, live concurrent batch execution against PostgreSQL, API-level pause/resume/cancel smoke tests, and live ATS extraction. Automated checks do not substitute for those runtime checks.
