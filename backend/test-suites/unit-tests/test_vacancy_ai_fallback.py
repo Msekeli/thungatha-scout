@@ -34,13 +34,18 @@ def test_condensation_returns_only_three_candidate_sections(monkeypatch):
         ai_max_input_characters=30000,
     )
     sections = VacancyDescriptionSections(
-        requirements=["Diploma in IT", "3+ years of .NET experience"],
-        preferred_qualifications=["Azure experience"],
-        benefits=["Medical aid"],
+        requirements=[
+            {"text": "Diploma in IT", "evidence": "Diploma in IT"},
+            {"text": "3+ years of .NET experience", "evidence": "3+ years of .NET experience"},
+        ],
+        preferred_qualifications=[
+            {"text": "Azure experience", "evidence": "Azure experience"}
+        ],
+        benefits=[{"text": "Medical aid", "evidence": "Medical aid"}],
     )
     monkeypatch.setattr(enrichment, "get_settings", lambda: settings)
     monkeypatch.setattr(enrichment, "request_sections", lambda *_args: sections)
-    description = "Unstructured vacancy details " * 30
+    description = "Diploma in IT. 3+ years of .NET experience. Azure experience. Medical aid. " + "Unstructured vacancy details " * 30
     result = enrichment.enrich_description(FakeConnection(), description)
     assert "Main requirements" in result
     assert "Nice-to-have requirements" in result
@@ -72,9 +77,11 @@ def test_cached_condensation_skips_provider_request(monkeypatch):
         ai_max_input_characters=30000,
     )
     cached = {
-        "requirements": ["Degree in Computer Science"],
+        "requirements": [
+            {"text": "Degree in Computer Science", "evidence": "Degree in Computer Science"}
+        ],
         "preferred_qualifications": [],
-        "benefits": ["Medical aid"],
+        "benefits": [{"text": "Medical aid", "evidence": "Medical aid"}],
     }
 
     class CachedConnection(FakeConnection):
@@ -88,7 +95,7 @@ def test_cached_condensation_skips_provider_request(monkeypatch):
         lambda *_args: (_ for _ in ()).throw(AssertionError("cache should be used")),
     )
     result = enrichment.enrich_description(
-        CachedConnection(), "Unstructured vacancy details " * 30
+        CachedConnection(), "Degree in Computer Science. Medical aid. " + "Unstructured vacancy details " * 30
     )
     assert "Degree in Computer Science" in result
     assert "Medical aid" in result
