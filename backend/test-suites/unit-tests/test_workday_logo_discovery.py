@@ -5,7 +5,6 @@ import httpx
 
 from scout.employer_branding.logo_discovery import discover_employer_logo
 
-
 PNG = (
     b"\x89PNG\r\n\x1a\n"
     + b"\x00" * 8
