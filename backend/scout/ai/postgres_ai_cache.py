@@ -42,7 +42,5 @@ class PostgresAIResultCache:
             )
 
 
-def postgres_ai_cache(
-    connection_factory, max_entries: int = 10000
-) -> AIResultCache:
+def postgres_ai_cache(connection_factory, max_entries: int = 10000) -> AIResultCache:
     return PostgresAIResultCache(connection_factory, max_entries)
