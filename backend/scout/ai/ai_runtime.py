@@ -32,7 +32,9 @@ def _validate_request(request: AIRequest, settings) -> AIRequest:
     if len(request.prompt) > settings.ai_max_input_characters:
         raise AIExecutionError("AI prompt exceeds the configured input limit")
     if request.image is not None:
-        if not request.image_mime_type or not request.image_mime_type.startswith("image/"):
+        if not request.image_mime_type or not request.image_mime_type.startswith(
+            "image/"
+        ):
             raise AIExecutionError("AI image MIME type is invalid")
         if len(request.image) > settings.ai_max_image_bytes:
             raise AIExecutionError("AI image exceeds the configured size limit")
@@ -75,13 +77,23 @@ def _execute_candidates(request, settings, candidates) -> AIResponse:
             )
             latency = round((perf_counter() - started) * 1000)
             response = AIResponse(
-                result.text, result.provider, result.model, structured,
-                result.usage, latency, index > 0, retries,
+                result.text,
+                result.provider,
+                result.model,
+                structured,
+                result.usage,
+                latency,
+                index > 0,
+                retries,
             )
             logger.info(
                 "ai_request_succeeded provider=%s model=%s latency_ms=%s "
                 "fallback_used=%s retries=%s",
-                response.provider, response.model, latency, index > 0, retries,
+                response.provider,
+                response.model,
+                latency,
+                index > 0,
+                retries,
             )
             return response
         except ValidationError as error:
