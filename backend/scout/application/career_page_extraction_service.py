@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 from uuid import UUID
 
@@ -8,6 +9,7 @@ from scout.application.career_page_observation_persistence import (
     persist_crawl_observations,
 )
 from scout.application.career_page_source_matching import match_existing_source
+from scout.application.vacancy_ai_enrichment import enrich_vacancies
 from scout.application.career_page_vacancy_persistence import (
     finish_crawl_run,
     persist_crawl_vacancies,
@@ -62,6 +64,18 @@ class CareerPageExtractionService:
                     "not_found",
                     f"Detected {detected}, but no matching registered source exists.",
                 )
+            result = replace(
+                result,
+                observations=tuple(
+                    replace(
+                        page,
+                        vacancies=tuple(
+                            enrich_vacancies(self._connection_factory, page.vacancies)
+                        ),
+                    )
+                    for page in result.observations
+                ),
+            )
             return persist_crawl_vacancies(
                 self._connection_factory, source, source_id, run_id, result
             )
