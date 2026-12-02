@@ -26,24 +26,17 @@ def persist_crawl_observations(
             "observed_at": page.observed_at.isoformat(),
             "outcome": page.outcome,
             "discovered_links": list(page.discovered_links[:20]),
-            "vacancies_found": len(page.vacancies),
+            "vacancies_found": page.vacancies_found or len(page.vacancies),
         }
         for page in result.observations
     ]
+    vacancy_count = sum(page["vacancies_found"] for page in pages)
     preview = {
         "crawl_complete": result.complete,
         "pages_observed": len(pages),
-        "vacancies_found": len(result.vacancies),
-        "total_vacancies": len(result.vacancies),
-        "jobs": [
-            {
-                "id": item.external_job_id,
-                "title": item.title,
-                "absolute_url": item.application_url,
-                "location": {"name": item.location_text},
-            }
-            for item in result.vacancies[:5]
-        ],
+        "vacancies_found": vacancy_count,
+        "total_vacancies": vacancy_count,
+        "jobs": [],
         "failed_urls": list(result.failed_urls[:20]),
         "skipped_urls": list(result.skipped_urls[:20]),
         "pages": pages,
