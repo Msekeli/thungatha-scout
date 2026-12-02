@@ -24,6 +24,9 @@ class ExtractionBatchRepository(
     def request_pause(self, batch_id: UUID) -> bool:
         return self.transition(batch_id, ("running",), "pause_requested")
 
+    def resume(self, batch_id: UUID, token: UUID) -> bool:
+        return super().resume(batch_id, token)
+
     def request_cancel(self, batch_id: UUID) -> bool:
         return self.transition(
             batch_id, ("running", "pause_requested", "paused"), "cancel_requested"
