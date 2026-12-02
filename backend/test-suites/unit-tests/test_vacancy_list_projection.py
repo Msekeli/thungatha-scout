@@ -60,7 +60,7 @@ def test_export_query_returns_the_public_scout_projection() -> None:
     assert "raw_payload" not in export_query
     assert "external_job_id" not in export_query
     assert "source_url" not in export_query
-    assert "ORDER BY v.published_at DESC NULLS LAST" in export_query
+    assert "ORDER BY GREATEST(v.published_at, v.source_updated_at) DESC" in export_query
     assert "v.id ASC" in export_query
     assert len(parameters) > 2
     assert parameters[-2:] == [25, 0]
