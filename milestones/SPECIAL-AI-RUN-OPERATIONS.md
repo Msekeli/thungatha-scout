@@ -283,3 +283,15 @@ The user approved the repository-backed design defaults. Backend and frontend im
 - The earlier failed runs were intermediate commits and are superseded by the passing combined commit. The corrected retry test verifies two primary attempts (one retry) followed by one fallback attempt.
 - This verifies mocked/runtime behavior and repository quality gates only. It does not verify live Ollama/Gemini/Groq behavior, cross-process concurrency, or a shared persistent cache.
 - The shared AI foundation checkpoint remains in progress because cache unification and cache-hit/miss tests are still outstanding.
+
+
+### Source-level extraction progress visibility — 2 December 2026
+
+- Extended batch reads to return a per-source progress list from the immutable batch source snapshot and each source's latest child extraction-run record.
+- Each row reports employer/source identity, adapter, waiting/running/succeeded or recorded failure status, elapsed time, received/inserted/updated counts, and sanitized failure detail.
+- Start, current/status, pause, resume and cancel responses now return a consistent progress shape.
+- The Operations panel displays source activity and active/waiting counts. The global Jobs/Companies indicator also shows active source count.
+- No migration was added; this uses the existing extraction_runs.batch_id and batch_source_id fields from migration 0023, which the user confirmed applied.
+- Backend tests, line-limit/naming checks, branding regression tests, TypeScript typecheck and frontend build passed on commit 96286a3fc695ea4ddc60fecebd42fd97fb5dcacc. The latest follow-up commit 4e2401fe661cddd84ccb3ece311b5059fdf5b8e7 adds the repeated-resume response consistency and global active-source count; its Architecture Compliance workflow is still running at time of this note.
+- This first increment provides per-source progress, not internal adapter stages or streaming vacancy counts. A single parent current_stage cannot represent up to three concurrently executing sources. Accurate per-source stages require a reviewed persistence contract change and migration; do not infer stages from elapsed time or status.
+- Live PostgreSQL concurrency, pause/resume/cancel smoke tests and live ATS extraction remain outstanding. Vercel was not accessed.
