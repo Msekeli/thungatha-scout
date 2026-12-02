@@ -12,3 +12,4 @@ class AIResponse:
     usage: dict[str, int] | None = None
     latency_ms: int = 0
     fallback_used: bool = False
+    retry_count: int = 0
