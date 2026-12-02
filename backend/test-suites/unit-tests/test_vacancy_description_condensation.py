@@ -11,6 +11,13 @@ from scout.vacancy_ingestion.vacancy_description_renderer import (
     render_condensed_description,
 )
 
+from scout.vacancy_ingestion.vacancy_description_preparation import (
+    build_condensation_prompt,
+)
+from scout.vacancy_ingestion.vacancy_description_renderer import (
+    render_condensed_description,
+)
+
     VacancyDescriptionSections,
 )
 from scout.vacancy_ingestion.vacancy_description_renderer import (
