@@ -1,7 +1,11 @@
+from typing import TypeVar
+
 from pydantic import BaseModel
 from psycopg.types.json import Jsonb
 
 from scout.ai.ai_cache import AIResultCache
+
+TResult = TypeVar("TResult", bound=BaseModel)
 
 
 class PostgresAIResultCache:
