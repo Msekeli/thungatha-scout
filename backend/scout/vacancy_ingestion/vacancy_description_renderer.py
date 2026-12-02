@@ -18,6 +18,6 @@ def render_condensed_description(sections: VacancyDescriptionSections) -> str:
         if not items:
             continue
         output.append(f"<h3>{heading}</h3><ul>")
-        output.extend(f"<li>{escape(item)}</li>" for item in items)
+        output.extend(f"<li>{escape(item.text)}</li>" for item in items)
         output.append("</ul>")
     return "".join(output)
