@@ -7,9 +7,13 @@ from scout.persistence.extraction_batch_create_operations import (
 )
 from scout.persistence.extraction_batch_lifecycle_operations import (
     ExtractionBatchLifecycleOperations,
+    ExtractionBatchProgressOperations,
 )
 from scout.persistence.extraction_batch_recovery_operations import (
     ExtractionBatchRecoveryOperations,
+)
+from scout.persistence.extraction_batch_progress_operations import (
+    ExtractionBatchProgressOperations,
 )
 from scout.persistence.extraction_batch_read_operations import (
     ExtractionBatchReadOperations,
