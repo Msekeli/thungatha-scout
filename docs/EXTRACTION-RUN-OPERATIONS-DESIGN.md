@@ -1,6 +1,6 @@
 # Extraction Run Operations — Design Proposal
 
-**Status:** Repository review complete; implementation defaults awaiting user approval; no schema changes implemented  
+**Status:** Approved defaults; implementation in progress on dev; database migration not yet applied  
 **Reviewed:** 2 December 2026  
 **Branch:** dev
 
@@ -139,3 +139,26 @@ The proposal was checked against the current `dev` implementation and the source
 The coordinator will execute inside the backend application process, but the deployment's API worker/replica topology must be confirmed before choosing the lease/worker ownership mechanism. A process-local task alone is insufficient if multiple API workers or replicas can receive requests. The implementation must use a database-backed ownership/lease or an explicitly verified single-worker deployment model. Do not mark a run interrupted merely because another API process starts.
 
 No schema or execution-control code has been changed in this review. The defaults above are recommendations, not approved product decisions.
+
+
+## 10. Implementation checkpoint — 2 December 2026
+
+The user approved the recommended defaults in section 9. The following implementation is now present on `dev`:
+
+- Migration `0023-create-extraction-batches.sql` creates the durable parent table, enforces one active batch globally, and adds nullable `batch_id` to source-level `extraction_runs`.
+- The parent stores the eligible source-ID/adapter snapshot, idempotency key, state, progress counters, current source/stage, worker token, heartbeat and terminal detail.
+- Batch source selection requires employer `approved`, source `verified`, and permission `allowed`. Eligibility is checked again immediately before source execution. Legacy per-source extraction remains available.
+- The coordinator schedules up to three sources concurrently and no more than one source per adapter by default. Both limits are configurable.
+- Start requests require an `Idempotency-Key`. A database partial unique index prevents overlapping active batches.
+- Protected admin endpoints now expose start, current/latest status, status by ID, pause, resume and cancel.
+- Pause/cancel stop scheduling new sources and allow in-flight source operations to finish. Source-level lifecycle reconciliation is suppressed if the parent is no longer `running`; a paused source is retried on resume.
+- Heartbeats and stale-run recovery mark abandoned parent/child attempts interrupted. Application shutdown marks incomplete active batches interrupted and waits for in-flight work within the configured grace period.
+- The Operations panel now uses the batch API instead of browser-side `Promise.allSettled` fan-out. It displays batch progress and controls; Jobs and Companies pages show a compact activity indicator. Workspace data refreshes after a terminal result.
+
+### Remaining verification and scope
+
+- Migration 0023 has not been applied to or verified against the configured database.
+- The backend unit/ integration suite and frontend typecheck/build must pass on the latest commit. GitHub Actions runs from earlier intermediate commits failed during Python import while the repository mixin wiring and source-error import were being corrected; those failures are not evidence of a passing final implementation.
+- The existing test assertion for export ordering was corrected to match the repository's current freshness-based SQL ordering.
+- No automated schedule or external queue was introduced. The batch worker is process-owned and uses database state/heartbeat for recovery.
+- No live provider smoke tests or database concurrency tests have been run.
