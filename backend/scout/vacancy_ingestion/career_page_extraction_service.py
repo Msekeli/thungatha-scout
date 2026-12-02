@@ -8,6 +8,7 @@ from scout.vacancy_ingestion.career_page_observation_persistence import (
     persist_crawl_observations,
 )
 from scout.vacancy_ingestion.career_page_source_matching import match_existing_source
+from scout.vacancy_ingestion.career_page_source_dispatch import dispatch_existing_source
 from scout.vacancy_ingestion.vacancy_ai_pipeline import enrich_crawl_result
 from scout.vacancy_ingestion.career_page_vacancy_persistence import (
     finish_crawl_run,
@@ -50,7 +51,10 @@ class CareerPageExtractionService:
             persist_crawl_observations(self._connection_factory, source_id, result)
             match = match_existing_source(sources, result.observations)
             if match:
-                return await self._dispatch_existing_source(match, run_id, batch_id)
+                return await dispatch_existing_source(
+                    self._connection_factory, self._adapter_factories,
+                    match, run_id, batch_id
+                )
             detected = next(
                 (
                     page.platform_key
@@ -81,21 +85,3 @@ class CareerPageExtractionService:
     def _start_run(self, source_id: UUID, batch_id: UUID | None) -> UUID:
         with self._connection_factory() as connection, connection.transaction():
             return ExtractionRunRepository(connection).create(source_id, batch_id)
-
-    async def _dispatch_existing_source(
-        self, source: dict, run_id: UUID, batch_id: UUID | None
-    ) -> dict[str, Any]:
-        finish_crawl_run(
-            self._connection_factory,
-            run_id,
-            "success",
-            f"Matched registered {source['adapter_key']} source; delegated extraction.",
-            True,
-        )
-        from scout.vacancy_ingestion.source_extraction_service import (
-            SourceExtractionService,
-        )
-
-        return await SourceExtractionService(
-            self._connection_factory, self._adapter_factories
-        ).extract_source(source["id"], batch_id)
