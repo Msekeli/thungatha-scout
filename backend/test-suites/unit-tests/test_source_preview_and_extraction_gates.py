@@ -2,12 +2,13 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
-from scout.api.vacancy_api_dependencies import get_source_preview_service
-from scout.api.vacancies import get_extraction_service
-from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
-from scout.main import app
 from source_preview_api_test_service import FakeSourcePreviewService
 from vacancy_api_test_service import FakeExtractionService
+
+from scout.api.vacancy_api_dependencies import get_source_preview_service
+from scout.api.vacancies import get_extraction_service
+from scout.main import app
+from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 
 def test_extract_does_not_require_source_approval() -> None:
     app.dependency_overrides[get_extraction_service] = FakeExtractionService
