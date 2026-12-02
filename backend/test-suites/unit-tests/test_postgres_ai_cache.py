@@ -42,8 +42,11 @@ def test_postgres_cache_validates_payload_against_requested_schema() -> None:
 
 def test_postgres_cache_stores_versioned_validated_result() -> None:
     connection = FakeConnection()
-    cache = PostgresAIResultCache(connection)
+    cache = PostgresAIResultCache(connection, max_entries=250)
     cache.set("cache-key", "prompt-v2", CacheResult(label="verified"))
     query, parameters = connection.calls[0]
     assert "ON CONFLICT (content_hash) DO NOTHING" in query
     assert parameters[0:2] == ("cache-key", "prompt-v2")
+    cleanup_query, cleanup_parameters = connection.calls[1]
+    assert "ORDER BY created_at DESC" in cleanup_query
+    assert cleanup_parameters == (250,)
