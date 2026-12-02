@@ -356,3 +356,17 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - The formatting workflow created follow-up commit `f41434a66cba73bbf6b52e7769e93a9eb40adbb9`.
 - This verifies mocked adapter and persistence behavior, not live ATS requests or PostgreSQL transaction behavior.
 - Remaining scope: generic career-page crawl persistence still waits for the complete crawl result; Greenhouse and Workable remain single-response adapters; live database/ATS smoke tests remain unverified.
+
+
+### Generic career-page progressive staging implementation — 2 December 2026
+
+- The user approved a Scout-only, run-scoped staging table to preserve ATS reclassification safety while streaming generic career-page vacancies.
+- Added migration `0025-stage-career-page-vacancies.sql`. It stores normalized vacancy payloads keyed by extraction run and external job ID, with an ordered run index and a seven-day cleanup path. The migration file is committed but has **not** been applied to the database.
+- CareerPageCrawler now accepts an optional asynchronous batch callback. In callback mode, each page's normalized vacancies are staged as soon as the page is observed; the crawl result retains page metadata and counts but does not retain all vacancy objects in memory.
+- CareerPageExtractionService stages callbacks before final classification. If a later page matches a registered ATS source, the existing ATS dispatch path runs and the generic staging rows are deleted. A detected ATS with no registered matching source also discards the generic staging rows.
+- Generic inventories are promoted from staging through the existing VacancyChunkWriter in configured bounded chunks. The writer maintains cross-chunk deduplication, progress counters and bounded best-effort AI enrichment. Only a complete inventory can finish successfully/empty and reconcile missing vacancies.
+- Partial crawls retain already promoted valid vacancies and finish partial. Missing-location records and duplicate external IDs prevent a complete outcome. Promotion failures retain accurate committed counters and finish partial rather than reporting success.
+- Staging rows are deleted after classification/promotion and stale rows older than seven days are cleaned at the start of a new career-page run. Staging is isolated from the live vacancies table and is never published directly.
+- Discovery preview now reports vacancy counts from streamed page metadata. The streamed preview currently omits the five-job sample because vacancy objects are not retained in memory; this UI detail needs review.
+- Changed code and migration are committed on `dev`. Automated tests, Ruff/formatting, line-limit and naming checks have **not** yet been run against this increment. GitHub Actions verification is pending. Migration application and live crawl/database tests are not authorized or performed.
+- No scheduler, Vercel deployment, production database operation, Thungatha database write, or paid service was introduced.
