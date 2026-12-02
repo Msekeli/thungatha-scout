@@ -1,5 +1,6 @@
 import { request } from "./scout-http-client";
-import type { ExtractionBatch, ExtractionRun } from "../shared-contracts/vacancy-contracts";
+import type { ExtractionRun } from "../shared-contracts/vacancy-contracts";
+import type { ExtractionBatch } from "../shared-contracts/extraction-batch-contracts";
 
 export const extractionApiClient = {
   previewSource: (sourceId: string) =>
