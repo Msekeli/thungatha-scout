@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from pydantic import ValidationError
 
 from scout.ai.ai_request import AIRequest
@@ -30,15 +32,33 @@ def _retryable(error: Exception) -> bool:
     return transient or status in {408, 409, 425, 429, 500, 502, 503, 504}
 
 
+def _validate_request(request: AIRequest, settings) -> AIRequest:
+    if not request.prompt.strip():
+        raise AIExecutionError("AI prompt cannot be empty")
+    if len(request.prompt) > settings.ai_max_input_characters:
+        raise AIExecutionError("AI prompt exceeds the configured input limit")
+    if request.image is not None:
+        if not request.image_mime_type or not request.image_mime_type.startswith("image/"):
+            raise AIExecutionError("AI image MIME type is invalid")
+        if len(request.image) > settings.ai_max_image_bytes:
+            raise AIExecutionError("AI image exceeds the configured size limit")
+    return replace(
+        request,
+        max_output_tokens=min(
+            request.max_output_tokens, settings.ai_max_output_tokens
+        ),
+    )
+
+
 def execute_ai_request(
     request: AIRequest, settings=None, providers: dict | None = None
 ) -> AIResponse:
     settings = settings or get_settings()
-    registry = providers or build_provider_registry()
+    request = _validate_request(request, settings)
+    registry = providers if providers is not None else build_provider_registry()
     names = ordered_provider_names(settings)
     candidates = [
-        registry[name]
-        for name in names
+        registry[name] for name in names
         if name in registry and registry[name].supports(request, settings)
     ]
     if not candidates:
@@ -48,8 +68,7 @@ def execute_ai_request(
             result = provider.generate(request, settings)
             structured = (
                 request.output_schema.model_validate_json(result.text)
-                if request.output_schema
-                else None
+                if request.output_schema else None
             )
             return AIResponse(
                 result.text, result.provider, result.model, structured, result.usage
