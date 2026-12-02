@@ -3,6 +3,7 @@ from registry_source_test_data import registry_for
 
 from scout.registry_importer import import_registry
 
+
 def test_same_source_url_updates_changed_adapter_config() -> None:
     connection = FakeConnection()
     source_url = "https://job-boards.greenhouse.io/example"

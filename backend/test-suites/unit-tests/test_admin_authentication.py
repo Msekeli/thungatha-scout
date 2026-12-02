@@ -2,6 +2,7 @@ from admin_authentication_test_client import create_test_client
 
 from scout.settings import Settings
 
+
 def test_admin_endpoint_rejects_missing_bearer_token() -> None:
     settings = Settings(
         scout_supabase_url="https://scout.supabase.co",

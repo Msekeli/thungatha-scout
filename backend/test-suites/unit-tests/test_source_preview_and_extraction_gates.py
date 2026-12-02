@@ -10,6 +10,7 @@ from scout.api.vacancies import get_extraction_service
 from scout.main import app
 from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 
+
 def test_extract_does_not_require_source_approval() -> None:
     app.dependency_overrides[get_extraction_service] = FakeExtractionService
     try:

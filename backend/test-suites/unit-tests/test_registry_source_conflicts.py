@@ -5,6 +5,7 @@ from registry_source_test_data import add_source, registry_for
 
 from scout.registry_importer import import_registry
 
+
 def test_multiple_existing_sources_are_not_reconciled_automatically() -> None:
     connection = FakeConnection()
     import_registry(

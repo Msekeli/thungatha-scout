@@ -9,6 +9,7 @@ from scout.vacancy_ingestion.adapters.workday.workday_contracts import (
     WorkdayDetailResult,
 )
 
+
 class FakeClient:
     async def get_detail(self, config, path):
         if path == "/job/fail":

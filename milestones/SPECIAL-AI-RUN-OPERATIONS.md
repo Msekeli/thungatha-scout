@@ -397,7 +397,6 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - Follow-up review found the same completeness flag in the manual-batch delegation branch. Corrected both standalone and batch ATS delegation paths: the generic crawl run is terminal but always incomplete, and the delegated ATS run owns completeness/reconciliation. Added regression coverage for both paths.
 - Follow-up commits: `fa8eb8033b342b4bb64f4440c4db7e08912cb063` (batch safety correction) and `ee336798be6aeb2632e237c74b0d3474f0e412e1` (batch regression test).
 
-
 ### Backend test lint cleanup — 3 December 2026
 
 - Reviewed the Ruff report supplied by the user and removed exact duplicate test definitions/import blocks from `test_source_preview_and_extraction_gates.py` and `test_vacancy_geography.py`.
@@ -407,10 +406,8 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - These are source edits only. The full Ruff command, backend test suite, formatter, line-limit check and naming check have not been run in this environment. The original report contained 148 findings; only the reviewed findings listed above have been addressed. Do not treat the lint gate as passed.
 - Latest known commit from this cleanup sequence: `c301d1e3ad90ef38edcf7b1afbe1ca4091c2849e`. GitHub Actions status has not yet been verified for this cleanup sequence.
 
-
 - Additional reviewed Ruff findings: replaced `timezone.utc` with `datetime.UTC` and removed two genuinely unused local assignments while preserving both registry-import calls and their side effects.
 - Latest cleanup commit before this milestone note: `15988cf8a319a5a72fd60be6d2ca80398055617c`.
-
 
 ### Follow-up repair from local Ruff/pytest output — 3 December 2026
 

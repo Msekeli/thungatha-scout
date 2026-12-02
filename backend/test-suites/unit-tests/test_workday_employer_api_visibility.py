@@ -3,6 +3,7 @@ from workday_registry_api_test_fixture import EXPECTED_13, build_service_from_re
 
 from scout.api.employers import get_employer_service
 
+
 def test_workday_employers_are_visible_through_api() -> None:
     service = build_service_from_registry()
     with client_for(get_employer_service, service) as client:

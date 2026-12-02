@@ -9,6 +9,7 @@ from scout.ai.ai_execution_controls import (
 )
 from scout.ai.ai_response import AIResponse
 
+
 class FlakyProvider:
     name = "groq"
 

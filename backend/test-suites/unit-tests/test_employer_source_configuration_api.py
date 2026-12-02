@@ -5,6 +5,7 @@ from employer_source_api_test_doubles import FakeEmployerSourceUpdateService
 
 from scout.api.employer_api_dependencies import get_employer_source_update_service
 
+
 def test_employer_source_api_updates_configuration() -> None:
     service = FakeEmployerSourceUpdateService()
     employer_id, source_id = uuid4(), uuid4()

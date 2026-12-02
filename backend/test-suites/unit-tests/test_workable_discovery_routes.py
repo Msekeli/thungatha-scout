@@ -4,6 +4,7 @@ from scout.api import workable_routes
 from scout.main import app
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
 
+
 def test_workable_discovery_returns_shared_source_contract(monkeypatch) -> None:
     async def retrieve(_adapter, _config):
         return ATSAdapterResult(

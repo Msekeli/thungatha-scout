@@ -10,6 +10,7 @@ from scout.vacancy_ingestion.adapters.workday.workday_source_adapter import (
 from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 from scout.vacancy_ingestion.source_preview_service import SourcePreviewService
 
+
 def test_lever_is_registered_in_the_shared_extraction_service() -> None:
     service = SourceExtractionService(connection_factory=lambda: None)
     assert service._adapter_factories["lever"] is LeverSourceAdapter

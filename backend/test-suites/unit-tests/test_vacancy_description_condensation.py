@@ -11,6 +11,7 @@ from scout.vacancy_ingestion.vacancy_description_renderer import (
     render_condensed_description,
 )
 
+
 def test_renderer_outputs_only_three_candidate_sections():
     sections = VacancyDescriptionSections(
         requirements=["3+ years of C# experience"],
