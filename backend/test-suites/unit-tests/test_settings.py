@@ -48,22 +48,12 @@ def test_ai_provider_keys_are_secret_values(monkeypatch) -> None:
     assert "groq-secret" not in str(settings.groq_api_key)
 
 
-def test_ai_provider_and_crawler_limits_are_configurable(monkeypatch) -> None:
-    monkeypatch.setenv("AI_PRIMARY_PROVIDER", "groq")
-    monkeypatch.setenv("CRAWLER_MAX_CONCURRENCY", "5")
+def test_ollama_settings_are_configurable(monkeypatch) -> None:
+    monkeypatch.setenv("OLLAMA_LOCAL_ENABLED", "true")
+    monkeypatch.setenv("OLLAMA_LOCAL_MODEL", "qwen3.5:4b")
     settings = Settings(_env_file=None)
-    assert settings.ai_primary_provider == "groq"
-    assert settings.crawler_max_concurrency == 5
-
-
-def test_invalid_provider_and_out_of_range_limits_are_rejected(monkeypatch) -> None:
-    monkeypatch.setenv("AI_PRIMARY_PROVIDER", "unknown")
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None)
-    monkeypatch.delenv("AI_PRIMARY_PROVIDER")
-    monkeypatch.setenv("CRAWLER_MAX_CONCURRENCY", "99")
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None)
+    assert settings.ollama_local_enabled is True
+    assert settings.ollama_local_model == "qwen3.5:4b"
 
 
 def test_current_local_ai_provider_variables_are_supported(monkeypatch) -> None:
@@ -76,3 +66,13 @@ def test_current_local_ai_provider_variables_are_supported(monkeypatch) -> None:
     assert settings.ai_enabled_providers == "groq,gemini"
     assert settings.gemini_enabled is True
     assert settings.groq_enabled is True
+
+
+def test_invalid_provider_and_out_of_range_limits_are_rejected(monkeypatch) -> None:
+    monkeypatch.setenv("AI_PRIMARY_PROVIDER", "unknown")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+    monkeypatch.delenv("AI_PRIMARY_PROVIDER")
+    monkeypatch.setenv("CRAWLER_MAX_CONCURRENCY", "99")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
