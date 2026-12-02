@@ -394,3 +394,7 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - Corrected ATS delegation to finish the generic run as successful but incomplete. The delegated ATS source performs its own complete-inventory reconciliation. Added a focused regression test asserting that the generic run is not marked complete during delegation.
 - Changes committed on `dev`: `ccaa3c63632462217c77806652436cd8a9e90c0f` (safety correction) and `ca059509acae050f3ac3425a8dcd9800cda162f6` (regression test).
 - Verification remains pending: no local pytest/Ruff/formatting/line-limit/naming command has been executed in this environment. GitHub Actions returned no push-triggered run for the test commit when checked. The migration's local application is user-confirmed; live crawl behavior and PostgreSQL transaction behavior remain unverified.
+
+
+- Follow-up review found the same completeness flag in the manual-batch delegation branch. Corrected both standalone and batch ATS delegation paths: the generic crawl run is terminal but always incomplete, and the delegated ATS run owns completeness/reconciliation. Added regression coverage for both paths.
+- Follow-up commits: `fa8eb8033b342b4bb64f4440c4db7e08912cb063` (batch safety correction) and `ee336798be6aeb2632e237c74b0d3474f0e412e1` (batch regression test).
