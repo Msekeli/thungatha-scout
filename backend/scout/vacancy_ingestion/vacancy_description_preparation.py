@@ -2,6 +2,7 @@ import re
 
 PROMPT_VERSION = "vacancy-condensed-v2"
 HEADINGS = (
+    "responsibilities",
     "requirements",
     "qualifications",
     "skills",
