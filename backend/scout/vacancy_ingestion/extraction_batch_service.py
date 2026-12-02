@@ -52,7 +52,7 @@ class ExtractionBatchService:
                     batch_id, self._settings.extraction_stale_after_seconds
                 )
                 batch = repository.get(batch_id)
-            return batch
+            return repository.with_source_progress(batch)
 
     def current(self) -> dict | None:
         with get_database_connection() as connection, connection.transaction():
@@ -63,7 +63,7 @@ class ExtractionBatchService:
                     batch["id"], self._settings.extraction_stale_after_seconds
                 )
                 batch = repository.get_current()
-            return batch
+            return repository.with_source_progress(batch)
 
     def pause(self, batch_id: UUID) -> dict | None:
         with get_database_connection() as connection, connection.transaction():
