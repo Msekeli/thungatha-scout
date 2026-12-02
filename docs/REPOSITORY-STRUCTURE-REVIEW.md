@@ -3,7 +3,7 @@
 **Branch:** dev  
 **Reviewed:** 2 December 2026  
 **Tree:** 566 paths; recursive Git tree retrieval reported truncated=false  
-**Status:** Proposed structure; file move awaits review
+**Status:** Stage 1 move completed on dev
 
 ## Current structure assessment
 
@@ -42,20 +42,21 @@ Keep feature prompts, schemas, and output transformations with their owning doma
 
 | Stage | Current path                                     | Proposed path                                                      | Reason                                                                                                                                                                                                         | Required reference updates                                                                                                    |
 | ----- | ------------------------------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1     | backend/scout/ai/vacancy_description_provider.py | backend/scout/vacancy_ingestion/vacancy_description_ai_provider.py | This is a vacancy-specific wrapper around AIRequest/execute_ai_request, not a generic runtime or provider adapter. Keep generic runtime concerns in scout/ai and feature invocation beside vacancy enrichment. | Update the import in vacancy_ai_enrichment.py; search all Python imports and tests; update any documentation path references. |
+| 1     | backend/scout/ai/vacancy_description_provider.py | backend/scout/vacancy_ingestion/vacancy_description_ai_provider.py | This is a vacancy-specific wrapper around AIRequest/execute_ai_request, not a generic runtime or provider adapter. Keep generic runtime concerns in scout/ai and feature invocation beside vacancy enrichment. | Updated vacancy_ai_enrichment.py and documentation references; no test imports referenced the old module. |
 
 No other file moves are proposed at this stage. In particular, keep employer-branding AI modules in employer_branding, keep provider adapters in ai/provider_adapters, and retain existing diagnostic and maintenance paths.
 
 ## Compatibility and verification gates
 
-Before applying Stage 1:
+Stage 1 was applied on dev as a focused sequence of commits:
 
-1. Search the complete dev tree for every reference to the old module path.
-2. Move the module and update imports in one commit.
-3. Add/retain a focused import/use test proving vacancy enrichment still reaches the shared runtime.
-4. Run backend pytest, Ruff, repository line-limit and naming checks.
-5. Confirm no provider SDK import has escaped provider_adapters.
-6. Review the diff for unrelated formatting or file movement.
+1. Created the vacancy-owned wrapper at the target path with unchanged implementation.
+2. Updated the sole application import in vacancy_ai_enrichment.py.
+3. Deleted the old module path.
+4. Updated the AI inventory and milestone evidence to use the new path.
+5. Re-fetched the moved module and consumer from dev and confirmed the old path is absent from the current tree.
+
+A local test runner is unavailable through the GitHub connection. Backend pytest, Ruff, line-limit and naming checks remain unexecuted; do not treat the move as runtime-verified.
 
 Do not reorganize extraction-run API, persistence or frontend state as part of this file move. The durable run-control work has a separate design proposal in docs/EXTRACTION-RUN-OPERATIONS-DESIGN.md and must preserve existing source-level extraction endpoints.
 
@@ -66,6 +67,6 @@ Do not reorganize extraction-run API, persistence or frontend state as part of t
 - .github/workflows/architecture-compliance.yml runs backend pytest, line-limit/naming checks, frontend branding tests, TypeScript typecheck and frontend build on dev/main push and pull requests.
 - .github/workflows/format.yml automatically formats supported text files and Python code on dev pushes and commits formatting changes back to dev. Keep changes focused because the workflow may create a subsequent formatting commit.
 
-## Review decision requested
+## Review decision
 
-Approve or reject the single Stage 1 move. No file move has been made. After review, proceed with the extraction-run coordinator implementation in its own checkpoint; do not combine the two changes.
+The user approved Stage 1 on 2 December 2026. The single file move is complete on dev. Proceed with extraction-run coordinator work only in its own checkpoint; do not combine it with further structure changes.
