@@ -22,7 +22,7 @@ class InMemoryAIResultCache:
         self._lock = RLock()
         self._max_entries = max_entries
 
-    def get(self, key: str, result_type: type[BaseModel]) -> BaseModel | None:
+    def get(self, key: str, result_type: type[TResult]) -> TResult | None:
         with self._lock:
             payload = self._entries.get(key)
             if payload is None:
