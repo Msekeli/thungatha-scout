@@ -13,7 +13,9 @@ def test_cache_key_separates_tasks_and_contract_versions() -> None:
         build_ai_cache_key("logo", "prompt-v1", "schema-v1", "description"),
         build_ai_cache_key("vacancy", "prompt-v2", "schema-v1", "description"),
         build_ai_cache_key("vacancy", "prompt-v1", "schema-v2", "description"),
-        build_ai_cache_key("vacancy", "prompt-v1", "schema-v1", "description", ("Damen",)),
+        build_ai_cache_key(
+            "vacancy", "prompt-v1", "schema-v1", "description", ("Damen",)
+        ),
     )
     assert all(value != baseline for value in variants)
 

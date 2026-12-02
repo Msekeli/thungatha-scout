@@ -426,7 +426,6 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - This is an initial evidence snapshot, not completion of workstream E. The repository-wide recursive AI-reference/dependency audit and review of all discovery workflows remain open. No code, schema or runtime behavior changed in this documentation increment; no tests were run.
 - Next bounded implementation target: design and test a shared task/schema-aware AI cache contract that preserves the existing best-effort behavior and does not make database availability a prerequisite for deterministic extraction.
 
-
 ### Shared AI cache identity — first implementation increment — 3 December 2026
 
 - Added `scout.ai.ai_cache_keys.build_ai_cache_key`, a shared deterministic SHA-256 key builder with length-delimited task, prompt-version, schema-version, content and context fields. Length delimiting avoids ambiguous concatenation boundaries.
