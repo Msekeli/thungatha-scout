@@ -1,5 +1,4 @@
 import logging
-from dataclasses import replace
 from time import perf_counter
 
 from pydantic import ValidationError
@@ -10,7 +9,9 @@ from scout.ai.ai_execution_controls import (
     generate_with_retries,
     is_retryable,
 )
+from scout.ai.ai_errors import AIExecutionError, AIUnavailable
 from scout.ai.ai_request import AIRequest
+from scout.ai.ai_request_validation import validate_ai_request
 from scout.ai.ai_response import AIResponse
 from scout.ai.provider_registry import build_provider_registry, ordered_provider_names
 from scout.settings import get_settings
@@ -18,37 +19,12 @@ from scout.settings import get_settings
 logger = logging.getLogger(__name__)
 
 
-class AIUnavailable(RuntimeError):
-    pass
-
-
-class AIExecutionError(RuntimeError):
-    pass
-
-
-def _validate_request(request: AIRequest, settings) -> AIRequest:
-    if not request.prompt.strip():
-        raise AIExecutionError("AI prompt cannot be empty")
-    if len(request.prompt) > settings.ai_max_input_characters:
-        raise AIExecutionError("AI prompt exceeds the configured input limit")
-    if request.image is not None:
-        if not request.image_mime_type or not request.image_mime_type.startswith(
-            "image/"
-        ):
-            raise AIExecutionError("AI image MIME type is invalid")
-        if len(request.image) > settings.ai_max_image_bytes:
-            raise AIExecutionError("AI image exceeds the configured size limit")
-    return replace(
-        request,
-        max_output_tokens=min(request.max_output_tokens, settings.ai_max_output_tokens),
-    )
-
 
 def execute_ai_request(
     request: AIRequest, settings=None, providers: dict | None = None
 ) -> AIResponse:
     settings = settings or get_settings()
-    request = _validate_request(request, settings)
+    request = validate_ai_request(request, settings)
     registry = providers if providers is not None else build_provider_registry()
     names = ordered_provider_names(settings)
     candidates = [
