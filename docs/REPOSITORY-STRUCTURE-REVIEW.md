@@ -40,15 +40,16 @@ Keep feature prompts, schemas, and output transformations with their owning doma
 
 ## Staged file-move map
 
-| Stage | Current path | Proposed path | Reason | Required reference updates |
-|---|---|---|---|---|
-| 1 | backend/scout/ai/vacancy_description_provider.py | backend/scout/vacancy_ingestion/vacancy_description_ai_provider.py | This is a vacancy-specific wrapper around AIRequest/execute_ai_request, not a generic runtime or provider adapter. Keep generic runtime concerns in scout/ai and feature invocation beside vacancy enrichment. | Update the import in vacancy_ai_enrichment.py; search all Python imports and tests; update any documentation path references. |
+| Stage | Current path                                     | Proposed path                                                      | Reason                                                                                                                                                                                                         | Required reference updates                                                                                                    |
+| ----- | ------------------------------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 1     | backend/scout/ai/vacancy_description_provider.py | backend/scout/vacancy_ingestion/vacancy_description_ai_provider.py | This is a vacancy-specific wrapper around AIRequest/execute_ai_request, not a generic runtime or provider adapter. Keep generic runtime concerns in scout/ai and feature invocation beside vacancy enrichment. | Update the import in vacancy_ai_enrichment.py; search all Python imports and tests; update any documentation path references. |
 
 No other file moves are proposed at this stage. In particular, keep employer-branding AI modules in employer_branding, keep provider adapters in ai/provider_adapters, and retain existing diagnostic and maintenance paths.
 
 ## Compatibility and verification gates
 
 Before applying Stage 1:
+
 1. Search the complete dev tree for every reference to the old module path.
 2. Move the module and update imports in one commit.
 3. Add/retain a focused import/use test proving vacancy enrichment still reaches the shared runtime.
