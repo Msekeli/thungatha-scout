@@ -37,6 +37,7 @@ class FakeProvider:
 
 def configured_settings(**overrides):
     values = {
+        "ai_enabled": True,
         "ai_enabled_providers": "groq,gemini",
         "ai_primary_provider": "groq",
         "ai_fallback_enabled": True,
@@ -92,9 +93,9 @@ def test_image_request_requires_explicit_model_capability():
     assert provider.calls == 0
 
 
-def test_disabled_runtime_does_not_call_providers():
+def test_master_switch_disables_configured_providers():
     provider = FakeProvider("groq", text='{"value":"valid"}')
-    settings = configured_settings(ai_enabled_providers="", ai_fallback_enabled=False)
+    settings = configured_settings(ai_enabled=False)
     with pytest.raises(AIUnavailable):
         execute_ai_request(AIRequest("Hello"), settings, {"groq": provider})
     assert provider.calls == 0
