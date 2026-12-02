@@ -9,12 +9,13 @@ from scout.vacancy_ingestion.career_page_observation_persistence import (
 )
 from scout.vacancy_ingestion.career_page_source_matching import match_existing_source
 from scout.vacancy_ingestion.career_page_source_dispatch import dispatch_existing_source
-from scout.vacancy_ingestion.vacancy_ai_pipeline import enrich_crawl_result
 from scout.vacancy_ingestion.career_page_vacancy_persistence import (
     finish_crawl_run,
-    persist_crawl_vacancies,
+    persist_staged_crawl,
 )
-
+from scout.vacancy_ingestion.career_page_vacancy_staging_repository import (
+    CareerPageVacancyStagingRepository,
+)
 from scout.vacancy_ingestion.extraction_source_eligibility import get_extraction_source
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter
 from scout.vacancy_ingestion.crawling.career_page_crawler import CareerPageCrawler
@@ -46,52 +47,43 @@ class CareerPageExtractionService:
             sources = repository.list_for_employer(source["employer_id"])
         run_id = self._start_run(source_id, batch_id, batch_source_id)
         try:
+            async def stage_batch(vacancies):
+                with self._connection_factory() as connection, connection.transaction():
+                    CareerPageVacancyStagingRepository(connection).add_batch(
+                        run_id, vacancies
+                    )
+
             result = await self._crawler_factory().crawl(
-                source["adapter_config"].get("start_url") or source["source_url"]
+                source["adapter_config"].get("start_url") or source["source_url"],
+                on_batch=stage_batch,
             )
             persist_crawl_observations(self._connection_factory, source_id, result)
             match = match_existing_source(sources, result.observations)
             if match:
                 return await dispatch_existing_source(
-                    self._connection_factory,
-                    self._adapter_factories,
-                    match,
-                    run_id,
-                    batch_id,
-                    batch_source_id,
+                    self._connection_factory, self._adapter_factories,
+                    match, run_id, batch_id, batch_source_id,
                 )
             detected = next(
-                (
-                    page.platform_key
-                    for page in result.observations
-                    if page.platform_key
-                ),
+                (page.platform_key for page in result.observations if page.platform_key),
                 None,
             )
             if detected:
                 return finish_crawl_run(
-                    self._connection_factory,
-                    run_id,
-                    "not_found",
+                    self._connection_factory, run_id, "not_found",
                     f"Detected {detected}, but no matching registered source exists.",
                 )
-            result = enrich_crawl_result(self._connection_factory, result)
-            return persist_crawl_vacancies(
+            return await persist_staged_crawl(
                 self._connection_factory, source, source_id, run_id, result
             )
         except Exception as error:
             return finish_crawl_run(
-                self._connection_factory,
-                run_id,
-                "transient_failure",
+                self._connection_factory, run_id, "transient_failure",
                 f"Crawl failed ({type(error).__name__}).",
             )
 
     def _start_run(
-        self,
-        source_id: UUID,
-        batch_id: UUID | None,
-        batch_source_id: UUID | None,
+        self, source_id: UUID, batch_id: UUID | None, batch_source_id: UUID | None
     ) -> UUID:
         with self._connection_factory() as connection, connection.transaction():
             return ExtractionRunRepository(connection).create(
