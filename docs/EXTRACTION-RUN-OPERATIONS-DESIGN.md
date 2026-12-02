@@ -191,3 +191,46 @@ The Operations experience now exposes the latest child extraction attempt for ev
 - This is source-level progress, not streaming vacancy-level progress. Existing adapters return complete result lists, and the child run only records counts when the source attempt finishes. The batch's single `current_stage` remains coarse and cannot accurately describe multiple concurrent source stages.
 - No ETA is shown because there is not enough reliable historical duration data to produce one. No progress percentage is fabricated within an individual source.
 - Live PostgreSQL batch execution and live ATS extraction remain unverified. Vercel remains untouched.
+
+
+## 13. Extraction performance and progressive persistence checkpoint — 2 December 2026
+
+**User-approved scope:** benchmark concurrency rather than selecting a higher limit without evidence; persist validated vacancy chunks as retrieval progresses. Preserve all source eligibility, source identity, completeness, deduplication, idempotency, and lifecycle reconciliation safeguards.
+
+### Repository-backed baseline
+
+- The batch scheduler already uses asynchronous tasks, with configured global concurrency defaulting to 3 and per-adapter concurrency defaulting to 1.
+- The source adapters are asynchronous, but retrieval strategies differ: Greenhouse and Workable use a single response; Lever and Teamtailor paginate sequentially; Workday paginates its listing sequentially and retrieves job details with an internal concurrency limit of 3.
+- The current extraction service waits for the adapter's complete `ATSAdapterResult`, optionally enriches its full vacancy list, and only then persists the list.
+- `extraction_runs.jobs_received`, `jobs_inserted`, and `jobs_updated` already exist and can represent in-flight cumulative counters. The current progress query reads these values while a child run is still marked `running`.
+- `VacancyIngestionOperations.upsert_batch` currently invokes global freshness-retention cleanup on every call. This must not be repeated for every progressive chunk.
+- The unique constraint on `(source_id, external_job_id)` and the upsert operation provide idempotent writes. Source-level missing-vacancy reconciliation occurs in `ExtractionRunRepository.finish` only when the child result is complete and successful/empty. Batch stop states suppress that reconciliation.
+- Current per-source progress has no durable stage field. The batch-level `current_stage` is singular and cannot accurately describe multiple concurrent sources.
+
+### Execution plan
+
+1. Add deterministic concurrency benchmark coverage for candidate global limits 3, 5, and 6. Keep per-adapter limit at 1 initially. Record throughput, maximum active tasks, per-adapter concurrency, and completion/failure counts using controlled delayed fake adapters.
+2. Add an opt-in, bounded live benchmark procedure for one approved representative source per adapter only after the user explicitly approves live requests. Do not use synthetic benchmark results as proof of public ATS capacity or rate limits.
+3. Keep pagination sequential unless the provider contract supplies a stable total/snapshot guarantee that makes concurrent page retrieval safe. Do not speculate parallel page offsets for cursorless or mutable inventories.
+4. Introduce a progressive adapter-result callback/stream contract. Adapters emit only normalized, validated batches; the source execution layer persists each batch in its own bounded transaction and updates cumulative in-flight child-run counters.
+5. Preserve source identity and deduplication across chunk boundaries. Duplicate or malformed identities make the inventory incomplete; they must not be silently dropped and then reported as a complete inventory.
+6. Finalize each source exactly once with aggregate counts and the adapter's final completeness/outcome. Partial or interrupted retrieval may retain already persisted valid vacancies, but must not reconcile missing vacancies or report success.
+7. Move global freshness-retention cleanup out of the per-chunk write path and preserve its existing policy. Run it at most once at a suitable source/batch boundary, with regression tests proving chunks do not repeatedly invoke it.
+8. Keep AI enrichment best-effort. Measure its contribution separately; do not let enrichment failure prevent raw vacancy persistence or weaken source completeness rules.
+9. Extend the Operations UI to display cumulative in-flight counts from persisted child-run counters. Per-source stage labels require a durable child-run stage field; that schema change is pending explicit user review before migration 0024 is created.
+
+### Required tests and quality gates
+
+- Scheduler concurrency candidates respect global limits and per-adapter limits; all scheduled sources eventually receive an attempt unless pause/cancel is requested.
+- Chunk callbacks preserve ordering where required, cumulative counters, bounded transaction sizes, and cross-chunk identity deduplication.
+- A failure after one or more chunks retains committed valid vacancies, marks the source partial/failed, and never performs missing-vacancy reconciliation.
+- Only complete successful/empty results reconcile missing vacancies; baseline behavior remains unchanged.
+- Re-running an incomplete source is idempotent and does not duplicate vacancies.
+- Retention cleanup is not invoked once per chunk; freshness policy and existing expiry tests remain unchanged.
+- Adapter pagination caps, duplicate detection, malformed payloads, rate limits, and transient failures remain covered.
+- Run the backend unit suite, file-line-limit and naming checks, employer-branding regressions, TypeScript typecheck, frontend production build, and formatting workflow.
+- Database integration, real ATS load benchmarks, and live provider verification remain opt-in; do not run them against the user's configured database or public sources without explicit approval.
+
+### Review boundary
+
+No concurrency default is increased by this plan. No adapter-specific rate limit is raised. No migration is created by this plan. The per-source stage column and migration 0024 require separate user approval. Vercel and production deployment remain out of scope.
