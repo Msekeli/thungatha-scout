@@ -146,6 +146,33 @@ The workstreams may be split into small reviewable commits, but the milestone re
 - Verification is pending: the backend test suite, Ruff, mandatory repository line-limit check and naming check have not been executed. A local checkout could not be refreshed in this environment, so no test result is claimed.
 - This is an initial code-path audit, not the complete AI usage inventory or repository-structure review. Employer/local discovery, careers/ATS discovery, classification assistance, all planned workflows, and the complete recursive repository tree still need evidence-based inspection.
 
+### Initial run-lifecycle audit
+
+- The existing durable record is source-scoped: extraction_runs has one row per source attempt, with a running outcome and terminal success/empty/partial/failure outcomes. There is no parent run representing a manual all-sources operation.
+- The existing API exposes per-source POST /sources/{source_id}/extract and GET extraction history. The existing Operations screen is IngestionOperationsPanel; it already provides the correct place to extend controls. No separate Operations page is needed.
+- The frontend currently dispatches every configured source at once with Promise.allSettled in useVacancyFetching. This has no global or per-adapter concurrency limit, no pause/resume/cancel, and only a local React extracting boolean.
+- Other pages do not currently receive a persistent global run indicator. Run progress is not polled while extraction is active.
+- SourceExtractionService retrieves a complete adapter result, enriches it, and persists the vacancies in one batch transaction. CareerPageExtractionService persists crawl observations and then the resulting vacancy set; it does not expose progressive vacancy batches.
+- ExtractionRunRepository.finish performs missing-vacancy reconciliation only when the source result is complete and successful. Partial and failed outcomes do not trigger expiry; preserve this invariant.
+- The schema has no durable pause/cancel requests, parent run, source-stage progress or abandoned-run recovery policy. A process interruption can leave an extraction_runs row with outcome=running indefinitely.
+- The existing career-page path catches crawl exceptions and records transient_failure. The ATS path wraps adapter retrieval failures in adapter_retrieval.py, but there is no general run coordinator or process-shutdown handler.
+- No scheduler is active or proposed for this work. Manual operations remain the trigger.
+
+### Initial architecture decisions to validate
+
+- Keep extraction_runs as the source-level child record and add one parent manual-run record for the all-sources operation. The parent owns lifecycle state and aggregate progress; child records own source/adapter outcomes.
+- Run sources through a bounded backend coordinator, not a frontend Promise.all fan-out. Pause/cancel requests are durable and observed at safe source/batch boundaries.
+- Persist each validated source batch transactionally; only complete successful source inventories may reconcile missing vacancies.
+- Use the existing Operations panel for detailed controls and a small shared shell indicator elsewhere. Preserve current page data while active and refresh affected views after terminal completion.
+- Before implementing, define idempotent start/pause/resume/cancel semantics, stale-run recovery, shutdown behavior, source-level progress fields and migration compatibility in a focused design checkpoint.
+
+### Audit artifacts and verification
+
+- Added docs/AI-WORKFLOW-INVENTORY.md as an initial code-backed inventory. It is explicitly incomplete until the full recursive repository tree and all research/diagnostic scripts are inspected.
+- Changed the default local AI provider to Ollama (Qwen 3.5 4B in the example configuration). AI_ENABLED remains false by default; the user's actual .env is not changed.
+- The AI master-switch regression fix and local-provider default changes have focused tests, but no tests, Ruff checks, line-limit script or naming script have been run in this environment.
+- The full recursive repository tree is still unavailable through the current repository interface, and a local clone could not be refreshed. Do not create a purported complete file-move map or perform repository-wide moves until that audit is possible.
+
 ## Evidence and review
 
 Record each checkpoint's changed files, schema/migration impact, tests, commands, CI evidence, known limitations and user review. Status remains **Not started** until implementation begins; it must not be marked Accepted without verified evidence and explicit user acceptance.
