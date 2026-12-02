@@ -45,7 +45,7 @@ def test_provider_failure_returns_original_description(monkeypatch) -> None:
     monkeypatch.setattr(enrichment, "get_settings", lambda: settings)
     monkeypatch.setattr(
         enrichment,
-        "_request",
+        "request_sections",
         lambda *_args: (_ for _ in ()).throw(RuntimeError("provider unavailable")),
     )
     assert enrichment.enrich_description(Connection(), description) == description
