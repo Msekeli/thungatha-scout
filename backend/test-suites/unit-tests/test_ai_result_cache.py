@@ -27,6 +27,8 @@ def test_memory_cache_evicts_least_recently_used_entry() -> None:
 def test_memory_cache_rejects_wrong_result_schema() -> None:
     cache = InMemoryAIResultCache()
     cache.set("shared-key", "v1", ExampleResult(label="value"))
+
     class OtherResult(BaseModel):
         required_value: int
+
     assert cache.get("shared-key", OtherResult) is None
