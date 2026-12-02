@@ -1,12 +1,11 @@
 from collections.abc import Callable
-from dataclasses import replace
 from typing import Any
 from uuid import UUID
 
 from psycopg.connection import Connection
 
 from scout.application.adapter_retrieval import retrieve_adapter_result
-from scout.application.vacancy_ai_enrichment import enrich_vacancies
+from scout.application.vacancy_ai_pipeline import enrich_adapter_result
 from scout.application.source_adapter_factories import (
     create_source_adapter_factories,
 )
@@ -55,9 +54,7 @@ class SourceExtractionService(VacancyManagementService):
         result = await retrieve_adapter_result(
             adapter_factory(), source["adapter_config"]
         )
-        result = replace(
-            result, vacancies=enrich_vacancies(self._connection_factory, result.vacancies)
-        )
+        result = enrich_adapter_result(self._connection_factory, result)
         try:
             with self._connection_factory() as connection, connection.transaction():
                 inserted = updated = 0
