@@ -56,15 +56,24 @@ async def persist_staged_crawl(
         detail = result.detail
         if not complete and not detail:
             detail = "Crawl was partial or included vacancies without a location."
-        with factory() as connection, connection.transaction():
-            CareerPageVacancyStagingRepository(connection).delete_run(run_id)
-            return ExtractionRunRepository(connection).finish(
-                run_id, outcome, writer.received, writer.inserted,
-                writer.updated, complete, detail,
-            )
-    except Exception:
+        return _finish_staged(
+            factory, run_id, outcome, writer, complete, detail
+        )
+    except Exception as error:
         await writer.finish()
-        raise
+        return _finish_staged(
+            factory, run_id, "partial", writer, False,
+            f"Staged vacancy promotion failed ({type(error).__name__}).",
+        )
+
+
+def _finish_staged(factory, run_id, outcome, writer, complete, detail):
+    with factory() as connection, connection.transaction():
+        CareerPageVacancyStagingRepository(connection).delete_run(run_id)
+        return ExtractionRunRepository(connection).finish(
+            run_id, outcome, writer.received, writer.inserted,
+            writer.updated, complete, detail,
+        )
 
 
 def finish_crawl_run(
