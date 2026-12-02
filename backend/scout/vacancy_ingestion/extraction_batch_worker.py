@@ -50,13 +50,12 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
             with get_database_connection() as connection, connection.transaction():
                 runs = ExtractionRunRepository(connection)
                 run_id = runs.create(source_id, batch_id)
+                outcome = (
+                    "blocked" if isinstance(error, SourceNotEligibleError)
+                    else "transient_failure"
+                )
                 runs.finish(
-                    run_id,
-                    "transient_failure",
-                    0,
-                    0,
-                    0,
-                    False,
+                    run_id, outcome, 0, 0, 0, False,
                     f"Batch source failed ({type(error).__name__}): {error}",
                 )
         self._write("record_source", batch_id)
