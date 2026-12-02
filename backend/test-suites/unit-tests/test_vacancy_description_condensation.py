@@ -14,9 +14,16 @@ from scout.vacancy_ingestion.vacancy_description_renderer import (
 
 def test_renderer_outputs_only_three_candidate_sections():
     sections = VacancyDescriptionSections(
-        requirements=["3+ years of C# experience"],
-        preferred_qualifications=["Azure experience"],
-        benefits=["Medical aid"],
+        requirements=[
+            {
+                "text": "3+ years of C# experience",
+                "evidence": "3+ years of C# experience",
+            }
+        ],
+        preferred_qualifications=[
+            {"text": "Azure experience", "evidence": "Azure experience"}
+        ],
+        benefits=[{"text": "Medical aid", "evidence": "Medical aid"}],
     )
     result = render_condensed_description(sections)
     assert "<h3>Main requirements</h3>" in result
@@ -27,7 +34,14 @@ def test_renderer_outputs_only_three_candidate_sections():
 
 
 def test_renderer_escapes_untrusted_source_text():
-    sections = VacancyDescriptionSections(requirements=["C# <script>alert(1)</script>"])
+    sections = VacancyDescriptionSections(
+        requirements=[
+            {
+                "text": "C# <script>alert(1)</script>",
+                "evidence": "C# <script>alert(1)</script>",
+            }
+        ]
+    )
     result = render_condensed_description(sections)
     assert "<script>" not in result
     assert "&lt;script&gt;" in result
@@ -41,7 +55,7 @@ def test_empty_condensation_is_rejected():
 def test_unexpected_output_fields_are_rejected():
     with pytest.raises(ValidationError):
         VacancyDescriptionSections(
-            requirements=["Degree"],
+            requirements=[{"text": "Degree", "evidence": "Degree in computing"}],
             overview="invented extra section",
         )
 
