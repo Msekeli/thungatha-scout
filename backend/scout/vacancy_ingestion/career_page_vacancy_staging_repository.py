@@ -39,6 +39,12 @@ class CareerPageVacancyStagingRepository:
             (run_id,),
         )
 
+    def delete_expired(self) -> None:
+        self._connection.execute(
+            "DELETE FROM career_page_vacancy_staging "
+            "WHERE created_at < NOW() - INTERVAL '7 days'"
+        )
+
 
 def _json_dumps(value) -> str:
     return json.dumps(value, default=str)
