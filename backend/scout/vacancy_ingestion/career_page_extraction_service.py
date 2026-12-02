@@ -46,7 +46,11 @@ class CareerPageExtractionService:
             repository = EmployerSourceRepository(connection)
             source = get_extraction_source(repository, source_id, batch_id)
             sources = repository.list_for_employer(source["employer_id"])
-        run_id = self._start_run(source_id, batch_id, batch_source_id)
+        with self._connection_factory() as connection, connection.transaction():
+            CareerPageVacancyStagingRepository(connection).delete_expired()
+            run_id = ExtractionRunRepository(connection).create(
+                source_id, batch_id, batch_source_id
+            )
         try:
             duplicate_detected = False
 
@@ -90,13 +94,4 @@ class CareerPageExtractionService:
             return finish_crawl_run(
                 self._connection_factory, run_id, "transient_failure",
                 f"Crawl failed ({type(error).__name__}).",
-            )
-
-    def _start_run(
-        self, source_id: UUID, batch_id: UUID | None, batch_source_id: UUID | None
-    ) -> UUID:
-        with self._connection_factory() as connection, connection.transaction():
-            CareerPageVacancyStagingRepository(connection).delete_expired()
-            return ExtractionRunRepository(connection).create(
-                source_id, batch_id, batch_source_id
             )
