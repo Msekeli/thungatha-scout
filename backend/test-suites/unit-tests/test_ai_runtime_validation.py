@@ -57,3 +57,32 @@ def test_image_size_and_mime_are_validated():
             settings(), {"groq": provider},
         )
     assert provider.request is None
+
+
+
+class RateLimitedProvider(CapturingProvider):
+    def generate(self, request, settings):
+        error = RuntimeError("provider throttled")
+        error.response = SimpleNamespace(status_code=429)
+        raise error
+
+
+class GeminiProvider(CapturingProvider):
+    name = "gemini"
+
+
+def test_http_rate_limit_uses_configured_fallback():
+    from scout.ai.ai_runtime import execute_ai_request
+
+    primary = RateLimitedProvider()
+    fallback = GeminiProvider()
+    result = execute_ai_request(
+        AIRequest("short"),
+        settings(
+            ai_enabled_providers="groq,gemini",
+            ai_fallback_enabled=True,
+        ),
+        {"groq": primary, "gemini": fallback},
+    )
+    assert result.provider == "gemini"
+    assert result.fallback_used is True
