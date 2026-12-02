@@ -29,8 +29,8 @@ async def dispatch_existing_source(
             if included
             else "Matched source is outside the eligible batch snapshot."
         )
-        finish_crawl_run(factory, run_id, outcome, detail, included)
-        return {"outcome": outcome, "complete": included, "detail": detail}
+        finish_crawl_run(factory, run_id, outcome, detail, False)
+        return {"outcome": outcome, "complete": False, "detail": detail}
     finish_crawl_run(
         factory,
         run_id,
