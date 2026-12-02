@@ -58,5 +58,3 @@ def test_provider_failure_returns_original_description(monkeypatch) -> None:
         lambda *_args: (_ for _ in ()).throw(RuntimeError("provider unavailable")),
     )
     assert enrichment.enrich_description(Connection(), description) == description
-
-
