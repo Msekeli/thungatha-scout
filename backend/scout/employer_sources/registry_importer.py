@@ -2,8 +2,8 @@ from typing import Any
 
 from psycopg.connection import Connection
 
-from scout.registry_loader import validate_source_config
-from scout.registry_source_persistence import create_source, update_source
+from scout.vacancy_ingestion.adapter_registry import validate_source_config
+from scout.persistence.employer_source_registry_operations import create_source, update_source
 
 
 SUPPORTED_IMPORT_ADAPTERS = {"greenhouse", "lever", "teamtailor", "workday", "workable"}

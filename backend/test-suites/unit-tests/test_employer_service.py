@@ -3,7 +3,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from scout.application.employer_service import (
+from scout.employers.employer_service import (
     EmployerCreate,
     EmployerSourceCreate,
 )

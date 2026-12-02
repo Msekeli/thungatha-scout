@@ -2,9 +2,9 @@ import asyncio
 from collections.abc import Mapping
 from typing import Any
 
-from scout.ats_adapters.ats_adapter_contracts import ATSAdapterResult
-from scout.ats_adapters.workday_adapter.workday_cxs_client import WorkdayCxsClient
-from scout.ats_adapters.workday_adapter.workday_vacancy_mapper import (
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
+from scout.vacancy_ingestion.adapters.workday.workday_cxs_client import WorkdayCxsClient
+from scout.vacancy_ingestion.adapters.workday.workday_vacancy_mapper import (
     map_workday_vacancy,
 )
 

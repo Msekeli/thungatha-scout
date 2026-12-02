@@ -2,10 +2,10 @@ from typing import Any
 from diagnostics.workday_detail_auditor import audit_workday_details
 from diagnostics.workday_diagnostic_models import TargetDiagnosticResult
 from diagnostics.workday_listing_scanner import scan_workday_listing
-from scout.ats_adapters.workday_adapter.workday_cxs_client import (
+from scout.vacancy_ingestion.adapters.workday.workday_cxs_client import (
     WorkdayCxsClient,
 )
-from scout.ats_adapters.workday_adapter.workday_url_parser import (
+from scout.vacancy_ingestion.adapters.workday.workday_url_parser import (
     parse_workday_board_url,
 )
 

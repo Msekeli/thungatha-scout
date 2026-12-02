@@ -1,7 +1,7 @@
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
-from scout.ats_adapters.teamtailor_adapter.teamtailor_feed_contracts import (
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_contracts import (
     TeamtailorFeed,
 )
 

@@ -2,7 +2,7 @@ import asyncio
 
 import httpx
 
-from scout.ats_adapters.teamtailor_adapter.teamtailor_feed_client import (
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_client import (
     TeamtailorFeedClient,
 )
 

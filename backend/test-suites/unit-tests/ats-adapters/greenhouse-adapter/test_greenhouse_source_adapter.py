@@ -3,7 +3,7 @@ import asyncio
 import httpx
 import pytest
 
-from scout.ats_adapters.greenhouse_adapter.greenhouse_source_adapter import (
+from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_source_adapter import (
     GreenhouseSourceAdapter,
 )
 

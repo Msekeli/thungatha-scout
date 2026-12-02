@@ -2,7 +2,7 @@ import asyncio
 
 import httpx
 
-from scout.ats_adapters.workable_adapter.workable_source_adapter import (
+from scout.vacancy_ingestion.adapters.workable.workable_source_adapter import (
     WorkableSourceAdapter,
 )
 

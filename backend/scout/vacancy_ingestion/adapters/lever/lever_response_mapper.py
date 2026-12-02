@@ -2,8 +2,8 @@ from typing import Any
 
 import httpx
 
-from scout.ats_adapters.ats_adapter_contracts import AdapterOutcome
-from scout.ats_adapters.lever_adapter.lever_postings_contracts import (
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import AdapterOutcome
+from scout.vacancy_ingestion.adapters.lever.lever_postings_contracts import (
     LeverPostingsResponse,
 )
 

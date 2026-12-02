@@ -1,4 +1,4 @@
-from scout.application.vacancy_description_sanitizer import (
+from scout.vacancies.vacancy_description_sanitizer import (
     sanitize_vacancy_description,
 )
 

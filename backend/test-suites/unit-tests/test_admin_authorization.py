@@ -12,7 +12,8 @@ def test_admin_endpoint_accepts_configured_administrator(monkeypatch) -> None:
         }
 
     monkeypatch.setattr(
-        "scout.authentication.verify_supabase_access_token", verified_claims
+        "scout.authentication.admin_authorization.verify_supabase_access_token",
+        verified_claims,
     )
     settings = Settings(
         scout_supabase_url="https://scout.supabase.co",
@@ -35,7 +36,8 @@ def test_admin_endpoint_rejects_other_authenticated_users(monkeypatch) -> None:
         }
 
     monkeypatch.setattr(
-        "scout.authentication.verify_supabase_access_token", verified_claims
+        "scout.authentication.admin_authorization.verify_supabase_access_token",
+        verified_claims,
     )
     settings = Settings(
         scout_supabase_url="https://scout.supabase.co",

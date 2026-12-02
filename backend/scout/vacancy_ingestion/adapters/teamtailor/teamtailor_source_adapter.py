@@ -4,14 +4,14 @@ from typing import Any
 
 import httpx
 
-from scout.ats_adapters.ats_adapter_contracts import ATSAdapterResult
-from scout.ats_adapters.teamtailor_adapter.teamtailor_feed_client import (
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_client import (
     TeamtailorFeedClient,
 )
-from scout.ats_adapters.teamtailor_adapter.teamtailor_url_parser import (
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_url_parser import (
     parse_teamtailor_careers_url,
 )
-from scout.ats_adapters.teamtailor_adapter.teamtailor_vacancy_mapper import (
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_vacancy_mapper import (
     map_teamtailor_job,
 )
 

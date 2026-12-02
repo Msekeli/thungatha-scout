@@ -35,7 +35,8 @@ def test_admin_endpoint_rejects_non_user_tokens(monkeypatch) -> None:
         return {"sub": "service-role-id", "email": "admin@example.com"}
 
     monkeypatch.setattr(
-        "scout.authentication.verify_supabase_access_token", verified_claims
+        "scout.authentication.admin_authorization.verify_supabase_access_token",
+        verified_claims,
     )
     settings = Settings(
         scout_supabase_url="https://scout.supabase.co",

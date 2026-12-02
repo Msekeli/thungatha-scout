@@ -3,8 +3,8 @@ from uuid import uuid4
 
 import pytest
 
-from scout.application.employer_service import EmployerService
-from scout.application.employer_contracts import EmployerCreate, EmployerSourceCreate
+from scout.employers.employer_service import EmployerService
+from scout.employers.employer_contracts import EmployerCreate, EmployerSourceCreate
 from scout.persistence.database_connection import get_database_connection
 from scout.persistence.migration_runner import run_migrations
 

@@ -2,7 +2,9 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from scout.south_african_location_terms import SOUTH_AFRICAN_LOCATION_TERMS
+from scout.vacancies.south_african_location_terms import (
+    SOUTH_AFRICAN_LOCATION_TERMS,
+)
 
 _NORMALIZE = re.compile(r"[^a-z0-9]+")
 

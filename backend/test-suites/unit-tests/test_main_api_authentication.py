@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from scout.authentication import require_admin
+from scout.authentication.admin_authorization import require_admin
 from scout.main import app
 
 

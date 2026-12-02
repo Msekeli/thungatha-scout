@@ -1,10 +1,10 @@
 from fastapi import APIRouter, HTTPException, Query
 
-from scout.application.adapter_retrieval import retrieve_adapter_result
-from scout.ats_adapters.workable_adapter.workable_source_adapter import (
+from scout.vacancy_ingestion.adapter_retrieval import retrieve_adapter_result
+from scout.vacancy_ingestion.adapters.workable.workable_source_adapter import (
     WorkableSourceAdapter,
 )
-from scout.ats_adapters.workable_adapter.workable_url_parser import (
+from scout.vacancy_ingestion.adapters.workable.workable_url_parser import (
     parse_workable_board_url,
 )
 

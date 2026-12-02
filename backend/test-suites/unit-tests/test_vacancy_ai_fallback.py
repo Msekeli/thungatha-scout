@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from scout.application import vacancy_ai_enrichment as enrichment
+from scout.vacancy_ingestion import vacancy_ai_enrichment as enrichment
 
 
 def test_retryable_primary_failure_uses_gemini_fallback(monkeypatch) -> None:

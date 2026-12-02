@@ -2,8 +2,8 @@ import asyncio
 
 import httpx
 
-from scout.ats_adapters.workday_adapter.workday_cxs_client import WorkdayCxsClient
-from scout.ats_adapters.workday_adapter.workday_source_adapter import (
+from scout.vacancy_ingestion.adapters.workday.workday_cxs_client import WorkdayCxsClient
+from scout.vacancy_ingestion.adapters.workday.workday_source_adapter import (
     WorkdaySourceAdapter,
 )
 

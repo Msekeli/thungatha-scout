@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Any
 
-from scout.ats_adapters.ats_adapter_contracts import AdapterOutcome
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import AdapterOutcome
 
 
 @dataclass(frozen=True)

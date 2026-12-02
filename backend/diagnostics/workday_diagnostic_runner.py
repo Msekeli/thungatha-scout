@@ -8,7 +8,7 @@ from diagnostics.workday_diagnostic_reporter import (
     format_summary_table,
     format_target_report,
 )
-from scout.ats_adapters.workday_adapter.workday_cxs_client import (
+from scout.vacancy_ingestion.adapters.workday.workday_cxs_client import (
     WorkdayCxsClient,
 )
 

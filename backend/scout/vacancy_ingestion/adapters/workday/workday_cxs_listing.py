@@ -3,14 +3,14 @@ from typing import Any
 
 import httpx
 
-from scout.ats_adapters.workday_adapter.workday_config import (
+from scout.vacancy_ingestion.adapters.workday.workday_config import (
     MAX_LIST_BYTES,
     PAGE_SIZE,
     RESULT_CAP,
     workday_cxs_base_url,
 )
-from scout.ats_adapters.workday_adapter.workday_contracts import WorkdayListResult
-from scout.ats_adapters.workday_adapter.workday_response_mapper import (
+from scout.vacancy_ingestion.adapters.workday.workday_contracts import WorkdayListResult
+from scout.vacancy_ingestion.adapters.workday.workday_response_mapper import (
     map_list_response,
 )
 

@@ -4,8 +4,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 
 from scout.api.employer_api_dependencies import get_employer_service
-from scout.application.employer_contracts import EmployerBrandingUpdate
-from scout.application.employer_service import EmployerService
+from scout.employers.employer_contracts import EmployerBrandingUpdate
+from scout.employers.employer_service import EmployerService
 from scout.employer_branding.logo_discovery import discover_employer_logo
 from scout.employer_branding.logo_http import inspect_existing_logo
 

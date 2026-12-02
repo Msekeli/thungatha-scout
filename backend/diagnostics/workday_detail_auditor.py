@@ -4,10 +4,10 @@ from diagnostics.workday_diagnostic_models import (
     FieldAvailability,
     SampleVacancyAudit,
 )
-from scout.ats_adapters.workday_adapter.workday_cxs_client import (
+from scout.vacancy_ingestion.adapters.workday.workday_cxs_client import (
     WorkdayCxsClient,
 )
-from scout.ats_adapters.workday_adapter.workday_vacancy_mapper import (
+from scout.vacancy_ingestion.adapters.workday.workday_vacancy_mapper import (
     map_workday_vacancy,
 )
 

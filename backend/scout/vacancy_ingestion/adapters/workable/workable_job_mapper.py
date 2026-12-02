@@ -2,8 +2,8 @@ from collections.abc import Mapping
 from typing import Any
 from urllib.parse import urlsplit
 
-from scout.ats_adapters.ats_adapter_contracts import NormalizedVacancy
-from scout.ats_adapters.workable_adapter.workable_description_parser import (
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
+from scout.vacancy_ingestion.adapters.workable.workable_description_parser import (
     extract_workable_description,
 )
 

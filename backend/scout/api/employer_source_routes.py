@@ -4,9 +4,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from psycopg.errors import UniqueViolation
 
-from scout.application.employer_service import EmployerService
-from scout.application.employer_contracts import EmployerSourceCreate
-from scout.application.employer_source_update_service import (
+from scout.employers.employer_service import EmployerService
+from scout.employers.employer_contracts import EmployerSourceCreate
+from scout.employer_sources.employer_source_update_service import (
     EmployerSourceUpdate,
     EmployerSourceUpdateService,
 )
@@ -14,7 +14,7 @@ from scout.api.employer_api_dependencies import (
     get_employer_service,
     get_employer_source_update_service,
 )
-from scout.registry_loader import RegistryValidationError, validate_source_config
+from scout.vacancy_ingestion.adapter_registry import RegistryValidationError, validate_source_config
 
 router = APIRouter()
 

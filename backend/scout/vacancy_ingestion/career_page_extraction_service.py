@@ -4,18 +4,18 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
-from scout.application.career_page_observation_persistence import (
+from scout.vacancy_ingestion.career_page_observation_persistence import (
     persist_crawl_observations,
 )
-from scout.application.career_page_source_matching import match_existing_source
-from scout.application.vacancy_ai_pipeline import enrich_crawl_result
-from scout.application.career_page_vacancy_persistence import (
+from scout.vacancy_ingestion.career_page_source_matching import match_existing_source
+from scout.vacancy_ingestion.vacancy_ai_pipeline import enrich_crawl_result
+from scout.vacancy_ingestion.career_page_vacancy_persistence import (
     finish_crawl_run,
     persist_crawl_vacancies,
 )
-from scout.application.source_extraction_errors import SourceNotFoundError
-from scout.ats_adapters.ats_adapter_contracts import ATSAdapter
-from scout.crawling.career_page_crawler import CareerPageCrawler
+from scout.vacancy_ingestion.source_extraction_errors import SourceNotFoundError
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter
+from scout.vacancy_ingestion.crawling.career_page_crawler import CareerPageCrawler
 from scout.persistence.database_connection import get_database_connection
 from scout.persistence.employer_source_repository import EmployerSourceRepository
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
@@ -89,7 +89,7 @@ class CareerPageExtractionService:
             f"Matched registered {source['adapter_key']} source; delegated extraction.",
             True,
         )
-        from scout.application.source_extraction_service import SourceExtractionService
+        from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 
         return await SourceExtractionService(
             self._connection_factory, self._adapter_factories

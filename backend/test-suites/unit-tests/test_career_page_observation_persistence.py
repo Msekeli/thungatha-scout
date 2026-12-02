@@ -3,7 +3,9 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 from uuid import uuid4
 
-from scout.application import career_page_observation_persistence as observations
+from scout.vacancy_ingestion import (
+    career_page_observation_persistence as observations,
+)
 
 
 class _Connection:

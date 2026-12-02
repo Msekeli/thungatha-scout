@@ -5,7 +5,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt.exceptions import InvalidTokenError
 
 from scout.settings import Settings, get_settings
-from scout.supabase_jwt import (
+from scout.authentication.supabase_jwt import (
     AuthenticationServiceUnavailable,
     verify_supabase_access_token,
 )

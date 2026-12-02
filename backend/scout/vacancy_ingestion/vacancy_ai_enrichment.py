@@ -5,12 +5,12 @@ from dataclasses import replace
 
 from psycopg.types.json import Jsonb
 
-from scout.application.vacancy_ai_provider import (
+from scout.ai.vacancy_description_provider import (
     render_sections,
     request_sections,
     retryable_provider_error,
 )
-from scout.ats_adapters.ats_adapter_contracts import NormalizedVacancy
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.settings import get_settings
 
 PROMPT_VERSION = "vacancy-sections-v1"

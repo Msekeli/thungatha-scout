@@ -3,9 +3,9 @@ from typing import Any
 
 import httpx
 
-from scout.ats_adapters.workday_adapter.workday_config import workday_cxs_base_url
-from scout.ats_adapters.workday_adapter.workday_contracts import WorkdayDetailResult
-from scout.ats_adapters.workday_adapter.workday_response_mapper import (
+from scout.vacancy_ingestion.adapters.workday.workday_config import workday_cxs_base_url
+from scout.vacancy_ingestion.adapters.workday.workday_contracts import WorkdayDetailResult
+from scout.vacancy_ingestion.adapters.workday.workday_response_mapper import (
     map_detail_response,
 )
 

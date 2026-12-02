@@ -2,7 +2,7 @@ from contextlib import contextmanager
 from types import SimpleNamespace
 from uuid import uuid4
 
-from scout.application import career_page_vacancy_persistence as vacancies
+from scout.vacancy_ingestion import career_page_vacancy_persistence as vacancies
 
 
 class _Connection:

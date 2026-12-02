@@ -4,13 +4,13 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
-from scout.application.employer_contracts import (
+from scout.employers.employer_contracts import (
     EmployerBrandingUpdate,
     EmployerCreate,
     EmployerSourceCreate,
     EmployerUpdate,
 )
-from scout.application.employer_source_mapper import source_create_values
+from scout.employers.employer_source_mapper import source_create_values
 from scout.persistence.database_connection import get_database_connection
 from scout.persistence.employer_repository import EmployerRepository
 from scout.persistence.employer_source_repository import EmployerSourceRepository

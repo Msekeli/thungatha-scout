@@ -2,7 +2,7 @@ import socket
 
 import pytest
 
-from scout.crawling.career_page_url_validation import (
+from scout.vacancy_ingestion.crawling.career_page_url_validation import (
     UnsafeCareerPageUrl,
     validate_public_career_url,
     validated_discovered_links,

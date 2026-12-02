@@ -1,7 +1,7 @@
 import asyncio
 
-from scout.application.adapter_retrieval import retrieve_adapter_result
-from scout.ats_adapters.ats_adapter_contracts import ATSAdapterResult
+from scout.vacancy_ingestion.adapter_retrieval import retrieve_adapter_result
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
 
 
 class FailingAdapter:

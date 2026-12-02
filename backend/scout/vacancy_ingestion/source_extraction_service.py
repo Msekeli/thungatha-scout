@@ -4,17 +4,17 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
-from scout.application.adapter_retrieval import retrieve_adapter_result
-from scout.application.vacancy_ai_pipeline import enrich_adapter_result
-from scout.application.source_adapter_factories import (
+from scout.vacancy_ingestion.adapter_retrieval import retrieve_adapter_result
+from scout.vacancy_ingestion.vacancy_ai_pipeline import enrich_adapter_result
+from scout.vacancy_ingestion.source_adapter_factories import (
     create_source_adapter_factories,
 )
-from scout.application.source_extraction_errors import (
+from scout.vacancy_ingestion.source_extraction_errors import (
     SourceNotFoundError,
     UnsupportedAdapterError,
 )
-from scout.application.vacancy_management_service import VacancyManagementService
-from scout.ats_adapters.ats_adapter_contracts import ATSAdapter
+from scout.vacancies.vacancy_management_service import VacancyManagementService
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter
 from scout.persistence.database_connection import get_database_connection
 from scout.persistence.employer_source_repository import EmployerSourceRepository
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
@@ -38,7 +38,7 @@ class SourceExtractionService(VacancyManagementService):
         if source is None:
             raise SourceNotFoundError("Employer source not found.")
         if source["adapter_key"] == "career_page":
-            from scout.application.career_page_extraction_service import (
+            from scout.vacancy_ingestion.career_page_extraction_service import (
                 CareerPageExtractionService,
             )
 

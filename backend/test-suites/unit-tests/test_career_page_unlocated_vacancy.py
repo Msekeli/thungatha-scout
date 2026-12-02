@@ -1,6 +1,6 @@
 from uuid import uuid4
 
-from scout.application import career_page_vacancy_persistence as vacancies
+from scout.vacancy_ingestion import career_page_vacancy_persistence as vacancies
 from test_career_page_vacancy_persistence import _factory, _result
 
 

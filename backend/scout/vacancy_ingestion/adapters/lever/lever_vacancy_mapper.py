@@ -1,8 +1,8 @@
 from collections.abc import Mapping
 from typing import Any
 
-from scout.ats_adapters.ats_adapter_contracts import NormalizedVacancy
-from scout.ats_adapters.lever_adapter.lever_description_parser import (
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
+from scout.vacancy_ingestion.adapters.lever.lever_description_parser import (
     extract_lever_description,
 )
 

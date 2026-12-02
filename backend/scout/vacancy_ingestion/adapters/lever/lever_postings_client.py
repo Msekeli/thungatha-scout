@@ -2,10 +2,10 @@ import re
 
 import httpx
 
-from scout.ats_adapters.lever_adapter.lever_pagination import (
+from scout.vacancy_ingestion.adapters.lever.lever_pagination import (
     retrieve_posting_pages,
 )
-from scout.ats_adapters.lever_adapter.lever_postings_contracts import (
+from scout.vacancy_ingestion.adapters.lever.lever_postings_contracts import (
     LeverPostingsResponse,
 )
 

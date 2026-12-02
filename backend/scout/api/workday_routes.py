@@ -1,10 +1,10 @@
 from fastapi import APIRouter, HTTPException, Query
 
-from scout.application.adapter_retrieval import retrieve_adapter_result
-from scout.ats_adapters.workday_adapter.workday_source_adapter import (
+from scout.vacancy_ingestion.adapter_retrieval import retrieve_adapter_result
+from scout.vacancy_ingestion.adapters.workday.workday_source_adapter import (
     WorkdaySourceAdapter,
 )
-from scout.ats_adapters.workday_adapter.workday_url_parser import (
+from scout.vacancy_ingestion.adapters.workday.workday_url_parser import (
     parse_workday_board_url,
 )
 

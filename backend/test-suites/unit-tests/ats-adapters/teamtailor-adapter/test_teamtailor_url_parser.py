@@ -1,6 +1,6 @@
 import pytest
 
-from scout.ats_adapters.teamtailor_adapter.teamtailor_url_parser import (
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_url_parser import (
     parse_teamtailor_careers_url,
 )
 

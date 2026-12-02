@@ -1,6 +1,6 @@
 import pytest
 
-from scout.ats_adapters.teamtailor_adapter.teamtailor_feed_parser import (
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_parser import (
     NotTeamtailorFeedError,
     parse_teamtailor_feed,
 )

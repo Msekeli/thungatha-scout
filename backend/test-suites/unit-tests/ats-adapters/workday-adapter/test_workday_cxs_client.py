@@ -3,7 +3,7 @@ import json
 
 import httpx
 
-from scout.ats_adapters.workday_adapter.workday_cxs_client import WorkdayCxsClient
+from scout.vacancy_ingestion.adapters.workday.workday_cxs_client import WorkdayCxsClient
 
 
 CONFIG = {"host_prefix": "myhcm.wd3", "tenant": "myhcm", "site": "digioutsource"}

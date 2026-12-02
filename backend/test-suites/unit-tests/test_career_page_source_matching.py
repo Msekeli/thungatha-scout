@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from scout.application.career_page_source_matching import match_existing_source
+from scout.vacancy_ingestion.career_page_source_matching import match_existing_source
 
 
 def test_matches_detected_ats_to_existing_registered_source() -> None:

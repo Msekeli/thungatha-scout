@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 
 from scout.api.vacancy_api_dependencies import get_source_preview_service
-from scout.application.source_preview_service import SourcePreviewService
+from scout.vacancy_ingestion.source_preview_service import SourcePreviewService
 
 router = APIRouter(tags=["source previews"])
 

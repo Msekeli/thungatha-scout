@@ -2,7 +2,7 @@ from typing import Any
 
 import httpx
 
-from scout.ats_adapters.workday_adapter.workday_contracts import (
+from scout.vacancy_ingestion.adapters.workday.workday_contracts import (
     WorkdayDetailResult,
     WorkdayListResult,
 )

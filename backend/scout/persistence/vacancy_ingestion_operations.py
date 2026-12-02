@@ -3,11 +3,11 @@ import json
 from datetime import datetime, timezone
 from uuid import UUID
 
-from scout.ats_adapters.ats_adapter_contracts import NormalizedVacancy
-from scout.geography import is_south_african_location
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
 from scout.persistence.vacancy_persistence_mapper import map_normalized_vacancy
 from scout.persistence.vacancy_retention_operations import VacancyRetentionOperations
+from scout.vacancies.geography import is_south_african_location
 
 
 class VacancyIngestionOperations(VacancyRetentionOperations):

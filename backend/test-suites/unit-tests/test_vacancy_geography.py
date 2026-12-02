@@ -1,4 +1,4 @@
-from scout.geography import is_south_african_location
+from scout.vacancies.geography import is_south_african_location
 
 
 def test_accepts_south_african_location_text() -> None:

@@ -1,5 +1,5 @@
-from scout.application.employer_service import EmployerService
-from scout.application.employer_source_update_service import (
+from scout.employers.employer_service import EmployerService
+from scout.employer_sources.employer_source_update_service import (
     EmployerSourceUpdateService,
 )
 

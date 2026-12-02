@@ -2,8 +2,8 @@ from urllib.parse import urlparse
 
 from fastapi import APIRouter, HTTPException, Query
 
-from scout.crawling.career_page_crawler import CareerPageCrawler
-from scout.crawling.career_page_url_validation import (
+from scout.vacancy_ingestion.crawling.career_page_crawler import CareerPageCrawler
+from scout.vacancy_ingestion.crawling.career_page_url_validation import (
     UnsafeCareerPageUrl,
     validate_public_career_url,
 )

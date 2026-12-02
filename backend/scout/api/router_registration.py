@@ -9,7 +9,7 @@ from scout.api.vacancies import router as vacancies_router
 from scout.api.vacancy_export_routes import router as vacancy_export_router
 from scout.api.workable_routes import router as workable_router
 from scout.api.workday_routes import router as workday_router
-from scout.authentication import require_admin
+from scout.authentication.admin_authorization import require_admin
 
 
 def register_application_routes(app: FastAPI, api_prefix: str) -> None:

@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 from scout.api import workable_routes
-from scout.ats_adapters.ats_adapter_contracts import ATSAdapterResult
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
 from scout.main import app
 
 

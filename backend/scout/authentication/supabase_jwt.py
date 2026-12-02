@@ -10,7 +10,7 @@ from jwt.exceptions import (
 )
 from starlette.concurrency import run_in_threadpool
 
-from scout.application.supabase_legacy_auth import (
+from scout.authentication.supabase_legacy_auth import (
     AuthenticationServiceUnavailable,
     verify_legacy_access_token,
 )

@@ -2,7 +2,7 @@ from typing import Any
 
 import httpx
 
-from scout.ats_adapters.workable_adapter.workable_contracts import (
+from scout.vacancy_ingestion.adapters.workable.workable_contracts import (
     WorkableJobsResponse,
 )
 

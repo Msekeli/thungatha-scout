@@ -1,6 +1,6 @@
 import pytest
 
-from scout.ats_adapters.workable_adapter.workable_url_parser import (
+from scout.vacancy_ingestion.adapters.workable.workable_url_parser import (
     parse_workable_board_url,
 )
 

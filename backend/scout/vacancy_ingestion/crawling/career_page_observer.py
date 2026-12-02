@@ -4,11 +4,11 @@ from urllib.parse import urljoin, urlparse
 from crawlee.crawlers import HttpCrawlingContext
 from parsel import Selector
 
-from scout.crawling.career_page_fingerprint import (
+from scout.vacancy_ingestion.crawling.career_page_fingerprint import (
     fingerprint_platform,
     parse_job_postings,
 )
-from scout.crawling.career_page_observation import CareerPageObservation
+from scout.vacancy_ingestion.crawling.career_page_observation import CareerPageObservation
 
 
 def observe_page(

@@ -1,10 +1,10 @@
 import asyncio
 
-from scout.ats_adapters.workday_adapter.workday_contracts import (
+from scout.vacancy_ingestion.adapters.workday.workday_contracts import (
     WorkdayDetailResult,
     WorkdayListResult,
 )
-from scout.ats_adapters.workday_adapter.workday_source_adapter import (
+from scout.vacancy_ingestion.adapters.workday.workday_source_adapter import (
     WorkdaySourceAdapter,
 )
 

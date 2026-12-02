@@ -2,13 +2,13 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, HTTPException, Query
 
-from scout.ats_adapters.teamtailor_adapter.teamtailor_feed_parser import (
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_parser import (
     NotTeamtailorFeedError,
 )
-from scout.ats_adapters.teamtailor_adapter.teamtailor_source_adapter import (
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_source_adapter import (
     TeamtailorSourceAdapter,
 )
-from scout.ats_adapters.teamtailor_adapter.teamtailor_url_parser import (
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_url_parser import (
     parse_teamtailor_careers_url,
 )
 

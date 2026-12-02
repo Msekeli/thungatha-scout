@@ -10,11 +10,13 @@ PROHIBITED_GENERIC_NAMES = {
 }
 
 DOCUMENTED_DIRECTORY_EXCEPTIONS = {
-    "src", "ui", "app", "lib", "api", "milestones", "scripts",
+    "src", "ui", "app", "lib", "api", "ai", "milestones", "scripts",
     "backend", "frontend", "scout", "domain", "adapters", "persistence",
     "components", "styles", "tests", "unit", "diagnostics", "maintenance",
     "test-suites", "unit-tests", "integration-tests", "registry",
     "database-migrations", "application", "bin", "crawling",
+    "vacancies", "branding", "authentication", "employers", "greenhouse", "lever",
+    "teamtailor", "workable", "workday",
 }
 
 DOCUMENTED_FILE_EXCEPTIONS = {
@@ -32,9 +34,12 @@ DOCUMENTED_FILE_EXCEPTIONS = {
 }
 
 IGNORED_DIRECTORIES = {
-    ".git", ".venv", "node_modules", "dist", "__pycache__", ".pytest_cache",
-    ".ruff_cache", ".mypy_cache", ".egg-info", "thungatha_scout_backend.egg-info",
+    ".git", ".venv", "node_modules", "build", "dist", "__pycache__",
+    ".pytest_cache", ".ruff_cache", ".mypy_cache", ".egg-info",
+    "thungatha_scout_backend.egg-info",
 }
+
+
 def check_naming(root_dir: Path) -> list[str]:
     violations: list[str] = []
     scan_roots = [root_dir / "backend", root_dir / "frontend" / "src"]
@@ -49,14 +54,10 @@ def check_naming(root_dir: Path) -> list[str]:
             name_stem = path.stem.lower()
             name_full = path.name
 
-            # Check directory names as well as source filenames.
             if path.is_dir() and name_full not in DOCUMENTED_DIRECTORY_EXCEPTIONS:
                 if "-" not in name_full and "_" not in name_full:
-                    violations.append(
-                        f"Single-word directory '{name_full}': {path}"
-                    )
+                    violations.append(f"Single-word directory '{name_full}': {path}")
 
-            # Check generic prohibited names
             if (
                 path.is_file()
                 and name_stem in PROHIBITED_GENERIC_NAMES
@@ -64,14 +65,11 @@ def check_naming(root_dir: Path) -> list[str]:
             ):
                 violations.append(f"Generic prohibited name '{path.name}': {path}")
 
-            # Check single-word names
             if path.is_file():
                 if name_full in DOCUMENTED_FILE_EXCEPTIONS:
                     continue
-                # Python file check (snake_case with at least one underscore)
                 if path.suffix == ".py" and "_" not in name_stem:
                     violations.append(f"Single-word Python file '{path.name}': {path}")
-                # Frontend file check (kebab-case with at least one hyphen or PascalCase)
                 elif path.suffix in {".ts", ".tsx"} and "-" not in name_stem:
                     has_word_boundary = any(char.isupper() for char in path.stem[1:])
                     if not has_word_boundary and not path.stem.isupper():

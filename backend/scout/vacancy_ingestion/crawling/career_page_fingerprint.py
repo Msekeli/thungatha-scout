@@ -1,7 +1,7 @@
 import json
 from urllib.parse import urljoin, urlparse
 
-from scout.ats_adapters.ats_adapter_contracts import NormalizedVacancy
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 
 _ATS_HOSTS = {

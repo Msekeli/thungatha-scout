@@ -1,12 +1,12 @@
 from dataclasses import dataclass, field
 from typing import Any
 import httpx
-from scout.ats_adapters.workday_adapter.workday_config import (
+from scout.vacancy_ingestion.adapters.workday.workday_config import (
     PAGE_SIZE,
     RESULT_CAP,
     workday_cxs_base_url,
 )
-from scout.ats_adapters.workday_adapter.workday_response_mapper import (
+from scout.vacancy_ingestion.adapters.workday.workday_response_mapper import (
     map_list_response,
 )
 

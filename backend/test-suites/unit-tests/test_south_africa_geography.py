@@ -1,4 +1,4 @@
-from scout.geography import is_south_african_vacancy
+from scout.vacancies.geography import is_south_african_vacancy
 
 
 def test_accepts_south_african_city():

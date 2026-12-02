@@ -1,4 +1,4 @@
-from scout.ats_adapters.ats_adapter_contracts import (
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import (
     ATSAdapterResult,
     NormalizedVacancy,
 )

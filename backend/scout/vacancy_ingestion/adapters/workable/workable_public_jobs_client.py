@@ -2,10 +2,10 @@ import re
 
 import httpx
 
-from scout.ats_adapters.workable_adapter.workable_contracts import (
+from scout.vacancy_ingestion.adapters.workable.workable_contracts import (
     WorkableJobsResponse,
 )
-from scout.ats_adapters.workable_adapter.workable_response_mapper import (
+from scout.vacancy_ingestion.adapters.workable.workable_response_mapper import (
     map_workable_response,
 )
 

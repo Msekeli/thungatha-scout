@@ -1,6 +1,6 @@
 from uuid import uuid4
 
-from scout.application.employer_contracts import EmployerBrandingUpdate
+from scout.employers.employer_contracts import EmployerBrandingUpdate
 from scout.persistence.employer_repository import EmployerRepository
 
 

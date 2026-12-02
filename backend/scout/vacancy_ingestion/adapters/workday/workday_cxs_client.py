@@ -3,14 +3,14 @@ from typing import Any
 
 import httpx
 
-from scout.ats_adapters.workday_adapter.workday_contracts import (
+from scout.vacancy_ingestion.adapters.workday.workday_contracts import (
     WorkdayDetailResult,
     WorkdayListResult,
 )
-from scout.ats_adapters.workday_adapter.workday_cxs_detail import (
+from scout.vacancy_ingestion.adapters.workday.workday_cxs_detail import (
     retrieve_workday_detail,
 )
-from scout.ats_adapters.workday_adapter.workday_cxs_listing import (
+from scout.vacancy_ingestion.adapters.workday.workday_cxs_listing import (
     retrieve_workday_listing,
 )
 

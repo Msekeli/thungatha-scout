@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-REGISTRY_DIRECTORY = Path(__file__).resolve().parents[1] / "registry"
+REGISTRY_DIRECTORY = Path(__file__).resolve().parents[2] / "registry"
 
 
 class RegistryValidationError(ValueError):

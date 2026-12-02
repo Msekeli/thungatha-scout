@@ -8,7 +8,7 @@ Thungatha Scout is a private employer-sourced vacancy ingestion and publishing s
 
 Current stack:
 - Backend: FastAPI, Python 3.11+, Pydantic Settings, Uvicorn.
-- Backend package: `backend/scout/`; application services: `backend/scout/application/`.
+- Backend package: `backend/scout/`, organised by business capability (including `employers/`, `employer_sources/`, `vacancies/`, `vacancy_ingestion/`, `ai/`, and `authentication/`).
 - Persistence: Psycopg 3 and explicit SQL against the dedicated Scout Supabase PostgreSQL project; no ORM.
 - Migrations: `backend/database-migrations/`.
 - Tests: `backend/test-suites/unit-tests/` and `backend/test-suites/integration-tests/`.
@@ -22,7 +22,7 @@ Current stack:
 3. Read the applicable source-of-truth and architecture decisions. Do not replace evidence with assumptions.
 4. Propose a concise plan before broad or multi-file changes. For investigation-only tasks, make no edits.
 5. Make the smallest scoped change and add/update tests.
-6. Every Python module directly in `backend/scout/application/` must remain at or below 100 lines. Do not compress code to satisfy the limit; split by responsibility. Ask for explicit review if the limit cannot be met cleanly.
+6. Every handwritten source file across the repository must remain at or below 100 physical lines. Do not compress code to satisfy the limit; split by cohesive responsibility and preserve documented technical exceptions.
 7. Run the relevant tests, lint and type/build checks. Report only commands actually run and their observed results.
 8. Review the diff for unrelated changes, secrets, destructive operations and contract drift.
 9. Do not mark checkpoints Accepted. Acceptance belongs to the user.

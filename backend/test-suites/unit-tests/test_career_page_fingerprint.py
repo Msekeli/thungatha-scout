@@ -1,4 +1,4 @@
-from scout.crawling.career_page_fingerprint import (
+from scout.vacancy_ingestion.crawling.career_page_fingerprint import (
     fingerprint_platform,
     parse_job_postings,
 )

@@ -3,10 +3,10 @@ import asyncio
 import httpx
 import pytest
 
-from scout.ats_adapters.teamtailor_adapter.teamtailor_feed_page_client import (
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_page_client import (
     request_teamtailor_feed_page,
 )
-from scout.ats_adapters.teamtailor_adapter.teamtailor_feed_contracts import (
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_contracts import (
     TeamtailorFeedResult,
 )
 

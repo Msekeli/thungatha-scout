@@ -1,10 +1,10 @@
 from collections.abc import Mapping
 from typing import Any
 
-from scout.application.vacancy_description_sanitizer import (
+from scout.vacancies.vacancy_description_sanitizer import (
     sanitize_vacancy_description,
 )
-from scout.ats_adapters.ats_adapter_contracts import NormalizedVacancy
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from .greenhouse_vacancy_location_mapper import resolve_greenhouse_location
 
 

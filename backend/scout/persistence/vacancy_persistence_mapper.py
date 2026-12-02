@@ -2,7 +2,7 @@ from uuid import UUID
 
 from psycopg.types.json import Jsonb
 
-from scout.ats_adapters.ats_adapter_contracts import NormalizedVacancy
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 
 def map_normalized_vacancy(

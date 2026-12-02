@@ -4,7 +4,7 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
-from scout.application.vacancy_description_sanitizer import (
+from scout.vacancies.vacancy_description_sanitizer import (
     sanitize_vacancy_description,
 )
 from scout.persistence.database_connection import get_database_connection

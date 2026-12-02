@@ -1,6 +1,6 @@
 import pytest
 
-from scout.registry_loader import (
+from scout.vacancy_ingestion.adapter_registry import (
     RegistryValidationError,
     load_adapter_registry,
     validate_source_config,

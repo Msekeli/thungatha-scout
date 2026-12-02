@@ -1,4 +1,4 @@
-from scout.ats_adapters.lever_adapter.lever_description_parser import (
+from scout.vacancy_ingestion.adapters.lever.lever_description_parser import (
     extract_lever_description,
 )
 

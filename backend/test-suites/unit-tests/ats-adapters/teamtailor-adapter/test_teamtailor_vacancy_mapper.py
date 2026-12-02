@@ -1,6 +1,6 @@
 import pytest
 
-from scout.ats_adapters.teamtailor_adapter.teamtailor_vacancy_mapper import (
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_vacancy_mapper import (
     map_teamtailor_job,
 )
 

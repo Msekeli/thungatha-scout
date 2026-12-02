@@ -3,11 +3,11 @@ import os
 
 import pytest
 
-from scout.ats_adapters.workday_adapter.workday_cxs_client import WorkdayCxsClient
-from scout.ats_adapters.workday_adapter.workday_url_parser import (
+from scout.vacancy_ingestion.adapters.workday.workday_cxs_client import WorkdayCxsClient
+from scout.vacancy_ingestion.adapters.workday.workday_url_parser import (
     parse_workday_board_url,
 )
-from scout.ats_adapters.workday_adapter.workday_vacancy_mapper import (
+from scout.vacancy_ingestion.adapters.workday.workday_vacancy_mapper import (
     map_workday_vacancy,
 )
 

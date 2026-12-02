@@ -2,10 +2,10 @@ from typing import Any
 
 import httpx
 
-from scout.ats_adapters.lever_adapter.lever_postings_contracts import (
+from scout.vacancy_ingestion.adapters.lever.lever_postings_contracts import (
     LeverPostingsResponse,
 )
-from scout.ats_adapters.lever_adapter.lever_response_mapper import (
+from scout.vacancy_ingestion.adapters.lever.lever_response_mapper import (
     map_http_failure,
     partial_response,
 )

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from psycopg.errors import ForeignKeyViolation
 
 from scout.api.employer_api_dependencies import get_employer_service
-from scout.application.employer_service import EmployerService
+from scout.employers.employer_service import EmployerService
 
 router = APIRouter()
 

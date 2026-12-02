@@ -2,7 +2,7 @@ import asyncio
 
 import httpx
 
-from scout.ats_adapters.lever_adapter.lever_source_adapter import LeverSourceAdapter
+from scout.vacancy_ingestion.adapters.lever.lever_source_adapter import LeverSourceAdapter
 
 
 def test_maps_posting_and_uses_html_description_fallback() -> None:

@@ -3,10 +3,10 @@ from datetime import date
 from typing import Any
 from urllib.parse import urlsplit
 
-from scout.application.vacancy_description_sanitizer import (
+from scout.vacancies.vacancy_description_sanitizer import (
     sanitize_vacancy_description,
 )
-from scout.ats_adapters.ats_adapter_contracts import NormalizedVacancy
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 
 def map_workday_vacancy(

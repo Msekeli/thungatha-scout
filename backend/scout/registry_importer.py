@@ -7,9 +7,9 @@ from typing import Any
 from psycopg.connection import Connection
 
 from scout.persistence.database_connection import get_database_connection
-from scout.registry_employer_importer import import_employer
-from scout.registry_loader import REGISTRY_DIRECTORY
-from scout.registry_source_importer import (
+from scout.employers.registry_importer import import_employer
+from scout.vacancy_ingestion.adapter_registry import REGISTRY_DIRECTORY
+from scout.employer_sources.registry_importer import (
     SUPPORTED_IMPORT_ADAPTERS,
     import_employer_sources,
 )

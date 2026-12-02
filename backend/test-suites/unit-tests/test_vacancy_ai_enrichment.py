@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from scout.application import vacancy_ai_enrichment as enrichment
+from scout.vacancy_ingestion import vacancy_ai_enrichment as enrichment
 
 
 def test_well_structured_description_skips_ai() -> None:

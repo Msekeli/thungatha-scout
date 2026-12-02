@@ -1,6 +1,6 @@
 from typing import Any
 
-from scout.application.employer_contracts import EmployerSourceCreate
+from scout.employers.employer_contracts import EmployerSourceCreate
 
 
 def source_create_values(payload: EmployerSourceCreate) -> dict[str, Any]:

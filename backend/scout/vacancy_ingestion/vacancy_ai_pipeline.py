@@ -1,6 +1,6 @@
 from dataclasses import replace
 
-from scout.application.vacancy_ai_enrichment import enrich_vacancies
+from scout.vacancy_ingestion.vacancy_ai_enrichment import enrich_vacancies
 
 
 def enrich_adapter_result(connection_factory, result):

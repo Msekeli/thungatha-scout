@@ -3,12 +3,12 @@ import asyncio
 import httpx
 import pytest
 
-from scout.ats_adapters.greenhouse_adapter.greenhouse_career_site_parser import (
+from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_career_site_parser import (
     CareersLinks,
     find_greenhouse_board_candidates,
 )
-from scout.employer_name_matching import board_name_matches, company_aliases
-from scout.ats_adapters.greenhouse_adapter.greenhouse_board_resolver import (
+from scout.employers.company_name_matching import board_name_matches, company_aliases
+from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_board_resolver import (
     candidate_tokens,
     resolve_greenhouse_board,
 )

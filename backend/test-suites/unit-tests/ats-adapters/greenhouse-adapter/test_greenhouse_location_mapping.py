@@ -1,4 +1,4 @@
-from scout.ats_adapters.greenhouse_adapter.greenhouse_vacancy_mapper import (
+from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_vacancy_mapper import (
     map_greenhouse_job,
 )
 

@@ -1,6 +1,6 @@
 import pytest
 
-from scout.ats_adapters.greenhouse_adapter.greenhouse_contracts import (
+from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_contracts import (
     GreenhouseUrlError,
     parse_board_token,
 )

@@ -3,7 +3,7 @@ import asyncio
 import httpx
 import pytest
 
-from scout.ats_adapters.workable_adapter.workable_public_jobs_client import (
+from scout.vacancy_ingestion.adapters.workable.workable_public_jobs_client import (
     WorkablePublicJobsClient,
 )
 

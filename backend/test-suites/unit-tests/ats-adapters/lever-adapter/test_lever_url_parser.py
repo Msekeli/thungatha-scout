@@ -2,7 +2,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from scout.api import lever_routes
-from scout.ats_adapters.lever_adapter.lever_url_parser import parse_lever_board_url
+from scout.vacancy_ingestion.adapters.lever.lever_url_parser import (
+    parse_lever_board_url,
+)
 from scout.main import app
 
 

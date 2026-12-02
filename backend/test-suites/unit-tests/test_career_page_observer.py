@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from scout.crawling.career_page_observer import observe_page
+from scout.vacancy_ingestion.crawling.career_page_observer import observe_page
 
 
 def _context(url: str, body: bytes, status: int = 200):

@@ -1,9 +1,9 @@
 from uuid import uuid4
 
-from scout.application.employer_contracts import EmployerSourceCreate
-from scout.application.source_extraction_service import SourceExtractionService
-from scout.application.source_preview_service import SourcePreviewService
-from scout.registry_loader import validate_source_config
+from scout.employers.employer_contracts import EmployerSourceCreate
+from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
+from scout.vacancy_ingestion.source_preview_service import SourcePreviewService
+from scout.vacancy_ingestion.adapter_registry import validate_source_config
 
 
 def test_teamtailor_source_configuration_is_registered() -> None:

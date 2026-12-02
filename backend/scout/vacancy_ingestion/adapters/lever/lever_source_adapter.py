@@ -3,11 +3,11 @@ from typing import Any
 
 import httpx
 
-from scout.ats_adapters.ats_adapter_contracts import ATSAdapterResult
-from scout.ats_adapters.lever_adapter.lever_postings_client import (
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
+from scout.vacancy_ingestion.adapters.lever.lever_postings_client import (
     LeverPostingsClient,
 )
-from scout.ats_adapters.lever_adapter.lever_vacancy_mapper import map_lever_posting
+from scout.vacancy_ingestion.adapters.lever.lever_vacancy_mapper import map_lever_posting
 
 
 class LeverSourceAdapter:

@@ -1,7 +1,7 @@
 import pytest
 
-from scout.ats_adapters.workday_adapter.workday_config import workday_cxs_base_url
-from scout.ats_adapters.workday_adapter.workday_url_parser import (
+from scout.vacancy_ingestion.adapters.workday.workday_config import workday_cxs_base_url
+from scout.vacancy_ingestion.adapters.workday.workday_url_parser import (
     parse_workday_board_url,
 )
 

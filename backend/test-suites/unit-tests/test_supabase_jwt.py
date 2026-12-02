@@ -4,7 +4,7 @@ import jwt
 import pytest
 from jwt.exceptions import InvalidTokenError
 
-from scout.supabase_jwt import verify_supabase_access_token
+from scout.authentication.supabase_jwt import verify_supabase_access_token
 
 
 def test_legacy_hs256_token_uses_auth_user_endpoint(monkeypatch) -> None:
@@ -20,7 +20,10 @@ def test_legacy_hs256_token_uses_auth_user_endpoint(monkeypatch) -> None:
         assert publishable_key == "publishable-key"
         return {"sub": "user"}
 
-    monkeypatch.setattr("scout.supabase_jwt.verify_legacy_access_token", verify_legacy)
+    monkeypatch.setattr(
+        "scout.authentication.supabase_jwt.verify_legacy_access_token",
+        verify_legacy,
+    )
     claims = asyncio.run(
         verify_supabase_access_token(
             token, "https://scout.supabase.co", "publishable-key"

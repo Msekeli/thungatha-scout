@@ -4,7 +4,7 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
-from scout.crawling.career_page_observation import CareerPageCrawlResult
+from scout.vacancy_ingestion.crawling.career_page_observation import CareerPageCrawlResult
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.persistence.vacancy_repository import VacancyRepository
 

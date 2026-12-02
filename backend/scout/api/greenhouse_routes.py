@@ -3,11 +3,11 @@ from dataclasses import asdict
 from fastapi import APIRouter, HTTPException, Query
 import httpx
 
-from scout.ats_adapters.greenhouse_adapter.greenhouse_career_site_discovery import (
+from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_career_site_discovery import (
     discover_greenhouse,
 )
-from scout.ats_adapters.greenhouse_adapter.greenhouse_adapter import GreenhouseAdapter
-from scout.ats_adapters.greenhouse_adapter.greenhouse_contracts import (
+from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_adapter import GreenhouseAdapter
+from scout.vacancy_ingestion.adapters.greenhouse.greenhouse_contracts import (
     GreenhouseUrlError,
     parse_board_token,
 )
