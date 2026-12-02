@@ -30,7 +30,7 @@ HEADINGS = (
 
 def needs_enrichment(description: str) -> bool:
     text = re.sub(r"<[^>]+>", " ", description).strip()
-    headings = sum(bool(re.search(rf"\\b{item}\\b", text, re.I)) for item in HEADINGS)
+    headings = sum(bool(re.search(rf"\b{item}\b", text, re.I)) for item in HEADINGS)
     return len(text) >= 500 and headings < 2
 
 
@@ -38,7 +38,7 @@ def _bounded_source(description: str, limit: int) -> str:
     if len(description) <= limit:
         return description
     half = limit // 2
-    return description[:half] + "\\n[Middle content omitted]\\n" + description[-half:]
+    return description[:half] + "\n[Middle content omitted]\n" + description[-half:]
 
 
 def enrich_description(connection_factory, description: str) -> str:
@@ -68,12 +68,15 @@ def enrich_description(connection_factory, description: str) -> str:
         "leave, medical aid, retirement, bonus, flexibility or development benefits. "
         "Exclude company history, marketing, introductions, responsibilities, repeated "
         "text and application instructions. Never infer, upgrade preferences to "
-        "requirements, or invent facts. Use empty arrays when a section is absent.\\n"
-        "Employer description:\\n"
+        "requirements, or invent facts. Use empty arrays when a section is absent.\n"
+        "Employer description:\n"
         + _bounded_source(description, settings.ai_max_input_characters)
     )
     try:
         sections = request_sections(prompt, settings, VacancyDescriptionSections)
+    except Exception:
+        return description
+    try:
         with connection_factory() as connection, connection.transaction():
             connection.execute(
                 "INSERT INTO ai_enrichment_cache "
@@ -81,9 +84,9 @@ def enrich_description(connection_factory, description: str) -> str:
                 "VALUES (%s, %s, %s) ON CONFLICT (content_hash) DO NOTHING",
                 (digest, PROMPT_VERSION, Jsonb(sections.model_dump())),
             )
-        return render_condensed_description(sections)
     except Exception:
-        return description
+        pass
+    return render_condensed_description(sections)
 
 
 def enrich_vacancies(
