@@ -3,6 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
+from scout.api.extraction_batch_routes import router as extraction_batch_router
 from scout.api.source_extraction_routes import router as extraction_router
 from scout.api.source_preview_routes import router as preview_router
 from scout.api.vacancy_api_dependencies import get_extraction_service
@@ -13,6 +14,7 @@ from scout.vacancy_ingestion.source_extraction_service import SourceNotFoundErro
 router = APIRouter(tags=["vacancies"])
 router.include_router(archive_router)
 router.include_router(extraction_router)
+router.include_router(extraction_batch_router)
 router.include_router(preview_router)
 
 
