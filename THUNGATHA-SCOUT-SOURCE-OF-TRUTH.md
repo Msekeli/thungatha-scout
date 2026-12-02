@@ -505,3 +505,10 @@ The backend currently contains optional Gemini/Groq dependency declarations and 
 - **Role boundary:** Camber supports development work; Ollama runs local models; Gemini and Groq provide hosted inference. These roles are distinct.
 
 This tooling/runtime clarification does not assert that any AI workflow or provider integration is implemented or production-ready.
+
+
+## Decision record — immediate special milestone for AI and extraction operations (2 December 2026)
+
+The user directed that shared AI architecture and extraction run controls be treated as a dedicated special milestone and implemented immediately, rather than being placed at the end of the numbered roadmap. See `milestones/SPECIAL-AI-RUN-OPERATIONS.md` for scope and acceptance criteria. This milestone takes priority over unrelated planned work on `dev`. It does not activate automated scheduling or authorize paid infrastructure.
+
+Key decisions: all Scout AI features use one provider-independent application boundary with replaceable Ollama, Gemini and Groq adapters; deterministic workflows remain functional when AI is disabled or unavailable. Manual extraction gains durable start/pause/resume/cancel controls, progressive batch persistence, source/run progress and bounded graceful shutdown. The Operations UI owns detailed controls; other pages retain their existing data during a run and show only a compact activity indicator, refreshing affected data after completion. Paused, cancelled, partial or failed runs must not reconcile or expire vacancies. Existing data, adapter contracts, freshness rules, security and Scout/Thungatha separation remain protected.
