@@ -3,9 +3,7 @@ from scout.persistence.vacancy_freshness_policy import FRESHNESS_SQL
 
 class VacancyMetricsReadOperations:
     def get_dashboard_metrics(self) -> dict[str, int]:
-        self._connection.execute(
-            f"DELETE FROM vacancies v WHERE NOT ({FRESHNESS_SQL})"
-        )
+        self._connection.execute(f"DELETE FROM vacancies v WHERE NOT ({FRESHNESS_SQL})")
         row = self._connection.execute(
             """
             SELECT COUNT(*) AS total_active,
@@ -29,7 +27,14 @@ class VacancyMetricsReadOperations:
             WHERE status = 'active' AND archived_at IS NULL
             """
         ).fetchone()
-        keys = ("total_active", "companies_total", "new_last_24_hours",
-                "fresh_vacancies", "recent_vacancies", "aging_vacancies",
-                "stale_vacancies", "undated_vacancies")
+        keys = (
+            "total_active",
+            "companies_total",
+            "new_last_24_hours",
+            "fresh_vacancies",
+            "recent_vacancies",
+            "aging_vacancies",
+            "stale_vacancies",
+            "undated_vacancies",
+        )
         return {key: row[key] for key in keys}

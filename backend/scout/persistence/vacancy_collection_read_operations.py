@@ -39,5 +39,6 @@ class VacancyCollectionReadOperations:
             ORDER BY GREATEST(v.published_at, v.source_updated_at) DESC,
                      v.created_at DESC
             LIMIT %s OFFSET %s
-            """, parameters,
+            """,
+            parameters,
         ).fetchall()

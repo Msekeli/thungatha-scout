@@ -21,7 +21,9 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
         inserted = updated = 0
         for vacancy in vacancies:
             if not is_vacancy_fresh(
-                vacancy.published_at, vacancy.source_updated_at, datetime.now(timezone.utc)
+                vacancy.published_at,
+                vacancy.source_updated_at,
+                datetime.now(timezone.utc),
             ):
                 continue
             if not is_south_african_location(vacancy.location_text):

@@ -18,24 +18,16 @@ def test_missing_update_date_is_rejected() -> None:
 
 
 def test_old_publication_is_rejected_even_if_recently_updated() -> None:
-    assert not is_vacancy_fresh(
-        NOW - timedelta(days=60), NOW - timedelta(days=5), NOW
-    )
+    assert not is_vacancy_fresh(NOW - timedelta(days=60), NOW - timedelta(days=5), NOW)
 
 
 def test_old_update_is_rejected_even_if_recently_published() -> None:
-    assert not is_vacancy_fresh(
-        NOW - timedelta(days=5), NOW - timedelta(days=60), NOW
-    )
+    assert not is_vacancy_fresh(NOW - timedelta(days=5), NOW - timedelta(days=60), NOW)
 
 
 def test_exactly_35_days_is_eligible_for_both_dates() -> None:
-    assert is_vacancy_fresh(
-        NOW - timedelta(days=35), NOW - timedelta(days=35), NOW
-    )
+    assert is_vacancy_fresh(NOW - timedelta(days=35), NOW - timedelta(days=35), NOW)
 
 
 def test_date_older_than_35_days_is_rejected() -> None:
-    assert not is_vacancy_fresh(
-        NOW - timedelta(days=36), NOW - timedelta(days=1), NOW
-    )
+    assert not is_vacancy_fresh(NOW - timedelta(days=36), NOW - timedelta(days=1), NOW)
