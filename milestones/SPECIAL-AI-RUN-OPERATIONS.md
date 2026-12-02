@@ -233,7 +233,6 @@ Record each checkpoint's changed files, schema/migration impact, tests, commands
 - Before implementation, the user must approve the parent/overlap policy, eligible source criteria, concurrency defaults and safe-boundary semantics. The deployment's API worker/replica topology must also be confirmed to select a safe database-backed worker lease strategy.
 - The active milestone continues to defer scheduler activation. No Vercel operation was performed.
 
-
 ## Extraction batch operations implementation — 2 December 2026
 
 The user approved the repository-backed design defaults. Backend and frontend implementation has started on `dev`.

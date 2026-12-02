@@ -140,7 +140,6 @@ The coordinator will execute inside the backend application process, but the dep
 
 No schema or execution-control code has been changed in this review. The defaults above are recommendations, not approved product decisions.
 
-
 ## 10. Implementation checkpoint — 2 December 2026
 
 The user approved the recommended defaults in section 9. The following implementation is now present on `dev`:
