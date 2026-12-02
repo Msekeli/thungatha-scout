@@ -42,7 +42,9 @@ def enrich_description(connection_factory, description: str) -> str:
         cached = cache.get(digest, VacancyDescriptionSections)
         if cached:
             validate_source_evidence(cached, description)
+            logger.debug("vacancy_ai_cache_hit")
             return render_condensed_description(cached)
+        logger.debug("vacancy_ai_cache_miss")
     except Exception as error:  # noqa: BLE001
         logger.warning(
             "Vacancy description cache lookup failed (%s).",
