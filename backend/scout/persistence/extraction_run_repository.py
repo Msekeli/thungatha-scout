@@ -31,12 +31,19 @@ class ExtractionRunRepository:
             "WHERE id = %s FOR UPDATE",
             (run_id,),
         ).fetchone()
-        batch_state = self._connection.execute(
-            "SELECT state FROM extraction_batches WHERE id = %s FOR SHARE",
-            (run["batch_id"],),
-        ).fetchone()["state"] if run["batch_id"] else "running"
+        batch_state = (
+            self._connection.execute(
+                "SELECT state FROM extraction_batches WHERE id = %s FOR SHARE",
+                (run["batch_id"],),
+            ).fetchone()["state"]
+            if run["batch_id"]
+            else "running"
+        )
         if complete and outcome in ("success", "empty") and batch_state != "running":
-            complete, detail = False, detail or "Batch stop requested; reconciliation deferred."
+            complete, detail = (
+                False,
+                detail or "Batch stop requested; reconciliation deferred.",
+            )
         successful = complete and outcome in ("success", "empty")
         previous = self._connection.execute(
             "SELECT EXISTS (SELECT 1 FROM extraction_runs "
