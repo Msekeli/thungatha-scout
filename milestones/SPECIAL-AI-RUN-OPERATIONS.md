@@ -410,3 +410,12 @@ No implementation, schema migration, live ATS benchmark, database integration te
 
 - Additional reviewed Ruff findings: replaced `timezone.utc` with `datetime.UTC` and removed two genuinely unused local assignments while preserving both registry-import calls and their side effects.
 - Latest cleanup commit before this milestone note: `15988cf8a319a5a72fd60be6d2ca80398055617c`.
+
+
+### Follow-up repair from local Ruff/pytest output — 3 December 2026
+
+- The user's latest local run reported 130 Ruff errors, 14 formatting differences, and four pytest collection failures. The four collection failures were malformed import blocks in `test_extraction_batch_commands.py`, `test_source_extraction_adapter_registry.py`, `test_vacancy_description_condensation.py` and `test_workday_diagnostic_components.py`.
+- Root cause: the earlier automated import cleanup preserved fragments of multiline imports in these four files. This was an error in the cleanup, not a pre-existing project defect. The files have now been rewritten with complete import blocks and their original test bodies retained.
+- The AI concurrency test was also corrected to use three combined context managers, ensuring the second bounded slot acquisition is asserted to raise while the first slot remains held.
+- Latest repair commit: `fd163b4c0bcf3b771833442a86b00b852f3c1a81`.
+- The user's pasted output is from before these repairs. The repaired files have been reviewed through the GitHub file contents, but pytest collection, Ruff, formatting, line-limit and naming checks have not yet been rerun. The remaining reported lint findings are not considered resolved.
