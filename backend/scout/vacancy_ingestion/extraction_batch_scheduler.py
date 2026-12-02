@@ -13,6 +13,15 @@ class BatchSourceScheduler:
     ) -> None:
         active: dict[asyncio.Task, str] = {}
         counts: dict[str, int] = {}
+        try:
+            await self._schedule(pending, active, counts, stopping, state, extract)
+        except BaseException:
+            for task in active:
+                task.cancel()
+            await asyncio.gather(*active, return_exceptions=True)
+            raise
+
+    async def _schedule(self, pending, active, counts, stopping, state, extract):
         while pending or active:
             scheduling = state() == "running" and not stopping.is_set()
             while scheduling and len(active) < self._concurrency:
