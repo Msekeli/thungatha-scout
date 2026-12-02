@@ -12,31 +12,30 @@ PROVIDER_TYPES = {
 def enabled_provider_names(settings) -> tuple[str, ...]:
     configured = [
         item.strip().lower()
-        for item in settings.ai_enabled_providers.split(",")
+        for item in getattr(settings, "ai_enabled_providers", "").split(",")
         if item.strip()
     ]
     if not configured:
         configured = [
-            name
-            for name, enabled in (
-                ("ollama", settings.ollama_local_enabled),
-                ("gemini", settings.gemini_enabled),
-                ("groq", settings.groq_enabled),
-            )
-            if enabled
+            name for name, enabled in (
+                ("ollama", getattr(settings, "ollama_local_enabled", False)),
+                ("gemini", getattr(settings, "gemini_enabled", False)),
+                ("groq", getattr(settings, "groq_enabled", False)),
+            ) if enabled
         ]
-    if not configured and settings.ai_enabled:
-        configured = [settings.ai_primary_provider]
+    if not configured and getattr(settings, "ai_enabled", False):
+        configured = [getattr(settings, "ai_primary_provider", "ollama")]
     return tuple(dict.fromkeys(name for name in configured if name in PROVIDER_TYPES))
 
 
 def ordered_provider_names(settings) -> tuple[str, ...]:
     enabled = enabled_provider_names(settings)
-    primary = settings.ai_primary_provider
+    primary = getattr(settings, "ai_primary_provider", "ollama")
     ordered = ([primary] if primary in enabled else []) + [
         name for name in enabled if name != primary
     ]
-    return tuple(ordered if settings.ai_fallback_enabled else ordered[:1])
+    fallback = getattr(settings, "ai_fallback_enabled", True)
+    return tuple(ordered if fallback else ordered[:1])
 
 
 def build_provider_registry():
