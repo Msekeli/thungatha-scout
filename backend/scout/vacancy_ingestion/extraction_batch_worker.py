@@ -1,6 +1,8 @@
 import asyncio
 from uuid import UUID
 
+from scout.persistence.database_connection import get_database_connection
+
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.extraction_batch_scheduler import BatchSourceScheduler
