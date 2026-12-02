@@ -2,9 +2,8 @@ import asyncio
 from contextlib import nullcontext
 from uuid import uuid4
 
-from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.vacancy_ingestion import vacancy_chunk_writer as module
-
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 class FakeConnection:
     def __enter__(self):
