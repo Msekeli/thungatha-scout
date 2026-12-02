@@ -1,7 +1,6 @@
-from scout.settings import Settings
-
 from admin_authentication_test_client import create_test_client
 
+from scout.settings import Settings
 
 def test_admin_endpoint_accepts_configured_administrator(monkeypatch) -> None:
     async def verified_claims(*args):
