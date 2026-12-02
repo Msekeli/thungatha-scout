@@ -19,7 +19,7 @@ from scout.vacancies.vacancy_management_service import VacancyManagementService
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter
 from scout.persistence.database_connection import get_database_connection
 from scout.persistence.employer_source_repository import EmployerSourceRepository
-from scout.persistence.extraction_run_repository import ExtractionRunRepository
+from scout.vacancy_ingestion.source_extraction_run_start import start_source_extraction_run
 from scout.persistence.vacancy_repository import VacancyRepository
 
 
@@ -35,7 +35,8 @@ class SourceExtractionService(VacancyManagementService):
         self._adapter_factories = adapter_factories or create_source_adapter_factories()
 
     async def extract_source(
-        self, source_id: UUID, batch_id: UUID | None = None
+        self, source_id: UUID, batch_id: UUID | None = None,
+        batch_source_id: UUID | None = None,
     ) -> dict[str, Any]:
         with self._connection_factory() as connection:
             repository = EmployerSourceRepository(connection)
@@ -47,13 +48,14 @@ class SourceExtractionService(VacancyManagementService):
 
             return await CareerPageExtractionService(
                 self._connection_factory, self._adapter_factories
-            ).extract_source(source_id, batch_id)
+            ).extract_source(source_id, batch_id, batch_source_id)
         adapter_factory = self._adapter_factories.get(source["adapter_key"])
         if adapter_factory is None:
             raise UnsupportedAdapterError("No adapter is registered for this source.")
 
-        with self._connection_factory() as connection, connection.transaction():
-            run_id = ExtractionRunRepository(connection).create(source_id, batch_id)
+        run_id = start_source_extraction_run(
+            self._connection_factory, source_id, batch_id, batch_source_id
+        )
         result = await retrieve_adapter_result(
             adapter_factory(), source["adapter_config"]
         )
