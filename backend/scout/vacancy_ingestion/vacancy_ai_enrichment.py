@@ -10,6 +10,9 @@ from scout.ai.provider_registry import enabled_provider_names
 from scout.settings import get_settings
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.vacancy_ingestion.vacancy_description_ai_provider import request_sections
+from scout.vacancy_ingestion.vacancy_description_evidence import (
+    validate_source_evidence,
+)
 from scout.vacancy_ingestion.vacancy_description_contracts import (
     VacancyDescriptionSections,
 )
@@ -32,7 +35,7 @@ def enrich_description(connection_factory, description: str) -> str:
     digest = build_ai_cache_key(
         "vacancy-description",
         PROMPT_VERSION,
-        "vacancy-description-sections-v1",
+        "vacancy-description-sections-v2",
         description,
     )
     cache = postgres_ai_cache(connection_factory)
@@ -48,6 +51,7 @@ def enrich_description(connection_factory, description: str) -> str:
     prompt = build_condensation_prompt(description, settings.ai_max_input_characters)
     try:
         sections = request_sections(prompt, settings, VacancyDescriptionSections)
+        validate_source_evidence(sections, description)
     except Exception as error:  # noqa: BLE001
         logger.warning(
             "Vacancy description enrichment failed; retaining source text (%s).",
