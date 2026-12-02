@@ -294,3 +294,14 @@ The user approved the repository-backed design defaults. Backend and frontend im
 - Backend tests, line-limit/naming checks, branding regression tests, TypeScript typecheck and frontend build passed on commit 96286a3fc695ea4ddc60fecebd42fd97fb5dcacc. The latest follow-up commit 4e2401fe661cddd84ccb3ece311b5059fdf5b8e7 adds the repeated-resume response consistency and global active-source count; its Architecture Compliance workflow is still running at time of this note.
 - This first increment provides per-source progress, not internal adapter stages or streaming vacancy counts. A single parent current_stage cannot represent up to three concurrently executing sources. Accurate per-source stages require a reviewed persistence contract change and migration; do not infer stages from elapsed time or status.
 - Live PostgreSQL concurrency, pause/resume/cancel smoke tests and live ATS extraction remain outstanding. Vercel was not accessed.
+
+
+### Extraction performance checkpoint — approved scope — 2 December 2026
+
+The user approved benchmarking global concurrency candidates rather than raising the default speculatively, and approved progressive vacancy-chunk persistence. Repository inspection and the implementation plan are recorded in `docs/EXTRACTION-RUN-OPERATIONS-DESIGN.md`, section 13.
+
+Confirmed baseline: source orchestration is already asynchronous (global concurrency 3; per-adapter concurrency 1). Lever and Teamtailor pagination and Workday listing pagination remain sequential; Workday detail retrieval uses concurrency 3. The current source execution persists only after the adapter returns its complete result. In-flight child-run counters already exist in the schema but are not updated during retrieval.
+
+Implementation safeguards: keep source eligibility and adapter rate limits; do not parallelize pagination without a stable provider contract; persist only validated chunks; deduplicate across chunk boundaries; retain committed chunks after partial failure; finalize aggregate counts once; never reconcile missing vacancies unless the final inventory is complete and successful/empty. Global freshness cleanup must not run for every chunk. AI enrichment remains best-effort and is to be measured separately.
+
+No implementation, schema migration, live ATS benchmark, database integration test or production action is claimed by this planning update. A durable per-source stage field would require migration 0024 and remains pending explicit user approval.
