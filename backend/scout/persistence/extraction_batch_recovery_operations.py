@@ -5,6 +5,7 @@ class ExtractionBatchRecoveryOperations:
     def recover_stale(self, batch_id: UUID, seconds: int) -> bool:
         row = self._connection.execute(
             "UPDATE extraction_batches SET state = 'interrupted', finished_at = NOW(), "
+            "current_source_id = NULL, current_stage = NULL, "
             "detail = 'Worker heartbeat expired; manual review is required.' "
             "WHERE id = %s AND state IN ('queued', 'running', 'pause_requested', "
             "'cancel_requested') AND COALESCE(heartbeat_at, created_at) "
@@ -18,7 +19,8 @@ class ExtractionBatchRecoveryOperations:
     def interrupt(self, batch_id: UUID, detail: str) -> None:
         self._connection.execute(
             "UPDATE extraction_batches SET state = 'interrupted', "
-            "finished_at = NOW(), detail = %s WHERE id = %s AND state IN "
+            "finished_at = NOW(), current_source_id = NULL, current_stage = NULL, "
+            "detail = %s WHERE id = %s AND state IN "
             "('queued', 'running', 'pause_requested', 'cancel_requested')",
             (detail, batch_id),
         )
