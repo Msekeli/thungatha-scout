@@ -1,7 +1,8 @@
 from uuid import uuid4
 
-from scout.vacancy_ingestion import career_page_vacancy_persistence as vacancies
 from test_career_page_vacancy_persistence import _factory, _result
+
+from scout.vacancy_ingestion import career_page_vacancy_persistence as vacancies
 
 
 def test_unlocated_vacancy_is_withheld_and_run_stays_partial(monkeypatch):
