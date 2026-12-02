@@ -417,7 +417,6 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - Latest repair commit: `fd163b4c0bcf3b771833442a86b00b852f3c1a81`.
 - The user's pasted output is from before these repairs. The repaired files have been reviewed through the GitHub file contents, but pytest collection, Ruff, formatting, line-limit and naming checks have not yet been rerun. The remaining reported lint findings are not considered resolved.
 
-
 ### AI usage inventory — initial evidence snapshot — 3 December 2026
 
 - Added `docs/AI-USAGE-INVENTORY.md` from inspected `dev` implementation files. It records the two code-verified AI capabilities: vacancy description structuring and employer-logo candidate assessment; both use the shared provider runtime.
