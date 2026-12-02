@@ -50,10 +50,7 @@ def test_scheduler_stops_scheduling_after_pause_request():
             started.append(source["id"])
             await asyncio.sleep(0)
 
-        sources = [
-            {"id": str(index), "adapter_key": str(index)}
-            for index in range(5)
-        ]
+        sources = [{"id": str(index), "adapter_key": str(index)} for index in range(5)]
         await scheduler.execute(sources, asyncio.Event(), state, extract)
         assert len(started) == 2
         assert len(sources) == 3

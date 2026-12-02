@@ -9,7 +9,10 @@ from scout.vacancy_ingestion.vacancy_ai_pipeline import enrich_adapter_result
 from scout.vacancy_ingestion.source_adapter_factories import (
     create_source_adapter_factories,
 )
-from scout.vacancy_ingestion.source_extraction_errors import SourceNotFoundError, UnsupportedAdapterError
+from scout.vacancy_ingestion.source_extraction_errors import (
+    SourceNotFoundError,
+    UnsupportedAdapterError,
+)
 
 from scout.vacancies.vacancy_management_service import VacancyManagementService
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter

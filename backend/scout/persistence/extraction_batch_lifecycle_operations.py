@@ -23,7 +23,8 @@ class ExtractionBatchLifecycleOperations:
     def set_current_source(self, batch_id: UUID, source_id: UUID) -> None:
         self._connection.execute(
             "UPDATE extraction_batches SET current_source_id = %s "
-            "WHERE id = %s AND state = 'running'", (source_id, batch_id)
+            "WHERE id = %s AND state = 'running'",
+            (source_id, batch_id),
         )
 
     def record_source(self, batch_id: UUID) -> None:
@@ -40,16 +41,25 @@ class ExtractionBatchLifecycleOperations:
             "WHERE complete AND outcome IN ('success', 'empty')), "
             "failed_sources = (SELECT COUNT(*) FROM (" + latest + ") x "
             "WHERE NOT complete OR outcome NOT IN ('success', 'empty')), "
-            "vacancies_received = (SELECT COALESCE(SUM(jobs_received), 0) FROM (" + latest + ") x), "
-            "vacancies_inserted = (SELECT COALESCE(SUM(jobs_inserted), 0) FROM (" + latest + ") x), "
-            "vacancies_updated = (SELECT COALESCE(SUM(jobs_updated), 0) FROM (" + latest + ") x) "
+            "vacancies_received = (SELECT COALESCE(SUM(jobs_received), 0) FROM ("
+            + latest
+            + ") x), "
+            "vacancies_inserted = (SELECT COALESCE(SUM(jobs_inserted), 0) FROM ("
+            + latest
+            + ") x), "
+            "vacancies_updated = (SELECT COALESCE(SUM(jobs_updated), 0) FROM ("
+            + latest
+            + ") x) "
             "WHERE id = %s",
             (batch_id, batch_id, batch_id, batch_id, batch_id, batch_id, batch_id),
         )
 
     def transition(
-        self, batch_id: UUID, allowed: tuple[str, ...],
-        target: str, detail: str | None = None
+        self,
+        batch_id: UUID,
+        allowed: tuple[str, ...],
+        target: str,
+        detail: str | None = None,
     ) -> bool:
         row = self._connection.execute(
             "UPDATE extraction_batches SET state = %s, detail = %s, "

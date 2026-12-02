@@ -36,9 +36,11 @@ class ExtractionBatchRecoveryOperations:
         rows = self._connection.execute(
             "SELECT DISTINCT ON (source_id) source_id, outcome, complete "
             "FROM extraction_runs WHERE batch_id = %s "
-            "ORDER BY source_id, started_at DESC", (batch_id,)
+            "ORDER BY source_id, started_at DESC",
+            (batch_id,),
         ).fetchall()
         return {
-            row["source_id"] for row in rows
+            row["source_id"]
+            for row in rows
             if row["complete"] and row["outcome"] in ("success", "empty")
         }

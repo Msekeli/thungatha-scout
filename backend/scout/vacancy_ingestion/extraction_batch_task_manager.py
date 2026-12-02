@@ -40,7 +40,9 @@ class ExtractionBatchTaskManager:
 
     def _interrupt(self, batch_id: UUID) -> None:
         from scout.persistence.database_connection import get_database_connection
-        from scout.persistence.extraction_batch_repository import ExtractionBatchRepository
+        from scout.persistence.extraction_batch_repository import (
+            ExtractionBatchRepository,
+        )
 
         with get_database_connection() as connection, connection.transaction():
             ExtractionBatchRepository(connection).interrupt(

@@ -8,8 +8,11 @@ class BatchSourceScheduler:
         self._adapter_limit = adapter_limit
 
     async def execute(
-        self, pending: list[dict], stopping: asyncio.Event,
-        state: Callable[[], str], extract: Callable[[dict], Awaitable[None]]
+        self,
+        pending: list[dict],
+        stopping: asyncio.Event,
+        state: Callable[[], str],
+        extract: Callable[[dict], Awaitable[None]],
     ) -> None:
         active: dict[asyncio.Task, str] = {}
         counts: dict[str, int] = {}
@@ -42,8 +45,11 @@ class BatchSourceScheduler:
 
     def _next(self, pending: list[dict], counts: dict[str, int]) -> dict | None:
         index = next(
-            (i for i, item in enumerate(pending)
-             if counts.get(item["adapter_key"], 0) < self._adapter_limit),
+            (
+                i
+                for i, item in enumerate(pending)
+                if counts.get(item["adapter_key"], 0) < self._adapter_limit
+            ),
             None,
         )
         return pending.pop(index) if index is not None else None

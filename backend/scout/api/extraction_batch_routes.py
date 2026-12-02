@@ -14,15 +14,17 @@ router = APIRouter(prefix="/extraction-batches", tags=["extraction batches"])
 
 @router.post("", status_code=status.HTTP_202_ACCEPTED)
 async def start_batch(
-    idempotency_key: str = Header(alias="Idempotency-Key", min_length=1, max_length=200),
+    idempotency_key: str = Header(
+        alias="Idempotency-Key", min_length=1, max_length=200
+    ),
     service: ExtractionBatchService = Depends(get_extraction_batch_service),
 ) -> dict[str, Any]:
     try:
         return await service.start(idempotency_key)
     except ActiveExtractionBatchError as error:
-        raise HTTPException(status_code=409, detail={
-            "message": str(error), "active_batch": error.batch
-        }) from error
+        raise HTTPException(
+            status_code=409, detail={"message": str(error), "active_batch": error.batch}
+        ) from error
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 

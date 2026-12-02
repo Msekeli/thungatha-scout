@@ -2,7 +2,9 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from scout.vacancy_ingestion.extraction_batch_service import get_extraction_batch_service
+from scout.vacancy_ingestion.extraction_batch_service import (
+    get_extraction_batch_service,
+)
 
 
 @asynccontextmanager

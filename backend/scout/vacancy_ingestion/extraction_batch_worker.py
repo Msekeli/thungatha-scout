@@ -24,13 +24,17 @@ class ExtractionBatchWorker:
     async def _execute(self, batch_id: UUID, stopping: asyncio.Event) -> None:
         batch = self._get(batch_id)
         completed = self._completed(batch_id)
-        pending = [s for s in batch["source_snapshot"] if UUID(s["id"]) not in completed]
+        pending = [
+            s for s in batch["source_snapshot"] if UUID(s["id"]) not in completed
+        ]
         scheduler = BatchSourceScheduler(
             self._settings.extraction_batch_concurrency,
             self._settings.extraction_adapter_concurrency,
         )
         await scheduler.execute(
-            pending, stopping, lambda: self._get(batch_id)["state"],
+            pending,
+            stopping,
+            lambda: self._get(batch_id)["state"],
             lambda source: self._extract(batch_id, source),
         )
         self._finish_boundary(batch_id, stopping.is_set())
@@ -45,7 +49,12 @@ class ExtractionBatchWorker:
                 runs = ExtractionRunRepository(connection)
                 run_id = runs.create(source_id, batch_id)
                 runs.finish(
-                    run_id, "transient_failure", 0, 0, 0, False,
+                    run_id,
+                    "transient_failure",
+                    0,
+                    0,
+                    0,
+                    False,
                     f"Batch source failed ({type(error).__name__}): {error}",
                 )
         self._write("record_source", batch_id)
@@ -60,15 +69,19 @@ class ExtractionBatchWorker:
         with get_database_connection() as connection, connection.transaction():
             repository = ExtractionBatchRepository(connection)
             if stopping:
-                repository.interrupt(batch_id, "Application shutdown interrupted the run.")
+                repository.interrupt(
+                    batch_id, "Application shutdown interrupted the run."
+                )
             elif batch["state"] == "pause_requested":
                 repository.transition(batch_id, ("pause_requested",), "paused")
             elif batch["state"] == "cancel_requested":
                 repository.transition(batch_id, ("cancel_requested",), "cancelled")
             elif batch["state"] == "running":
                 failures = batch["failed_sources"]
-                target = "succeeded" if failures == 0 else (
-                    "partial" if batch["successful_sources"] else "failed"
+                target = (
+                    "succeeded"
+                    if failures == 0
+                    else ("partial" if batch["successful_sources"] else "failed")
                 )
                 repository.transition(batch_id, ("running",), target)
 

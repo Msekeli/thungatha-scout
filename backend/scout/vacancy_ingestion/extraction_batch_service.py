@@ -7,7 +7,9 @@ from scout.persistence.database_connection import get_database_connection
 from scout.persistence.extraction_batch_repository import ExtractionBatchRepository
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.extraction_batch_errors import ActiveExtractionBatchError
-from scout.vacancy_ingestion.extraction_batch_task_manager import ExtractionBatchTaskManager
+from scout.vacancy_ingestion.extraction_batch_task_manager import (
+    ExtractionBatchTaskManager,
+)
 
 
 class ExtractionBatchService:
@@ -24,7 +26,9 @@ class ExtractionBatchService:
                 existing = repository.get_by_key(idempotency_key)
                 if existing:
                     return existing
-                batch = repository.create(idempotency_key, repository.eligible_sources())
+                batch = repository.create(
+                    idempotency_key, repository.eligible_sources()
+                )
                 token = uuid4()
                 repository.set_worker(batch["id"], token)
                 batch = repository.get(batch["id"])
@@ -43,7 +47,9 @@ class ExtractionBatchService:
             repository = ExtractionBatchRepository(connection)
             batch = repository.get(batch_id)
             if batch and batch["state"] != "paused":
-                repository.recover_stale(batch_id, self._settings.extraction_stale_after_seconds)
+                repository.recover_stale(
+                    batch_id, self._settings.extraction_stale_after_seconds
+                )
                 batch = repository.get(batch_id)
             return batch
 
@@ -52,7 +58,9 @@ class ExtractionBatchService:
             repository = ExtractionBatchRepository(connection)
             batch = repository.get_current()
             if batch and batch["state"] != "paused":
-                repository.recover_stale(batch["id"], self._settings.extraction_stale_after_seconds)
+                repository.recover_stale(
+                    batch["id"], self._settings.extraction_stale_after_seconds
+                )
                 batch = repository.get_current()
             return batch
 
