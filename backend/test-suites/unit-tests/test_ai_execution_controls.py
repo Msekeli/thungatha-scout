@@ -46,5 +46,9 @@ def test_non_transient_failure_is_not_retried():
 
 def test_concurrency_limit_is_bounded():
     settings = SimpleNamespace(ai_max_concurrency=1, ai_timeout_seconds=0.01)
-    with ai_execution_slot(settings), pytest.raises(AIConcurrencyLimit):
-        ai_execution_slot(settings).__enter__()
+    with (
+        ai_execution_slot(settings),
+        pytest.raises(AIConcurrencyLimit),
+        ai_execution_slot(settings),
+    ):
+        pass
