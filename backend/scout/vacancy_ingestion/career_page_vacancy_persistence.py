@@ -4,19 +4,14 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
-from scout.vacancy_ingestion.career_page_vacancy_staging_repository import (
-    CareerPageVacancyStagingRepository,
-    normalized_vacancy,
-)
-from scout.vacancy_ingestion.vacancy_chunk_writer import VacancyChunkWriter
 from scout.vacancy_ingestion.crawling.career_page_observation import (
     CareerPageCrawlResult,
 )
-from scout.settings import get_settings
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
+from scout.persistence.vacancy_repository import VacancyRepository
 
 
-async def persist_staged_crawl(
+def persist_crawl_vacancies(
     factory: Callable[[], Connection],
     source: dict,
     source_id: UUID,
@@ -27,63 +22,24 @@ async def persist_staged_crawl(
     complete = complete and all(
         page.outcome == "success" for page in result.observations
     )
-    writer = VacancyChunkWriter(
-        factory,
-        source,
-        source_id,
-        run_id,
-        get_settings().extraction_persistence_chunk_size,
-    )
-    after_id = 0
-    missing_location = False
-    try:
-        while True:
-            with factory() as connection:
-                rows = CareerPageVacancyStagingRepository(connection).read_after(
-                    run_id, after_id, writer.chunk_size
-                )
-            if not rows:
-                break
-            after_id = rows[-1]["id"]
-            vacancies = [normalized_vacancy(row["vacancy_payload"]) for row in rows]
-            located = [
-                item
-                for item in vacancies
-                if item.location_text and item.location_text.strip()
-            ]
-            missing_location = missing_location or len(located) != len(vacancies)
-            if located:
-                await writer.write(located)
-        await writer.finish()
-        complete = complete and not missing_location and writer.duplicates == 0
-        outcome = ("success" if writer.received else "empty") if complete else "partial"
-        detail = result.detail
-        if not complete and not detail:
-            detail = "Crawl was partial or included vacancies without a location."
-        return _finish_staged(factory, run_id, outcome, writer, complete, detail)
-    except Exception as error:
-        await writer.finish()
-        return _finish_staged(
-            factory,
-            run_id,
-            "partial",
-            writer,
-            False,
-            f"Staged vacancy promotion failed ({type(error).__name__}).",
-        )
-
-
-def _finish_staged(factory, run_id, outcome, writer, complete, detail):
+    vacancies = list(result.vacancies)
+    located = [
+        item for item in vacancies if item.location_text and item.location_text.strip()
+    ]
+    if len(located) != len(vacancies):
+        complete = False
+    outcome = ("success" if located else "empty") if complete else "partial"
+    detail = result.detail
+    if not complete and not detail:
+        detail = "Crawl was partial or included vacancies without a location."
     with factory() as connection, connection.transaction():
-        CareerPageVacancyStagingRepository(connection).delete_run(run_id)
+        inserted, updated = (0, 0)
+        if located:
+            inserted, updated = VacancyRepository(connection).upsert_batch(
+                source["employer_id"], source_id, source["source_url"], located
+            )
         return ExtractionRunRepository(connection).finish(
-            run_id,
-            outcome,
-            writer.received,
-            writer.inserted,
-            writer.updated,
-            complete,
-            detail,
+            run_id, outcome, len(located), inserted, updated, complete, detail
         )
 
 
@@ -95,7 +51,6 @@ def finish_crawl_run(
     complete: bool = False,
 ) -> dict[str, Any]:
     with factory() as connection, connection.transaction():
-        CareerPageVacancyStagingRepository(connection).delete_run(run_id)
         return ExtractionRunRepository(connection).finish(
             run_id, outcome, 0, 0, 0, complete, detail
         )
