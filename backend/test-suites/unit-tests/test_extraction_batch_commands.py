@@ -11,6 +11,10 @@ from scout.vacancy_ingestion.extraction_batch_errors import (
     InvalidExtractionBatchTransition,
 )
 
+from scout.vacancy_ingestion.extraction_batch_errors import (
+    InvalidExtractionBatchTransition,
+)
+
     cancel_batch,
     pause_batch,
     resume_batch,
