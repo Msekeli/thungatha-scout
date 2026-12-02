@@ -1,4 +1,5 @@
 from dataclasses import replace
+from time import perf_counter
 
 from pydantic import ValidationError
 
@@ -65,6 +66,7 @@ def execute_ai_request(
     if not candidates:
         raise AIUnavailable("No enabled provider supports this AI request")
     for index, provider in enumerate(candidates):
+        started = perf_counter()
         try:
             result = provider.generate(request, settings)
             structured = (
@@ -73,7 +75,13 @@ def execute_ai_request(
                 else None
             )
             return AIResponse(
-                result.text, result.provider, result.model, structured, result.usage
+                result.text,
+                result.provider,
+                result.model,
+                structured,
+                result.usage,
+                round((perf_counter() - started) * 1000),
+                index > 0,
             )
         except ValidationError as error:
             raise AIExecutionError("AI returned invalid structured output") from error
