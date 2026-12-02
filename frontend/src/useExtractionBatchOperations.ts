@@ -1,9 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { scoutApi } from "./api";
-import type { ExtractionBatch } from "./api";
-
-const activeStates = ["queued", "running", "pause_requested", "paused", "cancel_requested"];
-const isActive = (batch: ExtractionBatch) => activeStates.includes(batch.state);
+import { isExtractionBatchActive, useExtractionBatchPolling } from "./useExtractionBatchPolling";
 
 type Options = {
   setExtracting: (value: boolean) => void;
@@ -13,95 +10,42 @@ type Options = {
 };
 
 export function useExtractionBatchOperations(options: Options) {
-  const { setExtracting, loadWorkspace, onError, onNotice } = options;
-  const [batch, setBatch] = useState<ExtractionBatch | null>(null);
+  const { onError } = options;
+  const { batch, applyBatch } = useExtractionBatchPolling(options);
   const [actionPending, setActionPending] = useState<string | null>(null);
-  const completedId = useRef<string | null>(null);
 
-  const applyBatch = useCallback(
-    async (next: ExtractionBatch) => {
-      setBatch(next);
-      setExtracting(isActive(next) && next.state !== "paused");
-      if (!isActive(next) && completedId.current !== next.id) {
-        completedId.current = next.id;
-        await loadWorkspace();
-        onNotice(
-          `Run ${next.state}: ${next.successful_sources}/${next.source_count} sources succeeded; ` +
-            `${next.vacancies_added} added, ${next.vacancies_missing} missing.`,
-        );
-      }
-    },
-    [loadWorkspace, onNotice, setExtracting],
-  );
-
-  useEffect(() => {
-    let mounted = true;
-    scoutApi
-      .getCurrentExtractionBatch()
-      .then((current) => {
-        if (!mounted || !current) return;
-        setBatch(current);
-        setExtracting(isActive(current) && current.state !== "paused");
-      })
-      .catch((error) =>
-        onError(error instanceof Error ? error.message : "Could not load run status."),
-      );
-    return () => {
-      mounted = false;
-    };
-  }, [onError, setExtracting]);
-
-  useEffect(() => {
-    if (!batch || !isActive(batch)) return;
-    const poll = async () => {
-      try {
-        const current = await scoutApi.getExtractionBatch(batch.id);
-        await applyBatch(current);
-      } catch (error) {
-        onError(error instanceof Error ? error.message : "Could not refresh run status.");
-      }
-    };
-    const timer = window.setInterval(() => void poll(), 2000);
-    return () => window.clearInterval(timer);
-  }, [batch?.id, batch?.state, applyBatch, onError]);
-
-  const start = useCallback(async () => {
+  const startBatch = useCallback(async () => {
     setActionPending("start");
     try {
+      if (batch && isExtractionBatchActive(batch)) return;
       await applyBatch(await scoutApi.startExtractionBatch(crypto.randomUUID()));
     } catch (error) {
       onError(error instanceof Error ? error.message : "Could not start extraction.");
     } finally {
       setActionPending(null);
     }
-  }, [applyBatch, onError]);
+  }, [applyBatch, batch, onError]);
 
-  const runAction = useCallback(
-    async (action: "pause" | "resume" | "cancel") => {
-      if (!batch) return;
-      setActionPending(action);
-      try {
-        const next =
-          action === "pause"
-            ? await scoutApi.pauseExtractionBatch(batch.id)
-            : action === "resume"
-              ? await scoutApi.resumeExtractionBatch(batch.id)
-              : await scoutApi.cancelExtractionBatch(batch.id);
-        await applyBatch(next);
-      } catch (error) {
-        onError(error instanceof Error ? error.message : `Could not ${action} extraction.`);
-      } finally {
-        setActionPending(null);
-      }
-    },
-    [applyBatch, batch, onError],
-  );
+  const runAction = useCallback(async (action: "pause" | "resume" | "cancel") => {
+    if (!batch) return;
+    setActionPending(action);
+    try {
+      const next = action === "pause" ? await scoutApi.pauseExtractionBatch(batch.id)
+        : action === "resume" ? await scoutApi.resumeExtractionBatch(batch.id)
+        : await scoutApi.cancelExtractionBatch(batch.id);
+      await applyBatch(next);
+    } catch (error) {
+      onError(error instanceof Error ? error.message : `Could not ${action} extraction.`);
+    } finally {
+      setActionPending(null);
+    }
+  }, [applyBatch, batch, onError]);
 
   return {
     batch,
-    batchActive: Boolean(batch && isActive(batch)),
+    batchActive: Boolean(batch && isExtractionBatchActive(batch)),
     actionPending,
-    startBatch: start,
+    startBatch,
     pauseBatch: () => runAction("pause"),
     resumeBatch: () => runAction("resume"),
     cancelBatch: () => runAction("cancel"),
