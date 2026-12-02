@@ -106,8 +106,6 @@ Crawlee is not responsible for employer logo discovery or replacement. After M4-
 
 **Acceptance:** deterministic extraction works with AI disabled; both providers satisfy the same contract under mocked tests; fallback and caching are bounded; AI cannot affect hard gates or publish.
 
-
-
 **Implementation progress (2 December 2026):**
 
 - Added provider-neutral vacancy description enrichment using Groq as primary and Gemini as fallback.

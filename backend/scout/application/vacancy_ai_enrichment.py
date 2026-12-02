@@ -82,17 +82,15 @@ def enrich_description(connection_factory, description: str) -> str:
     return description
 
 
-
 def enrich_vacancies(
     connection_factory, vacancies: Sequence[NormalizedVacancy]
 ) -> list[NormalizedVacancy]:
     enriched = []
     for vacancy in vacancies:
-        description = enrich_description(
-            connection_factory, vacancy.description or ""
-        )
+        description = enrich_description(connection_factory, vacancy.description or "")
         enriched.append(
             replace(vacancy, description=description)
-            if description != vacancy.description else vacancy
+            if description != vacancy.description
+            else vacancy
         )
     return enriched

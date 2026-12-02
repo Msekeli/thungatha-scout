@@ -15,20 +15,24 @@ def render_sections(data: dict) -> str:
         items = value if isinstance(value, list) else ([value] if value else [])
         if items:
             output.append(f"<h3>{heading}</h3>")
-            output.append("<ul>" + "".join(
-                f"<li>{escape(str(item))}</li>" for item in items
-            ) + "</ul>")
+            output.append(
+                "<ul>"
+                + "".join(f"<li>{escape(str(item))}</li>" for item in items)
+                + "</ul>"
+            )
     return "".join(output)
 
 
 def request_sections(provider: str, prompt: str, settings) -> dict:
     if provider == "groq":
         from groq import Groq
+
         response = Groq(
             api_key=settings.groq_api_key.get_secret_value(),
             timeout=settings.ai_timeout_seconds,
         ).chat.completions.create(
-            model=settings.groq_model, temperature=0,
+            model=settings.groq_model,
+            temperature=0,
             max_tokens=settings.ai_max_output_tokens,
             response_format={"type": "json_object"},
             messages=[{"role": "user", "content": prompt}],
@@ -37,14 +41,14 @@ def request_sections(provider: str, prompt: str, settings) -> dict:
     else:
         from google import genai
         from google.genai import types
+
         client = genai.Client(
             api_key=settings.gemini_api_key.get_secret_value(),
-            http_options=types.HttpOptions(
-                timeout=settings.ai_timeout_seconds * 1000
-            ),
+            http_options=types.HttpOptions(timeout=settings.ai_timeout_seconds * 1000),
         )
         response = client.models.generate_content(
-            model=settings.gemini_model, contents=prompt,
+            model=settings.gemini_model,
+            contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 max_output_tokens=settings.ai_max_output_tokens,
@@ -53,8 +57,13 @@ def request_sections(provider: str, prompt: str, settings) -> dict:
         )
         raw = response.text or "{}"
     data = json.loads(raw)
-    fields = ("overview", "responsibilities", "requirements",
-              "preferred_qualifications", "benefits")
+    fields = (
+        "overview",
+        "responsibilities",
+        "requirements",
+        "preferred_qualifications",
+        "benefits",
+    )
     if not isinstance(data, dict) or not any(data.get(field) for field in fields):
         raise ValueError("Empty vacancy enrichment response")
     if not isinstance(data.get("overview", ""), str):
@@ -71,5 +80,12 @@ def retryable_provider_error(error: Exception) -> bool:
     except (TypeError, ValueError):
         status = None
     return isinstance(error, (TimeoutError, ConnectionError)) or status in {
-        408, 409, 425, 429, 500, 502, 503, 504
+        408,
+        409,
+        425,
+        429,
+        500,
+        502,
+        503,
+        504,
     }
