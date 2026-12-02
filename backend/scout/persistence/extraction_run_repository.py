@@ -3,7 +3,9 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
-from scout.persistence.extraction_run_history_operations import ExtractionRunHistoryOperations
+from scout.persistence.extraction_run_history_operations import (
+    ExtractionRunHistoryOperations,
+)
 
 
 class ExtractionRunRepository(ExtractionRunHistoryOperations):
