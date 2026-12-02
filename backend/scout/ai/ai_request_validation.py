@@ -10,7 +10,9 @@ def validate_ai_request(request: AIRequest, settings) -> AIRequest:
     if len(request.prompt) > settings.ai_max_input_characters:
         raise AIExecutionError("AI prompt exceeds the configured input limit")
     if request.image is not None:
-        if not request.image_mime_type or not request.image_mime_type.startswith("image/"):
+        if not request.image_mime_type or not request.image_mime_type.startswith(
+            "image/"
+        ):
             raise AIExecutionError("AI image MIME type is invalid")
         if len(request.image) > settings.ai_max_image_bytes:
             raise AIExecutionError("AI image exceeds the configured size limit")

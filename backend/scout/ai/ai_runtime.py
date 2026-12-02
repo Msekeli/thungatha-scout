@@ -19,7 +19,6 @@ from scout.settings import get_settings
 logger = logging.getLogger(__name__)
 
 
-
 def execute_ai_request(
     request: AIRequest, settings=None, providers: dict | None = None
 ) -> AIResponse:

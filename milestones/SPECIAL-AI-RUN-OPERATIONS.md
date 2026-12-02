@@ -257,7 +257,6 @@ The user approved the repository-backed design defaults. Backend and frontend im
 - Database integration tests and operational smoke tests remain outstanding. They must be run against the dedicated Scout database only, never the Thungatha destination database.
 - Vercel was not accessed or changed.
 
-
 ### Shared AI runtime execution controls — 2 December 2026
 
 - Added a process-wide, thread-safe bounded execution slot around shared provider execution. The synchronous runtime uses a bounded semaphore rather than an asyncio semaphore, matching the current synchronous provider adapters and the existing `asyncio.to_thread` logo call path.
@@ -270,7 +269,6 @@ The user approved the repository-backed design defaults. Backend and frontend im
 - The first intermediate CI failure also exposed an ordering issue between separate GitHub contents commits (runtime was updated before the response metadata field); the response contract was added in a subsequent commit. The latest branch contains both changes.
 - Shared cache unification is not implemented in this slice. Existing vacancy persistence and logo in-process caching remain unchanged; a cache contract and backend policy still need to be designed and tested before replacing them. No database migration or cache persistence behavior was changed.
 - No provider live smoke test, database integration test, frontend change, scheduler activation or Vercel operation was performed.
-
 
 ### AI runtime quality-gate correction — 2 December 2026
 
