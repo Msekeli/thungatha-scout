@@ -1,16 +1,15 @@
 import asyncio
 from uuid import UUID
 
-from scout.persistence.database_connection import get_database_connection
-from scout.persistence.extraction_batch_repository import ExtractionBatchRepository
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.extraction_batch_scheduler import BatchSourceScheduler
+from scout.vacancy_ingestion.extraction_batch_worker_persistence import ExtractionBatchWorkerPersistence
 from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 from scout.vacancy_ingestion.source_extraction_errors import SourceNotEligibleError
 
 
-class ExtractionBatchWorker:
+class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
     def __init__(self, settings: Settings | None = None) -> None:
         self._settings = settings or get_settings()
 
@@ -86,15 +85,3 @@ class ExtractionBatchWorker:
                     else ("partial" if batch["successful_sources"] else "failed")
                 )
                 repository.transition(batch_id, ("running",), target)
-
-    def _get(self, batch_id: UUID) -> dict:
-        with get_database_connection() as connection:
-            return ExtractionBatchRepository(connection).get(batch_id)
-
-    def _completed(self, batch_id: UUID) -> set[UUID]:
-        with get_database_connection() as connection:
-            return ExtractionBatchRepository(connection).completed_source_ids(batch_id)
-
-    def _write(self, method: str, *args) -> None:
-        with get_database_connection() as connection, connection.transaction():
-            getattr(ExtractionBatchRepository(connection), method)(*args)
