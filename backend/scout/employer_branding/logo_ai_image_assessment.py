@@ -1,3 +1,4 @@
+from scout.ai.provider_registry import enabled_provider_names
 from scout.employer_branding.logo_ai_clients import rasterize_svg_for_ai
 from scout.employer_branding.logo_ai_verification import (
     LogoAIUnavailable,
@@ -8,7 +9,7 @@ from scout.settings import get_settings
 
 async def ai_accepts_image(image, employer_name, diagnostics):
     settings = get_settings()
-    if not settings.ai_enabled:
+    if not enabled_provider_names(settings):
         diagnostics.append("AI_VERIFICATION_DISABLED")
         return True
     content, mime = image.content, image.content_type
