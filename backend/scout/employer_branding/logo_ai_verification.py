@@ -14,6 +14,13 @@ class LogoAIUnavailable(RuntimeError):
     pass
 
 
+def _retryable(error: Exception) -> bool:
+    status = getattr(error, "status_code", None) or getattr(error, "code", None)
+    return isinstance(error, (TimeoutError, ConnectionError)) or status in {
+        408, 409, 425, 429, 500, 502, 503, 504
+    }
+
+
 def _provider_error(provider: str, error: Exception) -> str:
     status = getattr(error, "status_code", None) or getattr(error, "code", None)
     suffix = f" HTTP {status}" if status else ""
@@ -56,6 +63,8 @@ async def assess_logo_image(image: bytes, mime: str, employer: str) -> LogoAsses
             if len(_CACHE) > 128:
                 _CACHE.pop(next(iter(_CACHE)))
             return result
-        except Exception as error:  # noqa: BLE001 - provider SDK failures are fallbackable
+        except Exception as error:  # noqa: BLE001 - isolate optional provider failures
             errors.append(_provider_error(provider, error))
+            if not _retryable(error):
+                break
     raise LogoAIUnavailable("; ".join(errors) or "No AI provider available")
