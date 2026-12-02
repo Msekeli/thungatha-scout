@@ -9,6 +9,7 @@ from scout.settings import Settings
 
 def settings() -> Settings:
     return Settings(
+        ai_enabled=True,
         ai_enabled_providers="gemini,groq",
         ai_primary_provider="gemini",
         ai_fallback_enabled=True,
