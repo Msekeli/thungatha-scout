@@ -46,8 +46,7 @@ def configured_settings(**overrides):
         "ai_max_image_bytes": 5000000,
         "ai_max_output_tokens": 2048,
     }
-    values.update(overrides)
-    return SimpleNamespace(**values)
+    return SimpleNamespace(**(values | overrides))
 
 
 def test_retryable_primary_failure_uses_configured_fallback():
