@@ -3,7 +3,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
-from scout.vacancy_ingestion.extraction_batch_errors import ActiveExtractionBatchError
+from scout.vacancy_ingestion.extraction_batch_errors import (
+    ActiveExtractionBatchError, InvalidExtractionBatchTransition,
+)
 from scout.vacancy_ingestion.extraction_batch_service import (
     ExtractionBatchService,
     get_extraction_batch_service,
@@ -52,7 +54,10 @@ def pause_batch(
     batch_id: UUID,
     service: ExtractionBatchService = Depends(get_extraction_batch_service),
 ) -> dict[str, Any]:
-    batch = service.pause(batch_id)
+    try:
+        batch = service.pause(batch_id)
+    except InvalidExtractionBatchTransition as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
     if batch is None:
         raise HTTPException(status_code=404, detail="Extraction batch not found.")
     return batch
@@ -63,7 +68,10 @@ async def resume_batch(
     batch_id: UUID,
     service: ExtractionBatchService = Depends(get_extraction_batch_service),
 ) -> dict[str, Any]:
-    batch = await service.resume(batch_id)
+    try:
+        batch = await service.resume(batch_id)
+    except InvalidExtractionBatchTransition as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
     if batch is None:
         raise HTTPException(status_code=404, detail="Extraction batch not found.")
     return batch
@@ -74,7 +82,10 @@ def cancel_batch(
     batch_id: UUID,
     service: ExtractionBatchService = Depends(get_extraction_batch_service),
 ) -> dict[str, Any]:
-    batch = service.cancel(batch_id)
+    try:
+        batch = service.cancel(batch_id)
+    except InvalidExtractionBatchTransition as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
     if batch is None:
         raise HTTPException(status_code=404, detail="Extraction batch not found.")
     return batch
