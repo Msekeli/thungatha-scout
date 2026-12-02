@@ -8,8 +8,6 @@ from scout.employer_branding.logo_ai_clients import (
 from scout.settings import get_settings
 
 _CACHE: dict[str, LogoAssessment] = {}
-_COUNTS: dict[str, int] = {}
-MAX_ASSESSMENTS_PER_EMPLOYER = 3
 
 
 class LogoAIUnavailable(RuntimeError):
@@ -24,20 +22,23 @@ def _provider_error(provider: str, error: Exception) -> str:
 
 async def assess_logo_image(image: bytes, mime: str, employer: str) -> LogoAssessment:
     settings = get_settings()
-    if not settings.ai_enabled:
+    enabled = {item.strip() for item in settings.ai_enabled_providers.split(",") if item.strip()}
+    if settings.gemini_enabled:
+        enabled.add("gemini")
+    if settings.groq_enabled:
+        enabled.add("groq")
+    if not (settings.ai_enabled or enabled):
         raise LogoAIUnavailable("AI logo verification is disabled")
     digest = hashlib.sha256(
         b"logo-vision-v1" + employer.casefold().encode() + mime.encode() + image
     ).hexdigest()
     if digest in _CACHE:
         return _CACHE[digest]
-    name = employer.casefold()
-    if _COUNTS.get(name, 0) >= MAX_ASSESSMENTS_PER_EMPLOYER:
-        raise LogoAIUnavailable("Per-employer AI assessment limit reached")
-    _COUNTS[name] = _COUNTS.get(name, 0) + 1
     providers = [settings.ai_primary_provider]
     if settings.ai_fallback_enabled:
         providers.append("groq" if providers[0] == "gemini" else "gemini")
+    if enabled:
+        providers = [provider for provider in providers if provider in enabled]
     errors = []
     for provider in providers:
         try:
