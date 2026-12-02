@@ -33,9 +33,7 @@ class CachedConnection:
                     }
                 ],
                 "preferred_qualifications": [],
-                "benefits": [
-                    {"text": "Medical aid", "evidence": "Medical aid"}
-                ],
+                "benefits": [{"text": "Medical aid", "evidence": "Medical aid"}],
             }
         }
 
@@ -69,9 +67,7 @@ def test_unsupported_ai_evidence_preserves_original_description(monkeypatch):
         ai_max_input_characters=30000,
     )
     sections = VacancyDescriptionSections(
-        requirements=[
-            {"text": "Remote work", "evidence": "Remote work is available"}
-        ]
+        requirements=[{"text": "Remote work", "evidence": "Remote work is available"}]
     )
     monkeypatch.setattr(enrichment, "get_settings", lambda: settings)
     monkeypatch.setattr(enrichment, "request_sections", lambda *_args: sections)
