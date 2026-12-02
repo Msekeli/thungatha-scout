@@ -1,9 +1,9 @@
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from test_extraction_run_repository_deltas import FakeConnection, Result
 
+from scout.persistence.extraction_run_repository import ExtractionRunRepository
 
 class CancelRequestedBatchConnection(FakeConnection):
     def execute(self, query, parameters=None):
