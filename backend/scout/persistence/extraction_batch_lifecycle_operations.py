@@ -37,7 +37,7 @@ class ExtractionBatchLifecycleOperations:
         self._connection.execute(
             "UPDATE extraction_batches SET "
             "completed_sources = (SELECT COUNT(*) FROM (" + latest + ") x "
-            "WHERE complete AND outcome IN ('success', 'empty')), "
+            "WHERE outcome <> 'running'), "
             "successful_sources = (SELECT COUNT(*) FROM (" + latest + ") x "
             "WHERE complete AND outcome IN ('success', 'empty')), "
             "failed_sources = (SELECT COUNT(*) FROM (" + latest + ") x "
