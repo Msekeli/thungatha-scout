@@ -1,9 +1,9 @@
 import pytest
 
 from registry_importer_test_connection import FakeConnection
+
 from scout.registry_importer import import_registry
 from scout.vacancy_ingestion.adapter_registry import RegistryValidationError
-
 
 def test_new_source_is_registered_without_verification_state() -> None:
     connection = FakeConnection()
