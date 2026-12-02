@@ -221,3 +221,16 @@ Record each checkpoint's changed files, schema/migration impact, tests, commands
 - The wrapper remains a thin feature-specific delegate to the shared `scout.ai` request/runtime contracts; provider adapters and shared runtime remain in `scout.ai`.
 - No schema, migration, configuration, frontend or Vercel changes were made.
 - Verification limitation: repository files were updated through GitHub. No local checkout or test runner was available, so backend pytest, Ruff, naming and line-limit checks remain unexecuted. Runtime acceptance is not claimed.
+
+
+### Extraction-run design review — 2 December 2026
+
+- Re-read the source-of-truth, active milestone, agent instructions, AI working guide and coding standards before continuing.
+- Inspected the current extraction routes, admin route registration, source repository, source extraction services, career-page persistence, child-run repository, migration 0002, settings, adapter registry and existing Operations panel/API client.
+- Confirmed batch routes can be protected under the existing admin router. The current source listing returns all sources; batch eligibility must explicitly require approved employer + verified source + allowed permission, with a fixed source snapshot.
+- Confirmed the existing child-run finish method performs missing-vacancy reconciliation only for complete success/empty results. This invariant must remain unchanged for paused, cancelled, partial, failed and interrupted parent runs.
+- Confirmed existing source operations are not resumable mid-request and current adapters return complete result lists. Recommended safe-boundary pause/cancel is to finish the current source and stop scheduling new sources.
+- Confirmed vacancy AI enrichment currently runs before persistence and the original provider payload remains in raw_payload. Recommended retaining this order during run-control work to avoid mixing two checkpoints.
+- Added repository-backed findings and recommended defaults to docs/EXTRACTION-RUN-OPERATIONS-DESIGN.md. No schema, API, coordinator or UI code was changed.
+- Before implementation, the user must approve the parent/overlap policy, eligible source criteria, concurrency defaults and safe-boundary semantics. The deployment's API worker/replica topology must also be confirmed to select a safe database-backed worker lease strategy.
+- The active milestone continues to defer scheduler activation. No Vercel operation was performed.
