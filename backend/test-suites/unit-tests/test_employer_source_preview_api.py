@@ -1,8 +1,8 @@
 from uuid import uuid4
 
-from scout.api.employers import get_employer_service
 from employer_api_test_doubles import FakeEmployerService, client_for
 
+from scout.api.employers import get_employer_service
 
 def test_source_preview_is_saved_without_approval_fields() -> None:
     service = FakeEmployerService()
