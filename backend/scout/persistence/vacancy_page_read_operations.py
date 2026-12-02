@@ -1,28 +1,24 @@
 from typing import Any
 from uuid import UUID
 
-from scout.persistence.vacancy_freshness_policy import EFFECTIVE_DATE_SQL, FRESHNESS_SQL
+from scout.persistence.vacancy_freshness_policy import FRESHNESS_SQL
 from scout.persistence.vacancy_location_scope import location_scope_condition
 
 MAX_AGE_CONDITION = f"({FRESHNESS_SQL})"
 AGE_FILTERS = {
     "new": "v.first_seen_at >= NOW() - INTERVAL '24 hours'",
-    "fresh": f"{EFFECTIVE_DATE_SQL} > NOW() - INTERVAL '8 days'",
-    "8_14": f"{EFFECTIVE_DATE_SQL} < NOW() - INTERVAL '8 days' AND {EFFECTIVE_DATE_SQL} >= NOW() - INTERVAL '15 days'",
-    "15_30": f"{EFFECTIVE_DATE_SQL} < NOW() - INTERVAL '15 days' AND {EFFECTIVE_DATE_SQL} >= NOW() - INTERVAL '31 days'",
-    "over_30": f"{EFFECTIVE_DATE_SQL} < NOW() - INTERVAL '31 days'",
-    "undated": "v.source_updated_at IS NULL AND v.published_at IS NULL",
+    "fresh": "GREATEST(v.published_at, v.source_updated_at) > NOW() - INTERVAL '8 days'",
+    "8_14": "GREATEST(v.published_at, v.source_updated_at) < NOW() - INTERVAL '8 days' AND GREATEST(v.published_at, v.source_updated_at) >= NOW() - INTERVAL '15 days'",
+    "15_30": "GREATEST(v.published_at, v.source_updated_at) < NOW() - INTERVAL '15 days' AND GREATEST(v.published_at, v.source_updated_at) >= NOW() - INTERVAL '31 days'",
+    "over_30": "GREATEST(v.published_at, v.source_updated_at) < NOW() - INTERVAL '31 days'",
+    "undated": "v.source_updated_at IS NULL OR v.published_at IS NULL",
 }
 
 
 class VacancyPageReadOperations:
     def list_page(
-        self,
-        employer_id: UUID | None = None,
-        location_scope: str = "south_africa",
-        limit: int = 50,
-        offset: int = 0,
-        age_filter: str = "all",
+        self, employer_id: UUID | None = None, location_scope: str = "south_africa",
+        limit: int = 50, offset: int = 0, age_filter: str = "all",
     ) -> dict[str, Any]:
         conditions = ["v.status = 'active'", "v.archived_at IS NULL", MAX_AGE_CONDITION]
         parameters: list[Any] = []
@@ -42,13 +38,8 @@ class VacancyPageReadOperations:
             f"SELECT COUNT(*) AS total FROM vacancies v WHERE {where}", parameters
         ).fetchone()["total"]
         items = self._read_items(where, parameters, limit, offset)
-        return {
-            "items": items,
-            "total": total,
-            "limit": limit,
-            "offset": offset,
-            "has_more": offset + len(items) < total,
-        }
+        return {"items": items, "total": total, "limit": limit, "offset": offset,
+                "has_more": offset + len(items) < total}
 
     def _read_items(
         self, where: str, values: list[Any], limit: int, offset: int
@@ -68,8 +59,7 @@ class VacancyPageReadOperations:
             FROM vacancies v JOIN employer_sources s ON s.id = v.source_id
             JOIN employers e ON e.id = v.employer_id
             WHERE {where}
-            ORDER BY {EFFECTIVE_DATE_SQL} DESC, v.created_at DESC
+            ORDER BY GREATEST(v.published_at, v.source_updated_at) DESC, v.created_at DESC
             LIMIT %s OFFSET %s
-            """,
-            [*values, limit, offset],
+            """, [*values, limit, offset],
         ).fetchall()

@@ -20,11 +20,8 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
     ) -> tuple[int, int]:
         inserted = updated = 0
         for vacancy in vacancies:
-            has_employer_date = bool(vacancy.published_at or vacancy.source_updated_at)
-            if has_employer_date and not is_vacancy_fresh(
-                vacancy.published_at,
-                vacancy.source_updated_at,
-                datetime.now(timezone.utc),
+            if not is_vacancy_fresh(
+                vacancy.published_at, vacancy.source_updated_at, datetime.now(timezone.utc)
             ):
                 continue
             if not is_south_african_location(vacancy.location_text):

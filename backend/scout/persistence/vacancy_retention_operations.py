@@ -1,14 +1,11 @@
 from typing import Any
 
+from scout.persistence.vacancy_freshness_policy import FRESHNESS_SQL
+
 
 class VacancyRetentionOperations:
     def delete_expired_vacancies(self) -> int:
         result = self._connection.execute(
-            """
-            DELETE FROM vacancies
-            WHERE COALESCE(
-                GREATEST(published_at, source_updated_at), first_seen_at
-            ) < NOW() - INTERVAL '35 days'
-            """
+            f"DELETE FROM vacancies v WHERE NOT ({FRESHNESS_SQL})"
         )
         return result.rowcount

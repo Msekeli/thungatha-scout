@@ -1,6 +1,6 @@
 from typing import Any
 
-from scout.persistence.vacancy_freshness_policy import EFFECTIVE_DATE_SQL, FRESHNESS_SQL
+from scout.persistence.vacancy_freshness_policy import FRESHNESS_SQL
 from scout.persistence.vacancy_location_scope import location_scope_condition
 
 
@@ -8,7 +8,10 @@ class VacancyExportReadOperations:
     def export_page(
         self, limit: int, offset: int, location_scope: str = "south_africa"
     ) -> dict[str, Any]:
-        where = f"v.status = 'active' AND v.archived_at IS NULL AND ({FRESHNESS_SQL})"
+        where = (
+            "v.status = 'active' AND v.archived_at IS NULL "
+            f"AND ({FRESHNESS_SQL})"
+        )
         location_condition, parameters = location_scope_condition(location_scope)
         if location_condition:
             where += f" AND {location_condition}"
@@ -27,16 +30,10 @@ class VacancyExportReadOperations:
                    v.application_url, v.published_at, v.source_updated_at,
                    v.first_seen_at
             {joins} WHERE {where}
-            ORDER BY {EFFECTIVE_DATE_SQL} DESC, v.created_at DESC, v.id ASC
+            ORDER BY GREATEST(v.published_at, v.source_updated_at) DESC,
+                     v.created_at DESC, v.id ASC
             LIMIT %s OFFSET %s
-            """,
-            [*parameters, limit, offset],
+            """, [*parameters, limit, offset],
         ).fetchall()
-        return {
-            "items": rows,
-            "total": total,
-            "limit": limit,
-            "offset": offset,
-            "has_more": offset + len(rows) < total,
-            "location_scope": location_scope,
-        }
+        return {"items": rows, "total": total, "limit": limit, "offset": offset,
+                "has_more": offset + len(rows) < total, "location_scope": location_scope}

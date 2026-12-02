@@ -36,8 +36,8 @@ class VacancyCollectionReadOperations:
             JOIN employers e ON e.id = v.employer_id
             WHERE v.status = 'active' AND v.archived_at IS NULL
               AND ({FRESHNESS_SQL}) {employer_filter}
-            ORDER BY v.source_updated_at DESC NULLS LAST, v.created_at DESC
+            ORDER BY GREATEST(v.published_at, v.source_updated_at) DESC,
+                     v.created_at DESC
             LIMIT %s OFFSET %s
-            """,
-            parameters,
+            """, parameters,
         ).fetchall()

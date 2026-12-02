@@ -1,7 +1,6 @@
--- Permanently remove vacancies beyond the employer-date or Scout fallback limit.
--- GREATEST uses whichever employer date is available, preferring the latest.
--- first_seen_at is only the retention fallback when both employer dates are absent.
+-- Permanently remove vacancies missing either employer date or older than 35 days.
 DELETE FROM vacancies
-WHERE COALESCE(
-    GREATEST(published_at, source_updated_at), first_seen_at
-) < NOW() - INTERVAL '35 days';
+WHERE published_at IS NULL
+   OR source_updated_at IS NULL
+   OR published_at < NOW() - INTERVAL '35 days'
+   OR source_updated_at < NOW() - INTERVAL '35 days';
