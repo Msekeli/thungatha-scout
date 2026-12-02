@@ -29,6 +29,7 @@ class FakeConnection:
 
 def test_condensation_returns_only_three_candidate_sections(monkeypatch):
     settings = SimpleNamespace(
+        ai_enabled=True,
         ai_enabled_providers="groq,gemini",
         ai_max_input_characters=30000,
     )
@@ -51,6 +52,7 @@ def test_condensation_returns_only_three_candidate_sections(monkeypatch):
 def test_provider_failure_preserves_original_description(monkeypatch):
     description = "Unstructured vacancy details " * 30
     settings = SimpleNamespace(
+        ai_enabled=True,
         ai_enabled_providers="groq,gemini",
         ai_max_input_characters=30000,
     )
@@ -65,6 +67,7 @@ def test_provider_failure_preserves_original_description(monkeypatch):
 
 def test_cached_condensation_skips_provider_request(monkeypatch):
     settings = SimpleNamespace(
+        ai_enabled=True,
         ai_enabled_providers="groq,gemini",
         ai_max_input_characters=30000,
     )
