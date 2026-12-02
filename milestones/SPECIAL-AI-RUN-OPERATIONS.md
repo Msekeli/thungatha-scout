@@ -4,11 +4,11 @@
 **Priority:** Immediate — next implementation priority on `dev`  
 **Status:** Not started  
 **Decision date:** 2 December 2026  
-**Scope:** Shared AI capability architecture and reliable, controllable extraction runs
+**Scope:** AI capability mapping and shared architecture, employer/local discovery, reliable extraction run operations, and repository structure
 
 ## Purpose
 
-Establish one consistent AI integration boundary across Scout and make extraction runs observable and controllable. This is a focused special milestone, not a new phase at the end of the roadmap. Work begins immediately and takes priority over the previously planned next adapter or unrelated roadmap tasks. Existing milestones remain in place; this milestone coordinates only the overlapping work required for these foundations.
+Establish a documented view of every current and intended AI use across Scout, one consistent AI integration boundary, a maintainable repository structure, and extraction runs that are observable and controllable. This is a focused special milestone, not a new phase at the end of the roadmap. Work begins immediately and takes priority over the previously planned next adapter or unrelated roadmap tasks. Existing milestones remain in place; this milestone coordinates only the overlapping work required for these foundations.
 
 ## Product decisions
 
@@ -63,6 +63,30 @@ Establish one consistent AI integration boundary across Scout and make extractio
 - Refresh Companies, Jobs and relevant metrics once a run reaches a terminal state. Preserve the currently displayed content while it is active.
 - Avoid WebSockets or new infrastructure unless polling is shown to be inadequate. Prefer lightweight status polling with bounded frequency and cleanup.
 
+
+### E — AI usage inventory and workflow integration
+
+- Produce an evidence-based inventory of every current, experimental, scaffolded and planned AI use in Scout. For each use, record its workflow, code entry point, current status, provider/model, inputs, outputs, evidence requirements, deterministic owner, failure behavior, tests and whether it is enabled.
+- Explicitly cover employer discovery and local employer discovery (including Cape Town candidate research and evidence gathering), careers-page discovery, ATS/platform identification, employer/source classification and verification assistance, vacancy extraction, description structuring, vacancy classification/normalisation, and employer-logo candidate assessment/verification.
+- Inspect existing AI-related implementations rather than assuming the only call site is vacancy enrichment. In particular, audit the existing vacancy AI pipeline/provider/enrichment modules and the employer-branding logo AI clients and verification modules.
+- Distinguish AI that is actually invoked from SDK/dependency scaffolding, dormant code, manual research workflows and future proposals. Do not label a workflow AI-powered without verified end-to-end evidence.
+- Identify duplicated provider-specific logic and map each capability to the shared AI boundary. Keep capability-specific prompts, schemas, evidence rules and outputs owned by their domain services.
+- For local employer discovery, AI may help find candidate employers, careers entry points and supporting evidence, but must not fabricate local presence or recruitment history. Employer identity, official source relationship, geographic relevance and approval remain evidence-based decisions; headquarters/address must not be substituted for vacancy-location evidence.
+- Define which AI uses are appropriate, optional, deferred or prohibited. AI must not approve employers/sources, grant source permission, invent evidence, bypass deterministic gates, write directly to the Thungatha destination or publish.
+- Include provider-offline, disabled-AI and invalid-output behavior for each capability so deterministic workflows continue safely.
+
+### F — Repository structure and controlled reorganisation
+
+- Audit the complete current repository tree, including backend packages, frontend feature folders, tests, registries, migrations, diagnostics, scripts, reports, documentation and configuration. Identify misplaced files, duplicate responsibilities, oversized modules, vague folder ownership and inconsistent naming.
+- Produce and review a target folder/file structure before moving code. The target must show the responsibility and ownership of each major directory and the intended location for new features, tests, AI capabilities/providers, discovery workflows, extraction orchestration, persistence, registries, operational diagnostics and documentation.
+- Keep the structure aligned with the existing architecture and deployment model. Prefer clear domain/feature ownership and explicit application/infrastructure boundaries; do not create layers or folders that have no concrete responsibility.
+- Establish a clear distinction between production application code, automated tests, live/opt-in integration tests, one-off diagnostics/research tools, operational scripts, registries/configuration, migrations, and historical reports.
+- Define naming and file-size rules consistently with AGENTS.md and CODING-STANDARDS.md. Every handwritten source file remains at or below 100 physical lines; split by cohesive responsibility, not arbitrary fragments.
+- Create a file-move map showing current path, proposed path, reason, and all affected imports/configuration/test discovery/CI/documentation references.
+- Reorganise in small, verifiable batches. Preserve behavior and history; do not delete useful experiments, diagnostic evidence, registries or reports merely because they are not runtime code.
+- Update package imports, test configuration, tooling, deployment configuration, CI workflows and documentation in the same relevant change. Run targeted tests plus mandatory naming and line-limit checks after each batch.
+- Document the final tree and rules so future contributors and AI coding tools place new files consistently. Do not create speculative empty folders.
+
 ## Explicit non-goals
 
 - Do not activate automatic scheduling in this milestone.
@@ -72,22 +96,27 @@ Establish one consistent AI integration boundary across Scout and make extractio
 - Do not delete employer/source records or historical extraction evidence.
 - Do not change Thungatha publishing policy or bypass deterministic quality gates.
 - Do not replace the existing crawler or ATS adapters wholesale.
+- Do not apply a cosmetic, repository-wide file move without a reviewed target structure and dependency map.
+- Do not add AI to every workflow by default; each use must have a justified role, evidence contract and deterministic fallback.
 
 ## Implementation order
 
-1. Audit existing AI call sites and extraction/run lifecycle implementation; produce a concise current-state map and identify persistence/schema changes.
-2. Agree the provider-neutral AI contracts and run state-transition/recovery model before implementation.
-3. Implement and test the shared AI foundation.
-4. Implement durable run controls, bounded cancellation and graceful shutdown.
-5. Add progressive batch persistence and source/run progress.
-6. Integrate the lightweight Operations UI and non-disruptive global indicator.
-7. Run regression checks across all existing adapters and workflows.
+1. Audit all current and planned AI usage, including local employer discovery, career/source discovery, logo assessment and vacancy enrichment; classify each use by verified implementation status.
+2. Audit extraction/run lifecycle and the complete repository tree; produce the AI workflow map, current-vs-target folder structure, file-move map and persistence/schema impact.
+3. Review the AI capability boundaries, provider-neutral contracts, run state/recovery model and target repository structure before broad implementation.
+4. Implement and test shared AI contracts/providers, then migrate existing capability call sites without changing deterministic authority.
+5. Implement durable run controls, bounded cancellation and graceful shutdown.
+6. Add progressive batch persistence and source/run progress.
+7. Reorganise the repository in small batches, updating all references and verifying each batch.
+8. Integrate the lightweight Operations UI and non-disruptive global indicator.
+9. Run regression checks across AI capabilities, local/employer discovery, all existing adapters and frontend workflows.
 
 The workstreams may be split into small reviewable commits, but the milestone remains the immediate priority. Do not proceed with unrelated adapter expansion until the user reviews this milestone's implementation outcome.
 
 ## Acceptance criteria
 
-- Every Scout AI feature uses the same provider-independent infrastructure; no feature calls a provider SDK directly.
+- A complete AI usage inventory documents current, experimental, scaffolded and planned uses, including local employer discovery and employer-branding/logo verification.
+- Every enabled Scout AI capability uses the same provider-independent infrastructure; no feature calls a provider SDK directly.
 - Ollama, Gemini and Groq implementations have explicit configuration and tests; unconfigured/unavailable providers fail clearly without breaking deterministic workflows.
 - Structured outputs are validated against task schemas and source evidence before use.
 - Provider selection/fallback, retries, concurrency, timeout and caching are bounded and observable.
@@ -100,6 +129,7 @@ The workstreams may be split into small reviewable commits, but the milestone re
 - Other pages retain their current content during a run and show only a compact activity indication; affected data refreshes after completion.
 - Partial, paused, cancelled or failed runs never perform missing-vacancy reconciliation or expiry.
 - Existing freshness, identity, idempotency, security, source-permission and Scout/Thungatha data-boundary rules remain intact.
+- The reviewed target repository structure, directory ownership rules and file-move map are documented; reorganised paths preserve imports, test discovery, configuration and CI behavior.
 - Relevant backend/frontend tests, mandatory line-limit and naming checks, and adapter regression checks pass. Exact commands and results are recorded.
 - No scheduler is activated and no unapproved paid resource is introduced.
 
