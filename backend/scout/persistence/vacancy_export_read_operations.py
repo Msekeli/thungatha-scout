@@ -4,8 +4,9 @@ from scout.persistence.vacancy_location_scope import location_scope_condition
 
 
 class VacancyExportReadOperations:
-    def export_page(self, limit: int, offset: int,
-                    location_scope: str = "south_africa") -> dict[str, Any]:
+    def export_page(
+        self, limit: int, offset: int, location_scope: str = "south_africa"
+    ) -> dict[str, Any]:
         where = (
             "v.status = 'active' AND v.archived_at IS NULL AND "
             "(v.source_updated_at IS NULL OR "
@@ -33,8 +34,14 @@ class VacancyExportReadOperations:
                      v.source_updated_at DESC NULLS LAST,
                      v.created_at DESC, v.id ASC
             LIMIT %s OFFSET %s
-            """, [*parameters, limit, offset],
+            """,
+            [*parameters, limit, offset],
         ).fetchall()
-        return {"items": rows, "total": total, "limit": limit, "offset": offset,
-                "has_more": offset + len(rows) < total,
-                "location_scope": location_scope}
+        return {
+            "items": rows,
+            "total": total,
+            "limit": limit,
+            "offset": offset,
+            "has_more": offset + len(rows) < total,
+            "location_scope": location_scope,
+        }

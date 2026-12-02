@@ -3,15 +3,17 @@ from uuid import UUID
 
 
 class VacancyCollectionReadOperations:
-    def list_for_employer(self, employer_id: UUID, limit: int = 200,
-                          offset: int = 0) -> list[dict[str, Any]]:
+    def list_for_employer(
+        self, employer_id: UUID, limit: int = 200, offset: int = 0
+    ) -> list[dict[str, Any]]:
         return self._list_active(employer_id, limit, offset)
 
     def list_all(self, limit: int = 200, offset: int = 0) -> list[dict[str, Any]]:
         return self._list_active(None, limit, offset)
 
-    def _list_active(self, employer_id: UUID | None, limit: int,
-                     offset: int) -> list[dict[str, Any]]:
+    def _list_active(
+        self, employer_id: UUID | None, limit: int, offset: int
+    ) -> list[dict[str, Any]]:
         employer_filter = " AND v.employer_id = %s" if employer_id else ""
         parameters: list[Any] = [employer_id] if employer_id else []
         parameters.extend((limit, offset))
@@ -36,5 +38,6 @@ class VacancyCollectionReadOperations:
               {employer_filter}
             ORDER BY v.source_updated_at DESC NULLS LAST, v.created_at DESC
             LIMIT %s OFFSET %s
-            """, parameters,
+            """,
+            parameters,
         ).fetchall()

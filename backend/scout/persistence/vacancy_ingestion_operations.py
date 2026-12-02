@@ -21,7 +21,10 @@ def is_eligible_by_update_date(updated_at: datetime | None) -> bool:
 
 class VacancyIngestionOperations:
     def upsert_batch(
-        self, employer_id: UUID, source_id: UUID, source_url: str,
+        self,
+        employer_id: UUID,
+        source_id: UUID,
+        source_url: str,
         vacancies: list[NormalizedVacancy],
     ) -> tuple[int, int]:
         inserted = updated = 0

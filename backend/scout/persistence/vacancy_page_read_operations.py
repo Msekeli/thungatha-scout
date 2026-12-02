@@ -4,8 +4,7 @@ from uuid import UUID
 from scout.persistence.vacancy_location_scope import location_scope_condition
 
 MAX_AGE_CONDITION = (
-    "(v.source_updated_at IS NULL OR "
-    "v.source_updated_at >= NOW() - INTERVAL '35 days')"
+    "(v.source_updated_at IS NULL OR v.source_updated_at >= NOW() - INTERVAL '35 days')"
 )
 AGE_FILTERS = {
     "new": "v.first_seen_at >= NOW() - INTERVAL '24 hours'",
@@ -19,9 +18,12 @@ AGE_FILTERS = {
 
 class VacancyPageReadOperations:
     def list_page(
-        self, employer_id: UUID | None = None,
-        location_scope: str = "south_africa", limit: int = 50,
-        offset: int = 0, age_filter: str = "all",
+        self,
+        employer_id: UUID | None = None,
+        location_scope: str = "south_africa",
+        limit: int = 50,
+        offset: int = 0,
+        age_filter: str = "all",
     ) -> dict[str, Any]:
         conditions = ["v.status = 'active'", "v.archived_at IS NULL", MAX_AGE_CONDITION]
         parameters: list[Any] = []
@@ -41,11 +43,17 @@ class VacancyPageReadOperations:
             f"SELECT COUNT(*) AS total FROM vacancies v WHERE {where}", parameters
         ).fetchone()["total"]
         items = self._read_items(where, parameters, limit, offset)
-        return {"items": items, "total": total, "limit": limit, "offset": offset,
-                "has_more": offset + len(items) < total}
+        return {
+            "items": items,
+            "total": total,
+            "limit": limit,
+            "offset": offset,
+            "has_more": offset + len(items) < total,
+        }
 
-    def _read_items(self, where: str, values: list[Any], limit: int,
-                    offset: int) -> list[dict[str, Any]]:
+    def _read_items(
+        self, where: str, values: list[Any], limit: int, offset: int
+    ) -> list[dict[str, Any]]:
         return self._connection.execute(
             f"""
             SELECT v.id, v.employer_id, v.source_id, v.external_job_id,
@@ -63,5 +71,6 @@ class VacancyPageReadOperations:
             WHERE {where}
             ORDER BY v.source_updated_at DESC NULLS LAST, v.created_at DESC
             LIMIT %s OFFSET %s
-            """, [*values, limit, offset],
+            """,
+            [*values, limit, offset],
         ).fetchall()
