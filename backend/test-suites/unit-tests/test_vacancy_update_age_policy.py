@@ -1,8 +1,8 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
 
-NOW = datetime(2026, 12, 2, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 2, tzinfo=UTC)
 
 
 def test_both_employer_dates_within_35_days_qualify() -> None:
