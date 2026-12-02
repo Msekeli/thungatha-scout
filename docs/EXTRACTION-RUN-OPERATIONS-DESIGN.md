@@ -267,7 +267,6 @@ The following implementation has been committed for verification:
 - The first test run exposed a fixture that did not explicitly enable the shared AI provider boundary; the fixture was corrected and the complete rerun passed.
 - This CI evidence covers mocked/unit/integration test suites and build checks. Live PostgreSQL batch behavior, public ATS requests, and live Ollama/Gemini/Groq calls remain unverified.
 
-
 ## 15. Adapter streaming implementation increment — 2 December 2026
 
 - Added an optional callback-based retrieve_stream capability while retaining the existing retrieve contract for preview and other legacy callers.

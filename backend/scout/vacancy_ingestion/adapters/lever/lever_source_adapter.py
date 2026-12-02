@@ -5,8 +5,12 @@ from typing import Any
 import httpx
 
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
-from scout.vacancy_ingestion.adapters.lever.lever_postings_client import LeverPostingsClient
-from scout.vacancy_ingestion.adapters.lever.lever_vacancy_mapper import map_lever_posting
+from scout.vacancy_ingestion.adapters.lever.lever_postings_client import (
+    LeverPostingsClient,
+)
+from scout.vacancy_ingestion.adapters.lever.lever_vacancy_mapper import (
+    map_lever_posting,
+)
 
 
 class LeverSourceAdapter:
@@ -15,14 +19,18 @@ class LeverSourceAdapter:
 
     async def retrieve(self, source_config: Mapping[str, Any]) -> ATSAdapterResult:
         batches = []
-        result = await self.retrieve_stream(source_config, lambda batch: _append(batches, batch))
+        result = await self.retrieve_stream(
+            source_config, lambda batch: _append(batches, batch)
+        )
         vacancies = [vacancy for batch in batches for vacancy in batch]
         return replace(result, vacancies=vacancies)
 
     async def retrieve_stream(self, source_config, on_batch) -> ATSAdapterResult:
         slug, region = source_config.get("slug"), source_config.get("region")
         if not isinstance(slug, str) or not isinstance(region, str):
-            raise TypeError("Lever source configuration requires string slug and region.")
+            raise TypeError(
+                "Lever source configuration requires string slug and region."
+            )
         mapping_errors = 0
         emitted = 0
 
@@ -43,8 +51,13 @@ class LeverSourceAdapter:
         if mapping_errors:
             if outcome in {"success", "empty"}:
                 outcome = "partial"
-            complete, detail = False, f"{mapping_errors} Lever postings failed normalization."
-        return ATSAdapterResult(outcome, [], result.pages_fetched, complete, detail, emitted)
+            complete, detail = (
+                False,
+                f"{mapping_errors} Lever postings failed normalization.",
+            )
+        return ATSAdapterResult(
+            outcome, [], result.pages_fetched, complete, detail, emitted
+        )
 
     async def close(self) -> None:
         await self._client.close()

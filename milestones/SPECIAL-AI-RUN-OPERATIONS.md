@@ -332,7 +332,6 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - The first test run exposed a fixture that did not explicitly enable the shared AI provider boundary; the fixture was corrected and the complete rerun passed.
 - This CI evidence covers mocked/unit/integration test suites and build checks. Live PostgreSQL batch behavior, public ATS requests, and live Ollama/Gemini/Groq calls remain unverified.
 
-
 ### Adapter-level streaming persistence increment — 2 December 2026
 
 - Introduced an optional callback-based retrieve_stream capability without removing or changing the existing retrieve contract used by legacy callers.

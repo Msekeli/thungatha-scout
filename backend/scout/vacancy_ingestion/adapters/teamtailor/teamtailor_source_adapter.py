@@ -5,9 +5,15 @@ from typing import Any
 import httpx
 
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
-from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_client import TeamtailorFeedClient
-from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_url_parser import parse_teamtailor_careers_url
-from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_vacancy_mapper import map_teamtailor_job
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_client import (
+    TeamtailorFeedClient,
+)
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_url_parser import (
+    parse_teamtailor_careers_url,
+)
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_vacancy_mapper import (
+    map_teamtailor_job,
+)
 
 
 class TeamtailorSourceAdapter:
@@ -17,7 +23,9 @@ class TeamtailorSourceAdapter:
 
     async def retrieve(self, source_config: Mapping[str, Any]) -> ATSAdapterResult:
         batches = []
-        result = await self.retrieve_stream(source_config, lambda batch: _append(batches, batch))
+        result = await self.retrieve_stream(
+            source_config, lambda batch: _append(batches, batch)
+        )
         return replace(result, vacancies=[item for batch in batches for item in batch])
 
     async def retrieve_stream(self, source_config, on_batch) -> ATSAdapterResult:
@@ -43,12 +51,19 @@ class TeamtailorSourceAdapter:
                 emitted += len(vacancies)
                 await on_batch(vacancies)
 
-        result = await self._client.retrieve_stream(config["careers_url"], feed_url, map_page)
+        result = await self._client.retrieve_stream(
+            config["careers_url"], feed_url, map_page
+        )
         outcome, complete, detail = result.outcome, result.complete, result.detail
         if mapping_errors:
             outcome = "partial" if outcome in {"success", "empty"} else outcome
-            complete, detail = False, f"{mapping_errors} Teamtailor vacancies failed normalization."
-        return ATSAdapterResult(outcome, [], result.pages_fetched, complete, detail, emitted)
+            complete, detail = (
+                False,
+                f"{mapping_errors} Teamtailor vacancies failed normalization.",
+            )
+        return ATSAdapterResult(
+            outcome, [], result.pages_fetched, complete, detail, emitted
+        )
 
     async def close(self) -> None:
         await self._client.close()

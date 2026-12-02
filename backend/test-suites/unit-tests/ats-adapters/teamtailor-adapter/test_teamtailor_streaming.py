@@ -2,7 +2,9 @@ import asyncio
 
 import httpx
 
-from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_client import TeamtailorFeedClient
+from scout.vacancy_ingestion.adapters.teamtailor.teamtailor_feed_client import (
+    TeamtailorFeedClient,
+)
 
 BASE = "https://root.teamtailor.com/jobs"
 XML = """<rss xmlns:tt="https://teamtailor.com/locations"><channel>
@@ -15,15 +17,23 @@ def item(identifier):
 
 def test_streaming_emits_pages_without_accumulating_jobs():
     def handler(request):
-        items = item("one") + item("two") if request.url.params["offset"] == "0" else item("three")
+        items = (
+            item("one") + item("two")
+            if request.url.params["offset"] == "0"
+            else item("three")
+        )
         return httpx.Response(200, text=XML.format(items=items))
 
     async def run():
         batches = []
+
         async def emit(jobs, title):
             batches.append(([job["guid"] for job in jobs], title))
+
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
-            result = await TeamtailorFeedClient(client, page_size=2).retrieve_stream(BASE, BASE + ".rss", emit)
+            result = await TeamtailorFeedClient(client, page_size=2).retrieve_stream(
+                BASE, BASE + ".rss", emit
+            )
         return result, batches
 
     result, batches = asyncio.run(run())
@@ -40,10 +50,14 @@ def test_later_rate_limit_after_streamed_page_is_partial():
 
     async def run():
         batches = []
+
         async def emit(jobs, title):
             batches.extend(jobs)
+
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
-            result = await TeamtailorFeedClient(client, page_size=2).retrieve_stream(BASE, BASE + ".rss", emit)
+            result = await TeamtailorFeedClient(client, page_size=2).retrieve_stream(
+                BASE, BASE + ".rss", emit
+            )
         return result, batches
 
     result, batches = asyncio.run(run())

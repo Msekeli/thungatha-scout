@@ -5,7 +5,9 @@ from typing import Any
 
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
 from scout.vacancy_ingestion.adapters.workday.workday_cxs_client import WorkdayCxsClient
-from scout.vacancy_ingestion.adapters.workday.workday_vacancy_mapper import map_workday_vacancy
+from scout.vacancy_ingestion.adapters.workday.workday_vacancy_mapper import (
+    map_workday_vacancy,
+)
 
 
 class WorkdaySourceAdapter:
@@ -17,7 +19,9 @@ class WorkdaySourceAdapter:
 
     async def retrieve(self, source_config: Mapping[str, Any]) -> ATSAdapterResult:
         batches = []
-        result = await self.retrieve_stream(source_config, lambda batch: _append(batches, batch))
+        result = await self.retrieve_stream(
+            source_config, lambda batch: _append(batches, batch)
+        )
         return replace(result, vacancies=[item for batch in batches for item in batch])
 
     async def retrieve_stream(self, source_config, on_batch) -> ATSAdapterResult:
@@ -27,10 +31,12 @@ class WorkdaySourceAdapter:
         emitted, errors, failures = 0, [], []
         for offset in range(0, len(listing.postings), 20):
             jobs = listing.postings[offset : offset + 20]
-            results = await asyncio.gather(*[
-                _retrieve_one(self._client, source_config, job, host, site, locale)
-                for job in jobs
-            ])
+            results = await asyncio.gather(
+                *[
+                    _retrieve_one(self._client, source_config, job, host, site, locale)
+                    for job in jobs
+                ]
+            )
             vacancies = []
             for vacancy, error, failure in results:
                 if error:
@@ -48,9 +54,12 @@ class WorkdaySourceAdapter:
             outcome = "partial"
         detail = listing.detail or (
             f"{len(errors)} Workday postings could not be normalized or detailed."
-            if errors else None
+            if errors
+            else None
         )
-        return ATSAdapterResult(outcome, [], listing.pages_fetched, complete, detail, listing.total)
+        return ATSAdapterResult(
+            outcome, [], listing.pages_fetched, complete, detail, listing.total
+        )
 
 
 async def _retrieve_one(client, config, job, host, site, locale):

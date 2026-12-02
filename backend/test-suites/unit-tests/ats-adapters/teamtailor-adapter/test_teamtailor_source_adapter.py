@@ -22,16 +22,20 @@ XML = """<rss xmlns:tt="https://teamtailor.com/locations"><channel>
 def test_maps_teamtailor_vacancy_and_preserves_advert_link() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, text=XML)
+
     async def run():
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
             return await TeamtailorSourceAdapter(client).retrieve(
                 {"careers_url": "https://root.teamtailor.com/jobs"}
             )
+
     result = asyncio.run(run())
     vacancy = result.vacancies[0]
     assert result.complete is True
     assert vacancy.external_job_id == "ae43e465-6807-4964-91b2-c8479023ae95"
-    assert vacancy.location_text == "Cape Town, South Africa; Johannesburg, South Africa"
+    assert (
+        vacancy.location_text == "Cape Town, South Africa; Johannesburg, South Africa"
+    )
     assert vacancy.department == "Product"
     assert vacancy.description == "<p>Support product</p>"
     assert len(vacancy.raw_payload["locations"]) == 2
@@ -44,16 +48,20 @@ def test_maps_teamtailor_vacancy_and_preserves_advert_link() -> None:
 def test_source_adapter_stream_emits_normalized_page():
     def handler(request):
         return httpx.Response(200, text=XML)
+
     async def run():
         batches = []
+
         async def emit(batch):
             batches.append(batch)
+
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
             adapter = TeamtailorSourceAdapter(client)
             result = await adapter.retrieve_stream(
                 {"careers_url": "https://root.teamtailor.com/jobs"}, emit
             )
         return result, batches
+
     result, batches = asyncio.run(run())
     assert result.complete and result.vacancies == []
     assert len(batches) == 1

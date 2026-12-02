@@ -9,47 +9,66 @@ from scout.vacancy_ingestion import vacancy_chunk_writer as module
 class FakeConnection:
     def __enter__(self):
         return self
+
     def __exit__(self, *_args):
         return False
+
     def transaction(self):
         return nullcontext()
 
 
 def vacancy(identifier):
     return NormalizedVacancy(
-        external_job_id=identifier, title="Engineer", description="Description",
-        location_text="Cape Town", department=None, office=None,
-        application_url="https://example.com/apply", published_at=None,
-        source_updated_at=None, raw_payload={"id": identifier},
+        external_job_id=identifier,
+        title="Engineer",
+        description="Description",
+        location_text="Cape Town",
+        department=None,
+        office=None,
+        application_url="https://example.com/apply",
+        published_at=None,
+        source_updated_at=None,
+        raw_payload={"id": identifier},
     )
 
 
 def test_streamed_batches_are_chunked_and_deduplicated(monkeypatch):
     writes, progress, cleanup = [], [], []
+
     class VacancyRepository:
         def __init__(self, connection):
             pass
+
         def upsert_batch(self, employer, source, url, batch, cleanup_expired):
             writes.append([item.external_job_id for item in batch])
             return len(batch), 0
+
         def delete_expired_vacancies(self):
             cleanup.append(True)
+
     class RunRepository:
         def __init__(self, connection):
             pass
+
         def update_progress(self, run, received, inserted, updated):
             progress.append((received, inserted, updated))
+
     monkeypatch.setattr(module, "VacancyRepository", VacancyRepository)
     monkeypatch.setattr(module, "ExtractionRunRepository", RunRepository)
     monkeypatch.setattr(module, "enrich_vacancies", lambda _factory, batch: batch)
     writer = module.VacancyChunkWriter(
-        FakeConnection, {"employer_id": uuid4(), "source_url": "https://jobs.example"},
-        uuid4(), uuid4(), 2,
+        FakeConnection,
+        {"employer_id": uuid4(), "source_url": "https://jobs.example"},
+        uuid4(),
+        uuid4(),
+        2,
     )
+
     async def run():
         await writer.write([vacancy("one"), vacancy("two"), vacancy("three")])
         await writer.write([vacancy("two"), vacancy("four")])
         await writer.finish()
+
     asyncio.run(run())
     assert writes == [["one", "two"], ["three"], ["four"]]
     assert progress == [(2, 2, 0), (3, 3, 0), (4, 4, 0)]

@@ -26,7 +26,10 @@ class VacancyChunkWriter:
     async def write(self, vacancies: list[NormalizedVacancy]) -> None:
         unique = []
         for vacancy in vacancies:
-            if not isinstance(vacancy, NormalizedVacancy) or not vacancy.external_job_id:
+            if (
+                not isinstance(vacancy, NormalizedVacancy)
+                or not vacancy.external_job_id
+            ):
                 self.duplicates += 1
             elif vacancy.external_job_id in self.seen_ids:
                 self.duplicates += 1
@@ -41,8 +44,11 @@ class VacancyChunkWriter:
     async def _persist(self, chunk: list[NormalizedVacancy]) -> None:
         with self.factory() as connection, connection.transaction():
             inserted, updated = VacancyRepository(connection).upsert_batch(
-                self.source["employer_id"], self.source_id,
-                self.source["source_url"], chunk, cleanup_expired=False,
+                self.source["employer_id"],
+                self.source_id,
+                self.source["source_url"],
+                chunk,
+                cleanup_expired=False,
             )
             self.received += len(chunk)
             self.inserted += inserted
@@ -70,7 +76,8 @@ class VacancyChunkWriter:
         try:
             enriched = await asyncio.to_thread(enrich_vacancies, self.factory, chunk)
             changed = [
-                item for original, item in zip(chunk, enriched)
+                item
+                for original, item in zip(chunk, enriched)
                 if item.description != original.description
             ]
             if changed:

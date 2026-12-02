@@ -3,7 +3,9 @@ from dataclasses import replace
 from typing import Any
 
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import (
-    ATSAdapter, ATSAdapterResult, VacancyBatchHandler,
+    ATSAdapter,
+    ATSAdapterResult,
+    VacancyBatchHandler,
 )
 
 
@@ -11,7 +13,9 @@ class BatchPersistenceError(RuntimeError):
     pass
 
 
-async def retrieve_adapter_result(adapter: ATSAdapter, source_config: Mapping[str, Any]) -> ATSAdapterResult:
+async def retrieve_adapter_result(
+    adapter: ATSAdapter, source_config: Mapping[str, Any]
+) -> ATSAdapterResult:
     try:
         result = await adapter.retrieve(source_config)
     except ValueError as exception:
@@ -21,12 +25,16 @@ async def retrieve_adapter_result(adapter: ATSAdapter, source_config: Mapping[st
     return await _close_adapter(adapter, result)
 
 
-async def retrieve_adapter_stream(adapter, source_config, on_batch: VacancyBatchHandler):
+async def retrieve_adapter_stream(
+    adapter, source_config, on_batch: VacancyBatchHandler
+):
     async def emit(vacancies):
         try:
             await on_batch(vacancies)
         except Exception as exception:
-            raise BatchPersistenceError("Vacancy batch persistence failed") from exception
+            raise BatchPersistenceError(
+                "Vacancy batch persistence failed"
+            ) from exception
 
     try:
         stream = getattr(adapter, "retrieve_stream", None)
@@ -56,7 +64,9 @@ async def _close_adapter(adapter, result):
     except Exception as exception:
         if result.outcome in ("success", "empty"):
             return _failure(
-                "transient_failure", "Adapter cleanup failed", exception,
+                "transient_failure",
+                "Adapter cleanup failed",
+                exception,
                 result.pages_fetched,
             )
     return result
@@ -64,6 +74,9 @@ async def _close_adapter(adapter, result):
 
 def _failure(outcome, message, exception, pages=0):
     return ATSAdapterResult(
-        outcome, [], pages, False,
+        outcome,
+        [],
+        pages,
+        False,
         f"{message} ({type(exception).__name__}): {exception}",
     )

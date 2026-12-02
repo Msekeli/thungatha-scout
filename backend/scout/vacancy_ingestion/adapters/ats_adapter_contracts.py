@@ -4,8 +4,14 @@ from typing import Any, Literal, Protocol
 
 
 AdapterOutcome = Literal[
-    "success", "empty", "partial", "not_found", "blocked",
-    "rate_limited", "transient_failure", "malformed",
+    "success",
+    "empty",
+    "partial",
+    "not_found",
+    "blocked",
+    "rate_limited",
+    "transient_failure",
+    "malformed",
 ]
 
 
