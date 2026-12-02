@@ -35,6 +35,32 @@ export type Vacancy = {
   employer_logo_type?: "official_logo" | "official_favicon" | "careers_favicon" | "unverified";
 };
 
+export type ExtractionBatchState =
+  | "queued" | "running" | "pause_requested" | "paused" | "cancel_requested"
+  | "cancelled" | "succeeded" | "partial" | "failed" | "interrupted";
+
+export type ExtractionBatch = {
+  id: string;
+  state: ExtractionBatchState;
+  source_snapshot: { id: string; adapter_key: string }[];
+  source_count: number;
+  completed_sources: number;
+  successful_sources: number;
+  failed_sources: number;
+  vacancies_received: number;
+  vacancies_inserted: number;
+  vacancies_updated: number;
+  vacancies_added: number;
+  vacancies_missing: number;
+  baseline_sources: number;
+  current_source_id: string | null;
+  current_stage: string | null;
+  detail: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  heartbeat_at: string | null;
+};
+
 export type ExtractionRun = {
   id: string;
   source_id: string;
