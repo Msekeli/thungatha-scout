@@ -1,8 +1,14 @@
 import asyncio
+
 import httpx
+
 from diagnostics.workday_detail_auditor import audit_workday_details
 from diagnostics.workday_listing_scanner import scan_workday_listing
+
 from scout.vacancy_ingestion.adapters.workday.workday_contracts import (
+    WorkdayDetailResult,
+)
+
     WorkdayDetailResult,
 )
 
