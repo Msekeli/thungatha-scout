@@ -64,6 +64,12 @@ class ExtractionBatchLifecycleOperations:
     ) -> bool:
         row = self._connection.execute(
             "UPDATE extraction_batches SET state = %s, detail = %s, "
+            "current_source_id = CASE WHEN %s IN "
+            "('paused', 'cancelled', 'succeeded', 'partial', 'failed', 'interrupted') "
+            "THEN NULL ELSE current_source_id END, "
+            "current_stage = CASE WHEN %s IN "
+            "('paused', 'cancelled', 'succeeded', 'partial', 'failed', 'interrupted') "
+            "THEN NULL ELSE current_stage END, "
             "pause_requested_at = CASE WHEN %s = 'pause_requested' THEN NOW() "
             "ELSE pause_requested_at END, "
             "cancel_requested_at = CASE WHEN %s IN ('cancel_requested', 'cancelled') "
@@ -72,6 +78,6 @@ class ExtractionBatchLifecycleOperations:
             "('cancelled', 'succeeded', 'partial', 'failed', 'interrupted') "
             "THEN NOW() ELSE finished_at END "
             "WHERE id = %s AND state = ANY(%s) RETURNING id",
-            (target, detail, target, target, target, batch_id, list(allowed)),
+            (target, detail, target, target, target, target, target, batch_id, list(allowed)),
         ).fetchone()
         return row is not None
