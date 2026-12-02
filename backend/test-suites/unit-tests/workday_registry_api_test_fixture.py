@@ -4,7 +4,6 @@ from uuid import uuid4
 
 from employer_api_test_doubles import FakeEmployerService
 
-
 REGISTRY_PATH = (
     Path(__file__).resolve().parents[2] / "registry" / "employer-source-registry.json"
 )
