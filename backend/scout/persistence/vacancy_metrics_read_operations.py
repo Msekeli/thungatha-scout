@@ -35,7 +35,14 @@ class VacancyMetricsReadOperations:
               AND ({FRESHNESS_SQL})
             """
         ).fetchone()
-        keys = ("total_active", "companies_total", "new_last_24_hours",
-                "fresh_vacancies", "recent_vacancies", "aging_vacancies",
-                "stale_vacancies", "undated_vacancies")
+        keys = (
+            "total_active",
+            "companies_total",
+            "new_last_24_hours",
+            "fresh_vacancies",
+            "recent_vacancies",
+            "aging_vacancies",
+            "stale_vacancies",
+            "undated_vacancies",
+        )
         return {key: row[key] for key in keys}
