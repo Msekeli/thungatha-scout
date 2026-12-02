@@ -33,6 +33,4 @@ def test_rejects_evidence_not_present_in_source() -> None:
 
 def test_rejects_short_evidence_quotes() -> None:
     with pytest.raises(ValueError):
-        VacancyDescriptionSections(
-            requirements=[{"text": "C#", "evidence": "C#"}]
-        )
+        VacancyDescriptionSections(requirements=[{"text": "C#", "evidence": "C#"}])
