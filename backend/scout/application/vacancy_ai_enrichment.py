@@ -1,5 +1,6 @@
 import hashlib
 import re
+from collections.abc import Sequence
 from dataclasses import replace
 
 from psycopg.types.json import Jsonb
@@ -82,7 +83,9 @@ def enrich_description(connection_factory, description: str) -> str:
 
 
 
-def enrich_vacancies(connection_factory, vacancies: tuple | list) -> list:
+def enrich_vacancies(
+    connection_factory, vacancies: Sequence[NormalizedVacancy]
+) -> list[NormalizedVacancy]:
     enriched = []
     for vacancy in vacancies:
         description = enrich_description(
