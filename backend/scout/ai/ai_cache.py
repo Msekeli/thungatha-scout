@@ -1,12 +1,15 @@
 from collections import OrderedDict
 from threading import RLock
-from typing import Protocol
+from typing import Protocol, TypeVar
 
 from pydantic import BaseModel
 
 
+TResult = TypeVar("TResult", bound=BaseModel)
+
+
 class AIResultCache(Protocol):
-    def get(self, key: str, result_type: type[BaseModel]) -> BaseModel | None: ...
+    def get(self, key: str, result_type: type[TResult]) -> TResult | None: ...
 
     def set(self, key: str, prompt_version: str, result: BaseModel) -> None: ...
 
