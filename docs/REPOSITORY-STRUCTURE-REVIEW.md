@@ -2,7 +2,7 @@
 
 **Branch:** dev  
 **Reviewed:** 2 December 2026  
-**Tree:** 624 entries (565 files, 59 directories); recursive Git tree retrieval reported truncated=false  
+**Tree:** 630 entries (571 files, 59 directories); recursive Git tree retrieval reported truncated=false  
 **Status:** Target structure reviewed; Stage 1 move completed; AI cache modules added within the approved AI domain
 
 ## Current structure assessment
