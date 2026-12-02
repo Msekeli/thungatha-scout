@@ -19,7 +19,7 @@ This inventory separates implemented invocations from planned AI assistance. It 
 - The prompt asks the model not to invent facts and separates mandatory requirements, optional qualifications and explicit benefits.
 - Pydantic rejects empty candidate information and unexpected fields; the renderer escapes model-provided text.
 - The schema does not attach source quotations, source offsets or per-bullet evidence. Prompt instructions plus schema validation do not prove factual support. Treat evidence-backed output validation as an open acceptance gap.
-- enrich_vacancies replaces the normalized description with condensed HTML. NormalizedVacancy also has raw_payload, but the inspected code does not establish that every adapter preserves the original description there. Confirm original-description retention before enabling this path broadly.
+- enrich_vacancies replaces the normalized description with condensed HTML, while persistence stores raw_payload separately. The five ATS mappers inspected (Greenhouse, Lever, Teamtailor, Workable and Workday) retain their original provider payload; the generic JSON-LD mapper retains the original JobPosting object. The source description is therefore preserved in raw_payload for these current paths. A regression test now locks the enrich_vacancies contract that changing description does not replace raw_payload.
 - Persistent caching is implemented in the vacancy feature using a content hash that includes the prompt version. The migration's deployed state has not been verified.
 
 ### Logo-assessment constraints and open risk
