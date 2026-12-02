@@ -192,7 +192,6 @@ The Operations experience now exposes the latest child extraction attempt for ev
 - No ETA is shown because there is not enough reliable historical duration data to produce one. No progress percentage is fabricated within an individual source.
 - Live PostgreSQL batch execution and live ATS extraction remain unverified. Vercel remains untouched.
 
-
 ## 13. Extraction performance and progressive persistence checkpoint — 2 December 2026
 
 **User-approved scope:** benchmark concurrency rather than selecting a higher limit without evidence; persist validated vacancy chunks as retrieval progresses. Preserve all source eligibility, source identity, completeness, deduplication, idempotency, and lifecycle reconciliation safeguards.

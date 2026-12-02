@@ -295,7 +295,6 @@ The user approved the repository-backed design defaults. Backend and frontend im
 - This first increment provides per-source progress, not internal adapter stages or streaming vacancy counts. A single parent current_stage cannot represent up to three concurrently executing sources. Accurate per-source stages require a reviewed persistence contract change and migration; do not infer stages from elapsed time or status.
 - Live PostgreSQL concurrency, pause/resume/cancel smoke tests and live ATS extraction remain outstanding. Vercel was not accessed.
 
-
 ### Extraction performance checkpoint — approved scope — 2 December 2026
 
 The user approved benchmarking global concurrency candidates rather than raising the default speculatively, and approved progressive vacancy-chunk persistence. Repository inspection and the implementation plan are recorded in `docs/EXTRACTION-RUN-OPERATIONS-DESIGN.md`, section 13.
