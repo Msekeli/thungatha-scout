@@ -21,7 +21,12 @@ class AIExecutionError(RuntimeError):
 
 
 def _retryable(error: Exception) -> bool:
-    status = getattr(error, "status_code", None) or getattr(error, "code", None)
+    response = getattr(error, "response", None)
+    status = (
+        getattr(error, "status_code", None)
+        or getattr(error, "code", None)
+        or getattr(response, "status_code", None)
+    )
     try:
         status = int(status)
     except (TypeError, ValueError):
