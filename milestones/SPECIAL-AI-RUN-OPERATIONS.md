@@ -168,8 +168,8 @@ The workstreams may be split into small reviewable commits, but the milestone re
 
 ### Audit artifacts and verification
 
-- Added docs/AI-WORKFLOW-INVENTORY.md as an initial code-backed inventory. It is explicitly incomplete until the full recursive repository tree and all research/diagnostic scripts are inspected.
-- Changed the default local AI provider to Ollama (Qwen 3.5 4B in the example configuration). AI_ENABLED remains false by default; the user's actual .env is not changed.
+- Added docs/AI-WORKFLOW-INVENTORY.md as an initial code-backed inventory and docs/EXTRACTION-RUN-OPERATIONS-DESIGN.md as a proposed parent/child run-control model. Both are review artifacts, not acceptance evidence. The AI inventory is explicitly incomplete until the full recursive repository tree and all research/diagnostic scripts are inspected.
+- Changed the default local AI provider to Ollama (Qwen 3.5 4B in the example configuration); Gemini and Groq remain explicit hosted options. AI_ENABLED remains false by default; the user's actual .env is not changed.
 - The AI master-switch regression fix and local-provider default changes have focused tests, but no tests, Ruff checks, line-limit script or naming script have been run in this environment.
 - The full recursive repository tree is still unavailable through the current repository interface, and a local clone could not be refreshed. Do not create a purported complete file-move map or perform repository-wide moves until that audit is possible.
 
