@@ -1,10 +1,10 @@
 # Scout AI Workflow Inventory
 
-**Status:** Backend tree reviewed; frontend and repository-root sweep pending  
+**Status:** Full repository tree reviewed; targeted code-path audit complete  
 **Reviewed:** 2 December 2026  
 **Branch:** dev
 
-This inventory separates implemented invocations from planned AI assistance. It does not treat provider dependencies, configuration or roadmap language as proof that a workflow currently uses AI. The supplied 343-path tree is the backend subtree (paths begin at .env.example, database-migrations, diagnostics, scout and test-suites), not the full repository tree.
+This inventory separates implemented invocations from planned AI assistance. It does not treat provider dependencies, configuration or roadmap language as proof that a workflow currently uses AI. The backend subtree supplied by the user contains 343 paths. The full Git tree was subsequently retrieved from branch dev and contains 566 paths across the repository root, backend, frontend, docs, milestones, scripts and workflows.
 
 ## Implemented AI invocations
 
@@ -70,7 +70,7 @@ AI must not invent employer or vacancy evidence, establish source permission, ap
 
 The supplied tree contains 343 backend paths. It includes all backend AI modules, provider adapters, employer-branding consumers, vacancy-enrichment consumers, Workday diagnostic modules, maintenance scripts, migrations and unit/integration test paths. The six Workday diagnostic modules inspected are deterministic retrieval/normalization auditors and contain no AI provider invocation. Logo discovery and refresh remain deterministic URL/page/image candidate workflows with optional AI assessment at the candidate-validation boundary. No AI invocation was identified in the maintenance description sanitizer or Workday diagnostic workflow.
 
-The supplied tree does not include repository-root paths such as the frontend, scripts, milestones or project-level docs. Frontend run orchestration was inspected separately in the run-operations audit, but the repository-root move map and all-project diagnostics/script sweep are still pending.
+The full 566-path tree confirms the existing top-level separation: backend, frontend, docs, milestones and scripts. The frontend discovery path (useCareersDiscovery and discovery-api-client) calls deterministic backend discovery endpoints; no frontend AI invocation or AI-specific UI workflow was found. The full tree contains no additional AI-named source modules beyond the backend runtime, vacancy enrichment and logo assessment paths listed above. Project docs describe further AI capabilities as planned, not implemented.
 
 ## Evidence inspected
 
