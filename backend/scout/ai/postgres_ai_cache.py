@@ -8,7 +8,7 @@ class PostgresAIResultCache:
     def __init__(self, connection_factory) -> None:
         self._connection_factory = connection_factory
 
-    def get(self, key: str, result_type: type[BaseModel]) -> BaseModel | None:
+    def get(self, key: str, result_type: type[TResult]) -> TResult | None:
         with self._connection_factory() as connection, connection.transaction():
             row = connection.execute(
                 "SELECT structured_content FROM ai_enrichment_cache "
