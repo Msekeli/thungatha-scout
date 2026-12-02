@@ -11,20 +11,6 @@ from scout.vacancy_ingestion.extraction_batch_errors import (
     InvalidExtractionBatchTransition,
 )
 
-from scout.vacancy_ingestion.extraction_batch_errors import (
-    InvalidExtractionBatchTransition,
-)
-
-    cancel_batch,
-    pause_batch,
-    resume_batch,
-)
-from scout.vacancy_ingestion.extraction_batch_errors import (
-    InvalidExtractionBatchTransition,
-)
-from uuid import uuid4
-
-
 class FakeRepository:
     def __init__(self, state):
         self.batch = {"id": uuid4(), "state": state}
