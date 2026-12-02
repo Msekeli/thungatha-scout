@@ -94,4 +94,4 @@ The full 566-path tree confirms the existing top-level separation: backend, fron
 
 ## Remaining audit work
 
-The backend subtree has been reviewed, but the full repository-root tree has not been obtained. Complete the root-level review of frontend, scripts, milestones, docs, CI and research assets before treating this as a complete repository inventory. Local tests/quality scripts have not been run. The current backend review found provider SDK execution in the three adapter modules; repeat that check against the full repository before final acceptance.
+The full 566-path dev tree was retrieved with truncated=false. The active backend AI call paths, provider adapters, frontend discovery client, logo discovery/refresh path, Workday diagnostics, maintenance sanitizer, root quality scripts and architecture workflows were inspected. No frontend AI invocation was found. This code-path review does not cover historical branches or untracked local experiments. Local tests/quality scripts and live provider smoke tests have not been run, so runtime acceptance remains pending.
