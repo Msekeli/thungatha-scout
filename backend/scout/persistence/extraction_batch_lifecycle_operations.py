@@ -19,36 +19,6 @@ class ExtractionBatchLifecycleOperations:
         ).fetchone()
         return row is not None
 
-    def recover_stale(self, batch_id: UUID, seconds: int) -> bool:
-        row = self._connection.execute(
-            "UPDATE extraction_batches SET state = 'interrupted', finished_at = NOW(), "
-            "detail = 'Worker heartbeat expired; manual review is required.' "
-            "WHERE id = %s AND state IN ('queued', 'running', 'pause_requested', "
-            "'cancel_requested') AND COALESCE(heartbeat_at, created_at) "
-            "< NOW() - (%s * INTERVAL '1 second') RETURNING id",
-            (batch_id, seconds),
-        ).fetchone()
-        if row:
-            self._connection.execute(
-                "UPDATE extraction_runs SET outcome = 'transient_failure', "
-                "finished_at = NOW(), complete = FALSE, "
-                "detail = 'Parent worker was interrupted.' "
-                "WHERE batch_id = %s AND outcome = 'running'",
-                (batch_id,),
-            )
-        return row is not None
-
-    def completed_source_ids(self, batch_id: UUID) -> set[UUID]:
-        rows = self._connection.execute(
-            "SELECT DISTINCT ON (source_id) source_id, outcome, complete "
-            "FROM extraction_runs WHERE batch_id = %s "
-            "ORDER BY source_id, started_at DESC", (batch_id,)
-        ).fetchall()
-        return {
-            row["source_id"] for row in rows
-            if row["complete"] and row["outcome"] in ("success", "empty")
-        }
-
     def set_current_source(self, batch_id: UUID, source_id: UUID) -> None:
         self._connection.execute(
             "UPDATE extraction_batches SET current_source_id = %s "
