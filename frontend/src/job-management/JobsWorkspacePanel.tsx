@@ -23,7 +23,7 @@ export function JobsWorkspacePanel({ jobs, state }: Props) {
           agingCount={jobs.dashboardMetrics.aging_vacancies}
           staleCount={jobs.dashboardMetrics.stale_vacancies}
           undatedCount={jobs.dashboardMetrics.undated_vacancies}
-          runSummary={jobs.runSummary ?? jobs.latestRunSummary}
+          runSummary={jobs.latestRunSummary}
           extracting={state.extracting}
         />
       </div>
