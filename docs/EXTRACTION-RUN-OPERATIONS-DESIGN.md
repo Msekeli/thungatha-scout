@@ -1,6 +1,6 @@
 # Extraction Run Operations — Design Proposal
 
-**Status:** Proposed for review; no schema changes implemented  
+**Status:** Repository review complete; implementation defaults awaiting user approval; no schema changes implemented  
 **Reviewed:** 2 December 2026  
 **Branch:** dev
 
@@ -104,3 +104,39 @@ Keep existing per-source extraction and history endpoints for compatibility. Dec
 - Confirm whether AI condensation should remain in the source pipeline after raw persistence or move to a post-persistence enrichment stage. Preserve original source descriptions either way.
 
 No database migration or execution-control code should be implemented from this proposal until these boundaries are reviewed against the complete repository tree and existing persistence behavior.
+
+
+## 9. Repository-backed review findings and recommended defaults — 2 December 2026
+
+The proposal was checked against the current `dev` implementation and the source-of-truth rules.
+
+### Confirmed implementation constraints
+
+- `source_extraction_routes` is nested under the admin-protected employers router. The new batch endpoints must remain under the same `require_admin` protection.
+- `EmployerSourceReadOperations.list_all` currently returns every source without eligibility filtering. `SourceExtractionService.extract_source` loads a source by ID but does not itself enforce employer approval, source verification or permission status. Do not copy this behavior into the batch source snapshot.
+- The source-of-truth requires administrator-confirmed employer/source onboarding. For a batch, the eligible snapshot should therefore require employer status `approved`, source status `verified`, and source permission status `allowed`. Preserve the snapshot on the parent so later source changes do not silently change the run's scope.
+- The existing child table has source-level outcomes and the `finish` method reconciles missing vacancies only for complete `success`/`empty` results. Preserve this behavior; parent pause/cancel/partial/interrupted states must never trigger reconciliation.
+- ATS extraction currently persists one source result in one transaction. Career-page crawling persists observations and then its vacancy result. Existing adapters return complete lists; do not describe the first implementation as streaming retrieval.
+- The vacancy AI enrichment currently runs before vacancy persistence. The original provider payload is stored separately in `raw_payload`, and a regression test covers that contract. Keep the current enrichment placement in this run-control checkpoint; do not combine it with a persistence redesign.
+- The current extraction service creates its own child run. The batch coordinator will need an explicit batch context passed into the source execution boundary so child rows link to the parent without changing legacy per-source calls.
+
+### Recommended defaults for approval
+
+| Decision | Recommended default | Reason |
+| --- | --- | --- |
+| Parent record | `extraction_batches` | Explicitly represents one administrator-triggered all-sources operation while preserving `extraction_runs` as source-level history. |
+| Overlap policy | One active manual batch globally | Prevents duplicate concurrent all-source retrieval and makes pause/resume/cancel semantics unambiguous. Enforce in PostgreSQL, not only in process memory. |
+| Source scope | Snapshot sources where employer is `approved`, source is `verified`, and permission is `allowed` | Matches the source-of-truth onboarding and permission boundaries. Keep legacy single-source endpoints unchanged in this checkpoint. |
+| Global concurrency | 3 source operations | Conservative and consistent with the existing crawler default concurrency of 3. Make configurable. |
+| Per-adapter concurrency | 1 source per adapter key | Avoids bursts against a single ATS/provider and simplifies safe pausing. Make configurable. |
+| Pause/cancel boundary | Finish the current source operation; schedule no next source after the request is observed | Existing adapters are not resumable mid-request. Avoid claiming mid-source pause. |
+| Resume behavior | Skip complete successful/empty sources; retry partial/failed/incomplete sources as new child attempts | Preserves committed work and historical attempts while allowing recovery of unfinished sources. |
+| AI enrichment | Keep current best-effort enrichment before persistence | Raw provider payload is retained separately; a post-persistence AI redesign is not required for run control. |
+| Scheduling | Manual batch only in this milestone | The active milestone explicitly defers scheduler activation. The source-of-truth describes a future target cadence; it is not permission to activate it in this checkpoint. |
+| Recovery | Mark stale parent leases `interrupted`; never auto-resume after process loss | Safer than silently continuing work whose in-flight request/transaction outcome may be unknown. |
+
+### One implementation dependency still requiring inspection before coding
+
+The coordinator will execute inside the backend application process, but the deployment's API worker/replica topology must be confirmed before choosing the lease/worker ownership mechanism. A process-local task alone is insufficient if multiple API workers or replicas can receive requests. The implementation must use a database-backed ownership/lease or an explicitly verified single-worker deployment model. Do not mark a run interrupted merely because another API process starts.
+
+No schema or execution-control code has been changed in this review. The defaults above are recommendations, not approved product decisions.
