@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 from uuid import UUID
 
@@ -47,16 +48,25 @@ class CareerPageExtractionService:
             sources = repository.list_for_employer(source["employer_id"])
         run_id = self._start_run(source_id, batch_id, batch_source_id)
         try:
+            duplicate_detected = False
+
             async def stage_batch(vacancies):
+                nonlocal duplicate_detected
                 with self._connection_factory() as connection, connection.transaction():
-                    CareerPageVacancyStagingRepository(connection).add_batch(
+                    inserted = CareerPageVacancyStagingRepository(connection).add_batch(
                         run_id, vacancies
                     )
+                    duplicate_detected = duplicate_detected or inserted != len(vacancies)
 
             result = await self._crawler_factory().crawl(
                 source["adapter_config"].get("start_url") or source["source_url"],
                 on_batch=stage_batch,
             )
+            if duplicate_detected:
+                result = replace(
+                    result, complete=False,
+                    detail="Duplicate vacancy identifiers were found across crawl pages.",
+                )
             persist_crawl_observations(self._connection_factory, source_id, result)
             match = match_existing_source(sources, result.observations)
             if match:
