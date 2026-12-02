@@ -280,3 +280,15 @@ The following implementation has been committed for verification:
 - Career-page crawling remains on its existing whole-result persistence path. Its crawl result and observations need a separate incremental design; no claim of generic crawler streaming is made here.
 - No schema migration or concurrency increase is introduced. Per-adapter pagination remains sequential; Workday detail concurrency remains 3.
 - Unit coverage has been added for callback ordering, no full-list accumulation in paginated clients, later-page rate-limit partial outcomes, callback persistence failures, cross-batch deduplication and bounded persistence. CI verification is pending.
+
+
+### Adapter streaming verification — 2 December 2026
+
+- GitHub Actions Architecture Compliance passed on implementation commit `255ddc84d5419cef75d029d4986ce65328773157`; repository formatting also passed.
+- Backend suite: **413 passed, 3 skipped, 1 warning**.
+- File-line-limit and descriptive naming checks passed.
+- Employer-branding regression, TypeScript typecheck and frontend production build passed.
+- The first streaming CI run exposed two regressions: Workday duplicate requisition IDs were no longer detected by the refactored detail batches, and a callback-failure test used a legacy adapter that never invoked the callback. Both were corrected; the complete rerun passed.
+- The formatting workflow created follow-up commit `f41434a66cba73bbf6b52e7769e93a9eb40adbb9`.
+- This verifies mocked adapter and persistence behavior, not live ATS requests or PostgreSQL transaction behavior.
+- Remaining scope: generic career-page crawl persistence still waits for the complete crawl result; Greenhouse and Workable remain single-response adapters; live database/ATS smoke tests remain unverified.

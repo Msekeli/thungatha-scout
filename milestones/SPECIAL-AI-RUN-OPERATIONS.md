@@ -345,3 +345,15 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - Generic career-page crawling remains on the existing whole-result persistence path and is not yet streaming.
 - No migration, new dependency, concurrency increase, scheduler activation, paid service or live ATS request was introduced. Pagination remains sequential; Workday detail concurrency remains 3.
 - New mocked tests cover streaming callbacks, later-page failures, callback persistence errors, cross-batch duplicate handling and chunk boundaries. CI is pending; no passing result is claimed until GitHub Actions completes.
+
+
+### Adapter streaming verification — 2 December 2026
+
+- GitHub Actions Architecture Compliance passed on implementation commit `255ddc84d5419cef75d029d4986ce65328773157`; repository formatting also passed.
+- Backend suite: **413 passed, 3 skipped, 1 warning**.
+- File-line-limit and descriptive naming checks passed.
+- Employer-branding regression, TypeScript typecheck and frontend production build passed.
+- The first streaming CI run exposed two regressions: Workday duplicate requisition IDs were no longer detected by the refactored detail batches, and a callback-failure test used a legacy adapter that never invoked the callback. Both were corrected; the complete rerun passed.
+- The formatting workflow created follow-up commit `f41434a66cba73bbf6b52e7769e93a9eb40adbb9`.
+- This verifies mocked adapter and persistence behavior, not live ATS requests or PostgreSQL transaction behavior.
+- Remaining scope: generic career-page crawl persistence still waits for the complete crawl result; Greenhouse and Workable remain single-response adapters; live database/ATS smoke tests remain unverified.
