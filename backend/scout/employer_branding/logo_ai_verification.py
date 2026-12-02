@@ -22,7 +22,11 @@ def _provider_error(provider: str, error: Exception) -> str:
 
 async def assess_logo_image(image: bytes, mime: str, employer: str) -> LogoAssessment:
     settings = get_settings()
-    enabled = {item.strip() for item in settings.ai_enabled_providers.split(",") if item.strip()}
+    enabled = {
+        item.strip()
+        for item in settings.ai_enabled_providers.split(",")
+        if item.strip()
+    }
     if settings.gemini_enabled:
         enabled.add("gemini")
     if settings.groq_enabled:

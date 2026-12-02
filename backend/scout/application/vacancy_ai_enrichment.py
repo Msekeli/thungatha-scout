@@ -18,26 +18,35 @@ def needs_enrichment(description: str) -> bool:
 
 
 def _render(data: dict) -> str:
-    sections = [("Overview", data.get("overview", "")),
-                ("Responsibilities", data.get("responsibilities", [])),
-                ("Requirements", data.get("requirements", [])),
-                ("Preferred qualifications", data.get("preferred_qualifications", [])),
-                ("Benefits", data.get("benefits", []))]
+    sections = [
+        ("Overview", data.get("overview", "")),
+        ("Responsibilities", data.get("responsibilities", [])),
+        ("Requirements", data.get("requirements", [])),
+        ("Preferred qualifications", data.get("preferred_qualifications", [])),
+        ("Benefits", data.get("benefits", [])),
+    ]
     output = []
     for heading, value in sections:
         items = value if isinstance(value, list) else ([value] if value else [])
         if items:
             output.append(f"<h3>{heading}</h3>")
-            output.append("<ul>" + "".join(f"<li>{escape(str(x))}</li>" for x in items) + "</ul>")
+            output.append(
+                "<ul>" + "".join(f"<li>{escape(str(x))}</li>" for x in items) + "</ul>"
+            )
     return "".join(output)
 
 
 def _request(provider: str, prompt: str, settings) -> dict:
     if provider == "groq":
         from groq import Groq
-        response = Groq(api_key=settings.groq_api_key.get_secret_value(),
-                        timeout=settings.ai_timeout_seconds).chat.completions.create(
-            model=settings.groq_model, temperature=0, max_tokens=settings.ai_max_output_tokens,
+
+        response = Groq(
+            api_key=settings.groq_api_key.get_secret_value(),
+            timeout=settings.ai_timeout_seconds,
+        ).chat.completions.create(
+            model=settings.groq_model,
+            temperature=0,
+            max_tokens=settings.ai_max_output_tokens,
             response_format={"type": "json_object"},
             messages=[{"role": "user", "content": prompt}],
         )
@@ -45,11 +54,16 @@ def _request(provider: str, prompt: str, settings) -> dict:
     else:
         from google import genai
         from google.genai import types
+
         client = genai.Client(api_key=settings.gemini_api_key.get_secret_value())
         response = client.models.generate_content(
-            model=settings.gemini_model, contents=prompt,
-            config=types.GenerateContentConfig(response_mime_type="application/json",
-                max_output_tokens=settings.ai_max_output_tokens, temperature=0),
+            model=settings.gemini_model,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                max_output_tokens=settings.ai_max_output_tokens,
+                temperature=0,
+            ),
         )
         raw = response.text or "{}"
     data = json.loads(raw)
@@ -60,7 +74,11 @@ def _request(provider: str, prompt: str, settings) -> dict:
 
 def enrich_description(connection, description: str) -> str:
     settings = get_settings()
-    enabled = {item.strip() for item in settings.ai_enabled_providers.split(",") if item.strip()}
+    enabled = {
+        item.strip()
+        for item in settings.ai_enabled_providers.split(",")
+        if item.strip()
+    }
     if settings.gemini_enabled:
         enabled.add("gemini")
     if settings.groq_enabled:
@@ -74,10 +92,12 @@ def enrich_description(connection, description: str) -> str:
     ).fetchone()
     if cached:
         return _render(cached["structured_content"])
-    prompt = ("Structure this job description using only its facts. Do not infer or invent. "
-              "Return JSON with overview (string), responsibilities, requirements, "
-              "preferred_qualifications and benefits (arrays of strings). Empty when absent. "
-              "Source description:\\n" + description[:settings.ai_max_input_characters])
+    prompt = (
+        "Structure this job description using only its facts. Do not infer or invent. "
+        "Return JSON with overview (string), responsibilities, requirements, "
+        "preferred_qualifications and benefits (arrays of strings). Empty when absent. "
+        "Source description:\\n" + description[: settings.ai_max_input_characters]
+    )
     providers = [settings.ai_primary_provider]
     if settings.ai_fallback_enabled:
         providers.append("groq" if providers[0] == "gemini" else "gemini")

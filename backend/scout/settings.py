@@ -18,10 +18,14 @@ class Settings(BaseSettings):
     ai_enabled: bool = False
     gemini_enabled: bool = Field(default=False, validation_alias="GEMINI_ENABLED")
     groq_enabled: bool = Field(default=False, validation_alias="GROQ_ENABLED")
-    ai_enabled_providers: str = Field(default="", validation_alias="AI_ENABLED_PROVIDERS")
+    ai_enabled_providers: str = Field(
+        default="", validation_alias="AI_ENABLED_PROVIDERS"
+    )
     ai_primary_provider: Literal["gemini", "groq"] = Field(
         default="groq",
-        validation_alias=AliasChoices("AI_PROVIDER", "AI_DEFAULT_PROVIDER", "AI_PRIMARY_PROVIDER"),
+        validation_alias=AliasChoices(
+            "AI_PROVIDER", "AI_DEFAULT_PROVIDER", "AI_PRIMARY_PROVIDER"
+        ),
     )
     ai_fallback_enabled: bool = True
     ai_timeout_seconds: int = Field(default=30, ge=1, le=120)
