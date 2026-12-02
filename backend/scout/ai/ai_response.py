@@ -1,0 +1,11 @@
+from dataclasses import dataclass
+from pydantic import BaseModel
+
+
+@dataclass(frozen=True)
+class AIResponse:
+    text: str
+    provider: str
+    model: str
+    structured_output: BaseModel | None = None
+    usage: dict[str, int] | None = None
