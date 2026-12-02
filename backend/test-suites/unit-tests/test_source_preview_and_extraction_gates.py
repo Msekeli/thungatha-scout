@@ -1,4 +1,3 @@
-import asyncio
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
@@ -9,7 +8,6 @@ from scout.vacancy_ingestion.source_extraction_service import SourceExtractionSe
 from scout.main import app
 from source_preview_api_test_service import FakeSourcePreviewService
 from vacancy_api_test_service import FakeExtractionService
-
 
 def test_extract_does_not_require_source_approval() -> None:
     app.dependency_overrides[get_extraction_service] = FakeExtractionService
