@@ -305,7 +305,6 @@ Implementation safeguards: keep source eligibility and adapter rate limits; do n
 
 No implementation, schema migration, live ATS benchmark, database integration test or production action is claimed by this planning update. A durable per-source stage field would require migration 0024 and remains pending explicit user approval.
 
-
 ### First extraction performance and Operations UI implementation increment — 2 December 2026
 
 - Implemented configurable chunked persistence for ATS adapter results (default 50 vacancies per transaction) after the adapter returns its complete result list.

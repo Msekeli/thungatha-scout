@@ -24,11 +24,21 @@ const blockedOutcomes = ["blocked", "rate_limited"];
 const isSuccessful = (run: ExtractionRun) =>
   run.complete && ["success", "empty"].includes(run.outcome);
 const needsAttention = (run: ExtractionRun) =>
-  failedOutcomes.includes(run.outcome) || blockedOutcomes.includes(run.outcome) || !isSuccessful(run);
+  failedOutcomes.includes(run.outcome) ||
+  blockedOutcomes.includes(run.outcome) ||
+  !isSuccessful(run);
 
 export function IngestionOperationsPanel({
-  employers, sources, runs, running, onRunNow, batch, batchActionPending,
-  onPauseBatch, onResumeBatch, onCancelBatch,
+  employers,
+  sources,
+  runs,
+  running,
+  onRunNow,
+  batch,
+  batchActionPending,
+  onPauseBatch,
+  onResumeBatch,
+  onCancelBatch,
 }: Props) {
   const allRuns = Object.values(runs).flat();
   const successfulRuns = allRuns.filter(isSuccessful).length;
@@ -59,13 +69,26 @@ export function IngestionOperationsPanel({
         onCancel={onCancelBatch}
       />
       <div className="grid shrink-0 grid-cols-2 gap-2 xl:grid-cols-4">
-        <DashboardMetricCard label="Registered employers" value={employers.length} icon={Building2} />
+        <DashboardMetricCard
+          label="Registered employers"
+          value={employers.length}
+          icon={Building2}
+        />
         <DashboardMetricCard label="Configured sources" value={sources.length} icon={Activity} />
-        <DashboardMetricCard label="Successful attempts · history" value={successfulRuns} icon={CheckCircle2} />
-        <DashboardMetricCard label="Attempts needing attention · history" value={attentionRuns} icon={AlertTriangle} />
+        <DashboardMetricCard
+          label="Successful attempts · history"
+          value={successfulRuns}
+          icon={CheckCircle2}
+        />
+        <DashboardMetricCard
+          label="Attempts needing attention · history"
+          value={attentionRuns}
+          icon={AlertTriangle}
+        />
       </div>
       <p className="shrink-0 text-xs text-muted-foreground">
-        Historical attempt totals reflect the latest 20 records loaded per source; they are not live batch counts.
+        Historical attempt totals reflect the latest 20 records loaded per source; they are not live
+        batch counts.
       </p>
       <SourceStatusPanel employers={employers} sources={sources} runs={runs} />
     </section>

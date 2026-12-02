@@ -26,7 +26,10 @@ async def persist_vacancy_chunks(
         chunk = vacancies[offset : offset + chunk_size]
         with factory() as connection, connection.transaction():
             new_count, updated_count = VacancyRepository(connection).upsert_batch(
-                source["employer_id"], source_id, source["source_url"], chunk,
+                source["employer_id"],
+                source_id,
+                source["source_url"],
+                chunk,
                 cleanup_expired=False,
             )
             received += len(chunk)
@@ -46,10 +49,13 @@ async def _enrich_persisted_chunk(factory, source_id, chunk) -> None:
     try:
         enriched = await asyncio.to_thread(enrich_vacancies, factory, chunk)
     except Exception:
-        logger.exception("Vacancy AI enrichment failed; retaining original descriptions")
+        logger.exception(
+            "Vacancy AI enrichment failed; retaining original descriptions"
+        )
         return
     changed = [
-        vacancy for original, vacancy in zip(chunk, enriched)
+        vacancy
+        for original, vacancy in zip(chunk, enriched)
         if vacancy.description != original.description
     ]
     if not changed:
@@ -58,4 +64,6 @@ async def _enrich_persisted_chunk(factory, source_id, chunk) -> None:
         with factory() as connection, connection.transaction():
             VacancyRepository(connection).update_descriptions(source_id, changed)
     except Exception:
-        logger.exception("Could not save AI summaries; original vacancies remain available")
+        logger.exception(
+            "Could not save AI summaries; original vacancies remain available"
+        )

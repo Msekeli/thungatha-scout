@@ -234,7 +234,6 @@ The Operations experience now exposes the latest child extraction attempt for ev
 
 No concurrency default is increased by this plan. No adapter-specific rate limit is raised. No migration is created by this plan. The per-source stage column and migration 0024 require separate user approval. Vercel and production deployment remain out of scope.
 
-
 ## 14. First performance and dashboard implementation increment — 2 December 2026
 
 The following implementation has been committed for verification:

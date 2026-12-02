@@ -75,7 +75,9 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
             self.delete_expired_vacancies()
         return inserted, updated
 
-    def update_descriptions(self, source_id: UUID, vacancies: list[NormalizedVacancy]) -> None:
+    def update_descriptions(
+        self, source_id: UUID, vacancies: list[NormalizedVacancy]
+    ) -> None:
         for vacancy in vacancies:
             self._connection.execute(
                 "UPDATE vacancies SET description = %s, updated_at = NOW() "

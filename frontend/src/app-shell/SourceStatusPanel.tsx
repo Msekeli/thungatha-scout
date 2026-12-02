@@ -10,25 +10,33 @@ type Props = {
 
 const priority = (run?: ExtractionRun) => {
   if (!run) return 4;
-  if (["transient_failure", "persistence_failure", "failed", "http_failure"].includes(run.outcome)) return 0;
+  if (["transient_failure", "persistence_failure", "failed", "http_failure"].includes(run.outcome))
+    return 0;
   if (["blocked", "rate_limited"].includes(run.outcome)) return 1;
   if (!run.complete || !["success", "empty"].includes(run.outcome)) return 2;
   return 3;
 };
 
 export function SourceStatusPanel({ employers, sources, runs }: Props) {
-  const activities = employers.map((employer) => {
-    const companySources = sources.filter((source) => source.employer_id === employer.id);
-    const latest = companySources
-      .map((source) => [...(runs[source.id] ?? [])].sort(
-        (a, b) => new Date(b.started_at ?? 0).getTime() - new Date(a.started_at ?? 0).getTime(),
-      )[0])
-      .filter((run): run is ExtractionRun => Boolean(run));
-    return {
-      employer, sources: companySources,
-      rank: latest.length ? Math.min(...latest.map(priority)) : 4,
-    };
-  }).sort((a, b) => a.rank - b.rank || a.employer.name.localeCompare(b.employer.name));
+  const activities = employers
+    .map((employer) => {
+      const companySources = sources.filter((source) => source.employer_id === employer.id);
+      const latest = companySources
+        .map(
+          (source) =>
+            [...(runs[source.id] ?? [])].sort(
+              (a, b) =>
+                new Date(b.started_at ?? 0).getTime() - new Date(a.started_at ?? 0).getTime(),
+            )[0],
+        )
+        .filter((run): run is ExtractionRun => Boolean(run));
+      return {
+        employer,
+        sources: companySources,
+        rank: latest.length ? Math.min(...latest.map(priority)) : 4,
+      };
+    })
+    .sort((a, b) => a.rank - b.rank || a.employer.name.localeCompare(b.employer.name));
 
   return (
     <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">
@@ -51,8 +59,10 @@ export function SourceStatusPanel({ employers, sources, runs }: Props) {
         <div className="min-h-0 flex-1 overflow-y-auto">
           {activities.map(({ employer, sources: companySources }) => (
             <CompanyRetrievalRow
-              key={employer.id} employer={employer}
-              sources={companySources} runs={runs}
+              key={employer.id}
+              employer={employer}
+              sources={companySources}
+              runs={runs}
             />
           ))}
           {!activities.length && (

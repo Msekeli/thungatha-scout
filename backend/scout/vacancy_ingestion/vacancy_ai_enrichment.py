@@ -75,6 +75,8 @@ def enrich_vacancies(
         return list(vacancies)
     workers = min(getattr(settings, "ai_max_concurrency", 1), len(vacancies))
     with ThreadPoolExecutor(max_workers=workers) as executor:
-        return list(executor.map(
-            lambda vacancy: _enrich_one(connection_factory, vacancy), vacancies
-        ))
+        return list(
+            executor.map(
+                lambda vacancy: _enrich_one(connection_factory, vacancy), vacancies
+            )
+        )

@@ -16,10 +16,14 @@ class Settings(BaseSettings):
     scout_export_api_key: SecretStr | None = None
 
     ai_enabled: bool = False
-    ai_enabled_providers: str = Field(default="", validation_alias="AI_ENABLED_PROVIDERS")
+    ai_enabled_providers: str = Field(
+        default="", validation_alias="AI_ENABLED_PROVIDERS"
+    )
     ai_primary_provider: Literal["ollama", "gemini", "groq"] = Field(
         default="ollama",
-        validation_alias=AliasChoices("AI_PROVIDER", "AI_DEFAULT_PROVIDER", "AI_PRIMARY_PROVIDER"),
+        validation_alias=AliasChoices(
+            "AI_PROVIDER", "AI_DEFAULT_PROVIDER", "AI_PRIMARY_PROVIDER"
+        ),
     )
     ai_fallback_enabled: bool = True
     ai_timeout_seconds: int = Field(default=30, ge=1, le=120)

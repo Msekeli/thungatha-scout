@@ -44,7 +44,11 @@ async def execute_source_extraction(
     received = inserted = updated = 0
     try:
         received, inserted, updated = await persist_vacancy_chunks(
-            factory, source, source_id, run_id, result.vacancies,
+            factory,
+            source,
+            source_id,
+            run_id,
+            result.vacancies,
             get_settings().extraction_persistence_chunk_size,
         )
         with factory() as connection, connection.transaction():
@@ -52,12 +56,23 @@ async def execute_source_extraction(
     except Exception as error:
         with factory() as connection, connection.transaction():
             return ExtractionRunRepository(connection).finish(
-                run_id, "persistence_failure", received, inserted, updated, False,
+                run_id,
+                "persistence_failure",
+                received,
+                inserted,
+                updated,
+                False,
                 f"Persistence failed ({type(error).__name__}).",
             )
 
 
 def _finish(connection, run_id, result, received, inserted, updated):
     return ExtractionRunRepository(connection).finish(
-        run_id, result.outcome, received, inserted, updated, result.complete, result.detail
+        run_id,
+        result.outcome,
+        received,
+        inserted,
+        updated,
+        result.complete,
+        result.detail,
     )
