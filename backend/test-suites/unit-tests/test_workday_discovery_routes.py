@@ -1,9 +1,8 @@
 from fastapi.testclient import TestClient
 
 from scout.api import workday_routes
-from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
 from scout.main import app
-
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
 
 def test_workday_discovery_returns_shared_source_contract(monkeypatch) -> None:
     async def retrieve(_adapter, _config):
