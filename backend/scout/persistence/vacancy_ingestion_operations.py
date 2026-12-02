@@ -1,12 +1,10 @@
 import hashlib
-from dataclasses import replace
 import json
 from uuid import UUID
 
 from scout.ats_adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.geography import is_south_african_location
 from scout.persistence.vacancy_persistence_mapper import map_normalized_vacancy
-from scout.application.vacancy_ai_enrichment import enrich_description
 
 
 class VacancyIngestionOperations:
@@ -27,9 +25,6 @@ class VacancyIngestionOperations:
                 continue
             raw = json.dumps(vacancy.raw_payload, sort_keys=True, separators=(",", ":"))
             fingerprint = hashlib.sha256(raw.encode()).hexdigest()
-            enriched = enrich_description(self._connection, vacancy.description or "")
-            if enriched != vacancy.description:
-                vacancy = replace(vacancy, description=enriched)
             values = map_normalized_vacancy(
                 employer_id, source_id, source_url, vacancy, fingerprint
             )
