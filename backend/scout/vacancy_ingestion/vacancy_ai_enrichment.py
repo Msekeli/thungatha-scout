@@ -37,7 +37,7 @@ def enrich_description(connection_factory, description: str) -> str:
         "vacancy-description-sections-v2",
         description,
     )
-    cache = postgres_ai_cache(connection_factory)
+    cache = postgres_ai_cache(connection_factory, settings.ai_cache_max_entries)
     try:
         cached = cache.get(digest, VacancyDescriptionSections)
         if cached:
