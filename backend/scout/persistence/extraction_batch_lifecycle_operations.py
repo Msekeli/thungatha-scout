@@ -22,7 +22,8 @@ class ExtractionBatchLifecycleOperations:
 
     def set_current_source(self, batch_id: UUID, source_id: UUID) -> None:
         self._connection.execute(
-            "UPDATE extraction_batches SET current_source_id = %s "
+            "UPDATE extraction_batches SET current_source_id = %s, "
+            "current_stage = 'extracting' "
             "WHERE id = %s AND state = 'running'",
             (source_id, batch_id),
         )
