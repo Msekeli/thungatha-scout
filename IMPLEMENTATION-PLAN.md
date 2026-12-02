@@ -188,6 +188,9 @@ Acceptance: manual retrieval works in production; all admin routes are server-pr
 
 ## 7. Immediate execution sequence
 
+**Special priority override — 2 December 2026:** The next implementation work on `dev` is `SPECIAL-AI-RUN-OPERATIONS`, documented in `milestones/SPECIAL-AI-RUN-OPERATIONS.md`. It is an immediate special milestone, not a late numbered milestone and not deferred behind the existing adapter sequence. Pause unrelated roadmap work until this special milestone is reviewed and accepted. It does not activate automated scheduling. Existing milestone records and completed work remain intact.
+
+
 1. Finish the outstanding M2 review items using the current repository and test evidence. Do not redo completed persistence work.
 2. Close any remaining M2 API/error and publishing-contract decisions as separate, bounded checkpoints; keep Scout operational persistence separate from Thungatha's destination.
 3. Continue M3: complete registry schema/loading/validation and the common adapter contract; extend Greenhouse inspection into persisted extraction and vacancy listing.
