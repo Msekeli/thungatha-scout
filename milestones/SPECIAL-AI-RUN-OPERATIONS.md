@@ -173,6 +173,18 @@ The workstreams may be split into small reviewable commits, but the milestone re
 - The AI master-switch regression fix and local-provider default changes have focused tests, but no tests, Ruff checks, line-limit script or naming script have been run in this environment.
 - The full recursive repository tree is still unavailable through the current repository interface, and a local clone could not be refreshed. Do not create a purported complete file-move map or perform repository-wide moves until that audit is possible.
 
+### Backend tree review — 2 December 2026
+
+- Received and inspected the supplied 343-path tree. It represents the backend subtree, not the repository root: it contains .env.example, database-migrations, diagnostics, registry, scout, test-suites and the Zyte smoke-test project, with no frontend/, scripts/, docs/ or milestones/ paths.
+- Reviewed all backend AI entry-point modules and the provider adapter boundary. In the inspected dev files, direct Groq and Google GenAI SDK imports are confined to provider_adapters/groq_adapter.py and provider_adapters/gemini_adapter.py; Ollama HTTP execution is confined to provider_adapters/ollama_adapter.py. logo_ai_clients.py and vacancy_description_provider.py call the shared runtime.
+- Reviewed the six Workday diagnostic modules: they perform deterministic listing/detail retrieval, mapping and reporting; no AI invocation was identified.
+- Logo discovery remains deterministic candidate discovery/validation, with optional AI assessment at logo_crawlee_candidate_validation.py. Logo refresh maintenance invokes the same discovery pipeline; it does not contain a separate provider client.
+- The vacancy description sanitizer maintenance script is deterministic HTML sanitization and does not call AI.
+- Confirmed database-migrations/0020-create-ai-enrichment-cache.sql exists. This confirms the migration file only; database application state is unknown.
+- Confirmed AI_ENABLED defaults false in Settings and .env.example. Any existing local .env that omits AI_ENABLED will therefore keep AI disabled, even if provider keys/provider lists are configured. The user's local .env was not modified.
+- Updated docs/AI-WORKFLOW-INVENTORY.md with backend-tree coverage, provider boundary and remaining repository-root audit.
+- Remaining tree gap: obtain the repository-root tree to inspect frontend, scripts, docs, milestones, CI and other root-level assets before a complete repository reorganisation plan. Frontend run orchestration was separately inspected; no file moves or run-control schema/code have been made.
+
 ## Evidence and review
 
 Record each checkpoint's changed files, schema/migration impact, tests, commands, CI evidence, known limitations and user review. Status remains **Not started** until implementation begins; it must not be marked Accepted without verified evidence and explicit user acceptance.
