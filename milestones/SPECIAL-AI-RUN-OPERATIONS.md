@@ -455,7 +455,6 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - The source-level extraction batch coordinator, pause/resume/cancel operations, per-source progress, bounded source concurrency, ATS streaming persistence, generic career-page staging, partial-run reconciliation safeguards and graceful shutdown hooks are present on `dev`. Manual retrieval remains the only trigger; scheduler activation remains explicitly out of scope.
 - Remaining evidence boundary: live PostgreSQL concurrent batch/pause/resume/cancel/recovery smoke tests and live ATS/provider requests have not been run. These are not replaced by mocked CI. No production database, Thungatha destination, scheduler, Vercel deployment or paid resource was touched.
 
-
 ### Final implementation and verification review — 3 December 2026
 
 **Implementation status: complete on `dev`; milestone status: In review.** The acceptance evidence below is based on the current branch and the completed GitHub Actions run.
