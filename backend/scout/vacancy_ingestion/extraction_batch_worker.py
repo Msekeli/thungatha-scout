@@ -69,7 +69,8 @@ class ExtractionBatchWorker:
         batch = self._get(batch_id)
         with get_database_connection() as connection, connection.transaction():
             repository = ExtractionBatchRepository(connection)
-            if stopping:
+            incomplete = batch["completed_sources"] < batch["source_count"]
+            if stopping and incomplete:
                 repository.interrupt(
                     batch_id, "Application shutdown interrupted the run."
                 )
