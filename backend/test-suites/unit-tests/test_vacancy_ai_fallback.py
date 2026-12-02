@@ -61,3 +61,32 @@ def test_provider_failure_preserves_original_description(monkeypatch):
         lambda *_args: (_ for _ in ()).throw(TimeoutError()),
     )
     assert enrichment.enrich_description(FakeConnection(), description) == description
+
+
+
+def test_cached_condensation_skips_provider_request(monkeypatch):
+    settings = SimpleNamespace(
+        ai_enabled_providers="groq,gemini",
+        ai_max_input_characters=30000,
+    )
+    cached = {
+        "requirements": ["Degree in Computer Science"],
+        "preferred_qualifications": [],
+        "benefits": ["Medical aid"],
+    }
+
+    class CachedConnection(FakeConnection):
+        def fetchone(self):
+            return {"structured_content": cached}
+
+    monkeypatch.setattr(enrichment, "get_settings", lambda: settings)
+    monkeypatch.setattr(
+        enrichment,
+        "request_sections",
+        lambda *_args: (_ for _ in ()).throw(AssertionError("cache should be used")),
+    )
+    result = enrichment.enrich_description(
+        CachedConnection(), "Unstructured vacancy details " * 30
+    )
+    assert "Degree in Computer Science" in result
+    assert "Medical aid" in result
