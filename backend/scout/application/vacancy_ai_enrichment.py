@@ -89,12 +89,15 @@ def enrich_description(connection, description: str) -> str:
     if not (settings.ai_enabled or enabled) or not needs_enrichment(description):
         return description
     digest = hashlib.sha256((PROMPT_VERSION + description).encode()).hexdigest()
-    cached = connection.execute(
-        "SELECT structured_content FROM ai_enrichment_cache WHERE content_hash = %s",
-        (digest,),
-    ).fetchone()
-    if cached:
-        return _render(cached["structured_content"])
+    try:
+        cached = connection.execute(
+            "SELECT structured_content FROM ai_enrichment_cache WHERE content_hash = %s",
+            (digest,),
+        ).fetchone()
+        if cached:
+            return _render(cached["structured_content"])
+    except Exception:
+        cached = None
     prompt = (
         "Structure this job description using only its facts. Do not infer or invent. "
         "Return JSON with overview (string), responsibilities, requirements, "
@@ -113,11 +116,14 @@ def enrich_description(connection, description: str) -> str:
             continue
         try:
             data = _request(provider, prompt, settings)
-            connection.execute(
-                "INSERT INTO ai_enrichment_cache (content_hash, prompt_version, structured_content) "
-                "VALUES (%s, %s, %s) ON CONFLICT (content_hash) DO NOTHING",
-                (digest, PROMPT_VERSION, Jsonb(data)),
-            )
+            try:
+                connection.execute(
+                    "INSERT INTO ai_enrichment_cache (content_hash, prompt_version, structured_content) "
+                    "VALUES (%s, %s, %s) ON CONFLICT (content_hash) DO NOTHING",
+                    (digest, PROMPT_VERSION, Jsonb(data)),
+                )
+            except Exception:
+                pass
             return _render(data)
         except Exception:
             continue
