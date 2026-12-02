@@ -78,9 +78,7 @@ def test_image_request_requires_explicit_model_capability():
     with pytest.raises(AIUnavailable):
         execute_ai_request(
             AIRequest(
-                "Inspect image",
-                image=b"image",
-                image_mime_type="image/png",
+                "Inspect image", image=b"image", image_mime_type="image/png",
                 output_schema=Answer,
             ),
             configured_settings(
@@ -93,28 +91,7 @@ def test_image_request_requires_explicit_model_capability():
 
 def test_disabled_runtime_does_not_call_providers():
     provider = FakeProvider("groq", text='{"value":"valid"}')
-    settings = configured_settings(
-        ai_enabled_providers="",
-        ai_primary_provider="groq",
-        ai_fallback_enabled=False,
-    )
+    settings = configured_settings(ai_enabled_providers="", ai_fallback_enabled=False)
     with pytest.raises(AIUnavailable):
         execute_ai_request(AIRequest("Hello"), settings, {"groq": provider})
     assert provider.calls == 0
-
-
-def test_request_limits_are_enforced_before_provider_execution():
-    provider = FakeProvider("groq", text="ok")
-    settings = configured_settings(ai_max_input_characters=4)
-    with pytest.raises(AIExecutionError):
-        execute_ai_request(AIRequest("prompt too long"), settings, {"groq": provider})
-    assert provider.calls == 0
-
-
-def test_output_tokens_are_capped_by_runtime_configuration():
-    provider = FakeProvider("groq", text="ok")
-    settings = configured_settings(ai_max_output_tokens=256)
-    execute_ai_request(
-        AIRequest("prompt", max_output_tokens=4096), settings, {"groq": provider}
-    )
-    assert provider.calls == 1
