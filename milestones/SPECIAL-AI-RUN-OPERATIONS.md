@@ -386,7 +386,6 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - The production extraction service retains the legacy persistence function only for compatibility; staged promotion is isolated in its own module.
 - Latest implementation commit: `c28932168b4f3c3d9514ed78a61cec2e4f30845c`. GitHub Actions returned no workflow runs for that commit, and no local test runner is available here. Verification remains pending.
 
-
 ### Generic career-page staging follow-up — 2 December 2026
 
 - The user confirmed that local execution of `python -m scout.persistence.migration_runner` reported `Applied migrations: 0025`. Migration 0025 is therefore applied to the user's configured local Scout database. This does not establish that a remote, staging or production database has the migration.
@@ -394,7 +393,6 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - Corrected ATS delegation to finish the generic run as successful but incomplete. The delegated ATS source performs its own complete-inventory reconciliation. Added a focused regression test asserting that the generic run is not marked complete during delegation.
 - Changes committed on `dev`: `ccaa3c63632462217c77806652436cd8a9e90c0f` (safety correction) and `ca059509acae050f3ac3425a8dcd9800cda162f6` (regression test).
 - Verification remains pending: no local pytest/Ruff/formatting/line-limit/naming command has been executed in this environment. GitHub Actions returned no push-triggered run for the test commit when checked. The migration's local application is user-confirmed; live crawl behavior and PostgreSQL transaction behavior remain unverified.
-
 
 - Follow-up review found the same completeness flag in the manual-batch delegation branch. Corrected both standalone and batch ATS delegation paths: the generic crawl run is terminal but always incomplete, and the delegated ATS run owns completeness/reconciliation. Added regression coverage for both paths.
 - Follow-up commits: `fa8eb8033b342b4bb64f4440c4db7e08912cb063` (batch safety correction) and `ee336798be6aeb2632e237c74b0d3474f0e412e1` (batch regression test).

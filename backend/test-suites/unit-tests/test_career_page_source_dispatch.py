@@ -55,9 +55,7 @@ def test_included_batch_ats_delegation_is_not_a_complete_inventory(monkeypatch):
     monkeypatch.setattr(
         module.ExtractionBatchRepository,
         "get",
-        lambda repository, batch_id: {
-            "source_snapshot": [{"id": str(source_id)}]
-        },
+        lambda repository, batch_id: {"source_snapshot": [{"id": str(source_id)}]},
     )
     source_id = uuid4()
     result = asyncio.run(
