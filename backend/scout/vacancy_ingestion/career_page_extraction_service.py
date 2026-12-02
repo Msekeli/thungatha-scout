@@ -15,7 +15,7 @@ from scout.vacancy_ingestion.career_page_vacancy_persistence import (
     persist_crawl_vacancies,
 )
 
-from scout.vacancy_ingestion.source_extraction_errors import SourceNotFoundError
+from scout.vacancy_ingestion.extraction_source_eligibility import get_extraction_source
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter
 from scout.vacancy_ingestion.crawling.career_page_crawler import CareerPageCrawler
 from scout.persistence.database_connection import get_database_connection
@@ -39,9 +39,7 @@ class CareerPageExtractionService:
     ) -> dict[str, Any]:
         with self._connection_factory() as connection:
             repository = EmployerSourceRepository(connection)
-            source = repository.get_by_id(source_id)
-            if source is None:
-                raise SourceNotFoundError("Employer source not found.")
+            source = get_extraction_source(repository, source_id, batch_id)
             sources = repository.list_for_employer(source["employer_id"])
         run_id = self._start_run(source_id, batch_id)
         try:
