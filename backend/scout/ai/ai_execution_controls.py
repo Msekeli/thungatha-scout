@@ -28,7 +28,7 @@ def ai_execution_slot(settings):
         semaphore.release()
 
 
-def _retryable(error: Exception) -> bool:
+def is_retryable(error: Exception) -> bool:
     response = getattr(error, "response", None)
     status = (
         getattr(error, "status_code", None)
@@ -53,6 +53,6 @@ def generate_with_retries(provider, request, settings):
         try:
             return provider.generate(request, settings), attempt
         except Exception as error:
-            if not _retryable(error) or attempt == retries:
+            if not is_retryable(error) or attempt == retries:
                 raise
             sleep(min(backoff * (2**attempt), 5))
