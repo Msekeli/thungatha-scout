@@ -168,7 +168,7 @@ The latest dev tree was checked by GitHub Actions on commit `be2a72325f5fbcb95dc
 
 - Repository file-line-limit check: passed.
 - Repository naming-convention check: passed.
-- Backend test suite: **395 passed, 3 skipped, 1 warning**.
+- Backend test suite: **396 passed, 3 skipped, 1 warning**.
 - Frontend branding regression test: passed.
 - TypeScript typecheck: passed.
 - Vite production build: passed.
