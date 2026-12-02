@@ -35,7 +35,9 @@ class CareerPageExtractionService:
         self._crawler_factory = crawler_factory or CareerPageCrawler
 
     async def extract_source(
-        self, source_id: UUID, batch_id: UUID | None = None,
+        self,
+        source_id: UUID,
+        batch_id: UUID | None = None,
         batch_source_id: UUID | None = None,
     ) -> dict[str, Any]:
         with self._connection_factory() as connection:
@@ -85,7 +87,9 @@ class CareerPageExtractionService:
             )
 
     def _start_run(
-        self, source_id: UUID, batch_id: UUID | None,
+        self,
+        source_id: UUID,
+        batch_id: UUID | None,
         batch_source_id: UUID | None,
     ) -> UUID:
         with self._connection_factory() as connection, connection.transaction():

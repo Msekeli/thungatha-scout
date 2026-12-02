@@ -13,7 +13,9 @@ class ExtractionRunRepository(ExtractionRunHistoryOperations):
         self._connection = connection
 
     def create(
-        self, source_id: UUID, batch_id: UUID | None = None,
+        self,
+        source_id: UUID,
+        batch_id: UUID | None = None,
         batch_source_id: UUID | None = None,
     ) -> UUID:
         tracked_source_id = (batch_source_id or source_id) if batch_id else None
