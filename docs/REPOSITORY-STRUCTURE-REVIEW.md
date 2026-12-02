@@ -1,0 +1,70 @@
+# Repository Structure Review
+
+**Branch:** dev  
+**Reviewed:** 2 December 2026  
+**Tree:** 566 paths; recursive Git tree retrieval reported truncated=false  
+**Status:** Proposed structure; file move awaits review
+
+## Current structure assessment
+
+The repository already has a clear top-level separation:
+
+- Root: project instructions, source of truth, implementation plan, standards and tooling configuration.
+- backend/: FastAPI application, PostgreSQL migrations, registries, diagnostics, maintenance commands and explicit test suites.
+- frontend/: Vite/React application, API clients, shared contracts and feature-oriented UI.
+- docs/: implementation/design documentation.
+- milestones/: checkpoint evidence and acceptance status.
+- scripts/: repository-wide naming and line-limit gates.
+- .github/workflows/: architecture/quality checks and formatting.
+
+The backend is separated by domain: ai, api, authentication, employer_branding, employer_sources, employers, maintenance, persistence, vacancies and vacancy_ingestion. Frontend code is grouped by feature: app-shell, app-state, company-management, employer-onboarding, employer-sources and job-management. Test paths use the required test-suites/unit-tests and test-suites/integration-tests layout.
+
+No broad directory restructure is justified by the current evidence. Renaming established domain directories or moving diagnostics, maintenance, migrations, registries, test suites or frontend feature folders would create churn without improving ownership.
+
+## Proposed target structure
+
+Retain the existing top-level and domain-oriented structure. Keep the shared provider-neutral runtime in backend/scout/ai/:
+
+- ai_request.py and ai_response.py: transport-neutral request/response contracts.
+- ai_provider.py: provider protocol and capability helpers.
+- ai_runtime.py: bounded execution, validation, fallback and metadata.
+- provider_registry.py: provider selection/ordering.
+- provider_adapters/: SDK/HTTP-specific implementations only.
+
+Keep feature prompts, schemas, and output transformations with their owning domain:
+
+- Vacancy description prompt/schema/renderer and enrichment pipeline belong in backend/scout/vacancy_ingestion/.
+- Logo assessment prompt/schema, SVG rasterisation and confidence policy belong in backend/scout/employer_branding/.
+- No AI provider SDK calls belong in feature-domain modules.
+- No AI frontend folder is required: the current UI has no direct model invocation and should continue to call the backend API only.
+
+## Staged file-move map
+
+| Stage | Current path | Proposed path | Reason | Required reference updates |
+|---|---|---|---|---|
+| 1 | backend/scout/ai/vacancy_description_provider.py | backend/scout/vacancy_ingestion/vacancy_description_ai_provider.py | This is a vacancy-specific wrapper around AIRequest/execute_ai_request, not a generic runtime or provider adapter. Keep generic runtime concerns in scout/ai and feature invocation beside vacancy enrichment. | Update the import in vacancy_ai_enrichment.py; search all Python imports and tests; update any documentation path references. |
+
+No other file moves are proposed at this stage. In particular, keep employer-branding AI modules in employer_branding, keep provider adapters in ai/provider_adapters, and retain existing diagnostic and maintenance paths.
+
+## Compatibility and verification gates
+
+Before applying Stage 1:
+1. Search the complete dev tree for every reference to the old module path.
+2. Move the module and update imports in one commit.
+3. Add/retain a focused import/use test proving vacancy enrichment still reaches the shared runtime.
+4. Run backend pytest, Ruff, repository line-limit and naming checks.
+5. Confirm no provider SDK import has escaped provider_adapters.
+6. Review the diff for unrelated formatting or file movement.
+
+Do not reorganize extraction-run API, persistence or frontend state as part of this file move. The durable run-control work has a separate design proposal in docs/EXTRACTION-RUN-OPERATIONS-DESIGN.md and must preserve existing source-level extraction endpoints.
+
+## Repository quality gates observed
+
+- scripts/check-file-line-limits.py scans backend, frontend/src and scripts; handwritten source files are limited to 100 physical lines, with documented technical exceptions.
+- scripts/check-naming-conventions.py enforces descriptive names and Python snake_case / frontend kebab-case or PascalCase naming.
+- .github/workflows/architecture-compliance.yml runs backend pytest, line-limit/naming checks, frontend branding tests, TypeScript typecheck and frontend build on dev/main push and pull requests.
+- .github/workflows/format.yml automatically formats supported text files and Python code on dev pushes and commits formatting changes back to dev. Keep changes focused because the workflow may create a subsequent formatting commit.
+
+## Review decision requested
+
+Approve or reject the single Stage 1 move. No file move has been made. After review, proceed with the extraction-run coordinator implementation in its own checkpoint; do not combine the two changes.
