@@ -1,10 +1,10 @@
 # Scout AI Workflow Inventory
 
 **Status:** Full repository tree reviewed; targeted code-path audit complete; shared cache contract implemented  
-**Reviewed:** 2 December 2026  
+**Reviewed:** 3 December 2026  
 **Branch:** dev
 
-This inventory separates implemented invocations from planned AI assistance. It does not treat provider dependencies, configuration or roadmap language as proof that a workflow currently uses AI. The backend subtree supplied by the user contains 343 paths. The full Git tree was subsequently retrieved from branch dev and contains 566 paths across the repository root, backend, frontend, docs, milestones, scripts and workflows.
+This inventory separates implemented invocations from planned AI assistance. It does not treat provider dependencies, configuration or roadmap language as proof that a workflow currently uses AI. The backend subtree supplied by the user contains 343 paths. The full Git tree was subsequently retrieved from branch dev and contains 624 entries (565 files and 59 directories) across the repository root, backend, frontend, docs, milestones, scripts and workflows.
 
 ## Implemented AI invocations
 
@@ -20,12 +20,12 @@ This inventory separates implemented invocations from planned AI assistance. It 
 - Pydantic rejects empty candidate information and unexpected fields; the renderer escapes model-provided text.
 - The schema does not attach source quotations, source offsets or per-bullet evidence. Prompt instructions plus schema validation do not prove factual support. Treat evidence-backed output validation as an open acceptance gap.
 - enrich_vacancies replaces the normalized description with condensed HTML, while persistence stores raw_payload separately. The five ATS mappers inspected (Greenhouse, Lever, Teamtailor, Workable and Workday) retain their original provider payload; the generic JSON-LD mapper retains the original JobPosting object. The source description is therefore preserved in raw_payload for these current paths. A regression test now locks the enrich_vacancies contract that changing description does not replace raw_payload.
-- Persistent caching is implemented in the vacancy feature using a content hash that includes the prompt version. The migration's deployed state has not been verified.
+- Vacancy descriptions use the shared cache interface with the existing Scout PostgreSQL cache table; logo assessment uses the shared in-memory adapter. The cache now uses the shared task/prompt/schema/input key builder and the shared Postgres cache adapter. Migration 0020's deployed state has not been verified.
 
 ### Logo-assessment constraints and open risk
 
 - Vision requests are restricted to exact provider:model entries in AI_VISION_MODELS; image byte size and MIME type are bounded by the runtime.
-- Logo results are cached in-process by employer, MIME type and image digest, with a 128-entry limit. This cache is not durable or shared across workers.
+- Logo results use the shared typed AIResultCache contract with a thread-safe, bounded 128-entry in-memory LRU adapter. This cache is not durable or shared across workers.
 - AI can reject a logo candidate, but it cannot approve an employer, verify source ownership or change employer/source state.
 
 ## Planned or not found as an active AI invocation
@@ -48,9 +48,10 @@ This inventory separates implemented invocations from planned AI assistance. It 
 - Shared cache identity: scout.ai.ai_cache_keys.build_ai_cache_key includes task, prompt version, schema version, content and context with length-delimited hashing. Vacancy and logo cache keys use separate task/schema namespaces.
 - Execution boundary: scout.ai.ai_runtime.execute_ai_request.
 - Provider registry: scout.ai.provider_registry.
-- Provider adapters: scout.ai.provider_adapters.ollama_adapter, gemini_adapter and groq_adapter. In the inspected backend tree, SDK execution is confined to these adapter modules; logo_ai_clients.py and vacancy_description_provider.py delegate through the shared runtime.
+- Provider adapters: scout.ai.provider_adapters.ollama_adapter, gemini_adapter and groq_adapter. In the inspected backend tree, SDK execution is confined to these adapter modules; logo_ai_clients.py and vacancy_description_ai_provider.py delegate through the shared runtime.
 - Feature-specific prompts and schemas remain in the vacancy and employer-branding domains.
-- The runtime validates structured JSON, bounds input characters, image bytes and output tokens, records provider/model/usage/latency/fallback metadata, and only fails over on classified transient errors.
+- The runtime validates structured JSON, bounds input characters, image bytes and output tokens, records provider/model/usage/latency/fallback/retry metadata, and uses bounded concurrency, transient retries/backoff and configured fallback.
+- The shared cache contract is `scout.ai.ai_cache.AIResultCache`; its bounded in-memory adapter is used for logo assessment, and `scout.ai.postgres_ai_cache.PostgresAIResultCache` adapts the existing Scout vacancy cache table. Both use `build_ai_cache_key` with task, prompt version, schema version, content and context.
 - AI_ENABLED is the master opt-in switch. A registry defect that allowed configured providers to bypass this switch was fixed; a regression test was added.
 - Ollama is now the default local provider in Settings and .env.example; the sample uses Qwen 3.5 4B. Gemini and Groq remain configurable hosted providers. Explicit environment overrides remain supported. AI_ENABLED defaults to false, so existing local .env files that do not explicitly set AI_ENABLED=true will keep all AI providers disabled.
 - Provider adapters are implemented but not proven against live services. No provider should be described as smoke-tested.
@@ -71,7 +72,7 @@ AI must not invent employer or vacancy evidence, establish source permission, ap
 
 The supplied tree contains 343 backend paths. It includes all backend AI modules, provider adapters, employer-branding consumers, vacancy-enrichment consumers, Workday diagnostic modules, maintenance scripts, migrations and unit/integration test paths. The six Workday diagnostic modules inspected are deterministic retrieval/normalization auditors and contain no AI provider invocation. Logo discovery and refresh remain deterministic URL/page/image candidate workflows with optional AI assessment at the candidate-validation boundary. No AI invocation was identified in the maintenance description sanitizer or Workday diagnostic workflow.
 
-The full 566-path tree confirms the existing top-level separation: backend, frontend, docs, milestones and scripts. The frontend discovery path (useCareersDiscovery and discovery-api-client) calls deterministic backend discovery endpoints; no frontend AI invocation or AI-specific UI workflow was found. The full tree contains no additional AI-named source modules beyond the backend runtime, vacancy enrichment and logo assessment paths listed above. Project docs describe further AI capabilities as planned, not implemented.
+The full 624-entry tree confirms the existing top-level separation: backend, frontend, docs, milestones and scripts. The frontend discovery path (useCareersDiscovery and discovery-api-client) calls deterministic backend discovery endpoints; no frontend AI invocation or AI-specific UI workflow was found. The full tree contains no additional AI-named source modules beyond the backend runtime, vacancy enrichment and logo assessment paths listed above. Project docs describe further AI capabilities as planned, not implemented.
 
 ## Evidence inspected
 
