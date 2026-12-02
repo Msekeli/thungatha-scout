@@ -55,7 +55,10 @@ def _request(provider: str, prompt: str, settings) -> dict:
         from google import genai
         from google.genai import types
 
-        client = genai.Client(api_key=settings.gemini_api_key.get_secret_value())
+        client = genai.Client(
+            api_key=settings.gemini_api_key.get_secret_value(),
+            http_options=types.HttpOptions(timeout=settings.ai_timeout_seconds * 1000),
+        )
         response = client.models.generate_content(
             model=settings.gemini_model,
             contents=prompt,
