@@ -23,6 +23,7 @@ class CapturingProvider:
 
 def settings(**overrides):
     values = {
+        "ai_enabled": True,
         "ai_enabled_providers": "groq",
         "ai_primary_provider": "groq",
         "ai_fallback_enabled": False,
@@ -74,16 +75,11 @@ class GeminiProvider(CapturingProvider):
 
 
 def test_http_rate_limit_uses_configured_fallback():
-    from scout.ai.ai_runtime import execute_ai_request
-
     primary = RateLimitedProvider()
     fallback = GeminiProvider()
     result = execute_ai_request(
         AIRequest("short"),
-        settings(
-            ai_enabled_providers="groq,gemini",
-            ai_fallback_enabled=True,
-        ),
+        settings(ai_enabled_providers="groq,gemini", ai_fallback_enabled=True),
         {"groq": primary, "gemini": fallback},
     )
     assert result.provider == "gemini"
