@@ -1,4 +1,5 @@
 import asyncio
+import logging
 
 from scout.ai.ai_cache import InMemoryAIResultCache
 from scout.ai.ai_cache_keys import build_ai_cache_key
@@ -10,6 +11,7 @@ from scout.employer_branding.logo_ai_clients import (
 from scout.settings import get_settings
 
 _CACHE = InMemoryAIResultCache(max_entries=128)
+logger = logging.getLogger(__name__)
 
 
 class LogoAIUnavailable(RuntimeError):
@@ -29,7 +31,9 @@ async def assess_logo_image(image: bytes, mime: str, employer: str) -> LogoAsses
     )
     cached = _CACHE.get(digest, LogoAssessment)
     if cached is not None:
+        logger.debug("logo_ai_cache_hit")
         return cached
+    logger.debug("logo_ai_cache_miss")
     try:
         result = await asyncio.wait_for(
             asyncio.to_thread(assess_logo_with_ai, image, mime, employer, settings),
