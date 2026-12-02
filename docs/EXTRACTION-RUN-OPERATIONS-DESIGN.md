@@ -162,7 +162,6 @@ The user approved the recommended defaults in section 9. The following implement
 - No automated schedule or external queue was introduced. The batch worker is process-owned and uses database state/heartbeat for recovery.
 - No live provider smoke tests or database concurrency tests have been run.
 
-
 ## 11. Verification update — 2 December 2026
 
 The latest dev tree was checked by GitHub Actions on commit `be2a72325f5fbcb95dc76e5753a3636cddd88765`.
