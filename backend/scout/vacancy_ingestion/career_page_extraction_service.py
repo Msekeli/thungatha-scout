@@ -55,7 +55,9 @@ class CareerPageExtractionService:
                     complete=False,
                     detail="Duplicate vacancy identifiers were found across crawl pages.",
                 )
-            persist_crawl_observations(self._connection_factory, source_id, result)
+            persist_crawl_observations(
+                self._connection_factory, source_id, result, stager.sample
+            )
             match = match_existing_source(sources, result.observations)
             if match:
                 return await dispatch_existing_source(
