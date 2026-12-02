@@ -15,6 +15,7 @@ from scout.vacancy_ingestion.extraction_batch_commands import (
 from scout.vacancy_ingestion.extraction_batch_task_manager import (
     ExtractionBatchTaskManager,
 )
+from scout.vacancy_ingestion.extraction_batch_start import create_extraction_batch
 
 
 class ExtractionBatchService:
@@ -31,12 +32,7 @@ class ExtractionBatchService:
                 existing = repository.get_by_key(idempotency_key)
                 if existing:
                     return existing
-                batch = repository.create(
-                    idempotency_key, repository.eligible_sources()
-                )
-                token = uuid4()
-                repository.set_worker(batch["id"], token)
-                batch = repository.get(batch["id"])
+                batch, token = create_extraction_batch(repository, idempotency_key)
         except UniqueViolation:
             with get_database_connection() as connection:
                 repository = ExtractionBatchRepository(connection)
