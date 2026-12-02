@@ -136,7 +136,7 @@ The workstreams may be split into small reviewable commits, but the milestone re
 
 ### Initial AI-boundary audit and safety correction
 
-- Confirmed the active vacancy-description path calls the shared runtime through `scout.ai.vacancy_description_provider`; the feature-specific prompt, Pydantic contract, preparation and HTML rendering remain in the vacancy domain.
+- Confirmed the active vacancy-description path calls the shared runtime through `scout.vacancy_ingestion.vacancy_description_ai_provider`; the feature-specific prompt, Pydantic contract, preparation and HTML rendering remain in the vacancy domain.
 - Confirmed the employer-logo assessment path calls the shared runtime through `logo_ai_clients.assess_logo_with_ai`; SVG rasterisation, image capability allowlisting, confidence threshold, cache identity and deterministic fail-open behavior remain in the branding domain.
 - Confirmed Groq, Gemini and Ollama SDK/HTTP execution is isolated in `backend/scout/ai/provider_adapters/` in the inspected `dev` files. No direct provider SDK import was found in the inspected feature consumers.
 - Identified a configuration defect: the provider registry could return configured providers while `AI_ENABLED=false`. The master switch now disables all providers regardless of `AI_ENABLED_PROVIDERS`; focused fixtures explicitly enable AI, and a regression test covers the disabled-master-switch case.
@@ -202,7 +202,7 @@ The workstreams may be split into small reviewable commits, but the milestone re
 - Updated docs/AI-WORKFLOW-INVENTORY.md to close the stale backend-only audit wording. The current active AI call paths are vacancy-description condensation and logo candidate assessment. Frontend careers discovery calls deterministic API endpoints and contains no model invocation. Planned employer/ATS discovery assistance and vacancy classification/normalization remain planned.
 - Corrected the inventory's original-description note: all five ATS mappers inspected preserve the original provider payload, and the generic JSON-LD mapper retains the JobPosting object. Persistence stores raw_payload separately from the condensed description. Added backend/test-suites/unit-tests/test_vacancy_ai_raw_payload.py to lock this behavior.
 - Fixed the exact prompt budget defect and added test_vacancy_description_condensation.py coverage. The two changed Python files are 47 and 51 physical lines; the new raw-payload regression test is 24 lines.
-- Added docs/REPOSITORY-STRUCTURE-REVIEW.md. The proposed structure retains the existing domain-oriented backend/frontend layout and proposes one move only: backend/scout/ai/vacancy_description_provider.py to backend/scout/vacancy_ingestion/vacancy_description_ai_provider.py. No move has been made; review is required before applying it.
+- Added docs/REPOSITORY-STRUCTURE-REVIEW.md. The proposed structure retains the existing domain-oriented backend/frontend layout and proposes one move only: backend/scout/vacancy_ingestion/vacancy_description_ai_provider.py to backend/scout/vacancy_ingestion/vacancy_description_ai_provider.py. No move has been made; review is required before applying it.
 - The migration file 0020 exists in backend/database-migrations. Whether it is applied in the Scout database remains unknown.
 - AI_ENABLED defaults false. AI remains disabled until the local environment explicitly sets AI_ENABLED=true; no local .env was edited.
 - The architecture workflow and mandatory naming/line-limit scripts were inspected. No backend/frontend tests, Ruff, naming check, line-limit check or provider smoke test has been executed in this environment.
@@ -211,3 +211,13 @@ The workstreams may be split into small reviewable commits, but the milestone re
 ## Evidence and review
 
 Record each checkpoint's changed files, schema/migration impact, tests, commands, CI evidence, known limitations and user review. Status remains **Not started** until implementation begins; it must not be marked Accepted without verified evidence and explicit user acceptance.
+
+
+### Repository structure Stage 1 move — 2 December 2026
+
+- User approved the single proposed move from `backend/scout/ai/vacancy_description_provider.py` to `backend/scout/vacancy_ingestion/vacancy_description_ai_provider.py`.
+- Created the target module with unchanged implementation, updated the import in `vacancy_ai_enrichment.py`, then deleted the old module path. The application import is now `scout.vacancy_ingestion.vacancy_description_ai_provider`.
+- Updated `docs/AI-WORKFLOW-INVENTORY.md` and `docs/REPOSITORY-STRUCTURE-REVIEW.md` to reflect the completed move and new ownership boundary.
+- The wrapper remains a thin feature-specific delegate to the shared `scout.ai` request/runtime contracts; provider adapters and shared runtime remain in `scout.ai`.
+- No schema, migration, configuration, frontend or Vercel changes were made.
+- Verification limitation: repository files were updated through GitHub. No local checkout or test runner was available, so backend pytest, Ruff, naming and line-limit checks remain unexecuted. Runtime acceptance is not claimed.
