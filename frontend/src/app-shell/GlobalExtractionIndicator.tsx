@@ -7,7 +7,8 @@ export function GlobalExtractionIndicator({ batch }: { batch: ExtractionBatch | 
   ) {
     return null;
   }
-  const running = batch.source_progress?.filter((source) => source.status === "running").length ?? 0;
+  const running =
+    batch.source_progress?.filter((source) => source.status === "running").length ?? 0;
   const label =
     batch.state === "paused"
       ? "Extraction paused"
