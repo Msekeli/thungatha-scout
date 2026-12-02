@@ -11,29 +11,41 @@ type Props = {
 };
 
 const labels: Record<string, string> = {
-  queued: "Queued", running: "Running", pause_requested: "Pausing",
-  paused: "Paused", cancel_requested: "Cancelling", cancelled: "Cancelled",
-  succeeded: "Completed", partial: "Partial", failed: "Failed", interrupted: "Interrupted",
+  queued: "Queued",
+  running: "Running",
+  pause_requested: "Pausing",
+  paused: "Paused",
+  cancel_requested: "Cancelling",
+  cancelled: "Cancelled",
+  succeeded: "Completed",
+  partial: "Partial",
+  failed: "Failed",
+  interrupted: "Interrupted",
 };
 const activeStates = ["queued", "running", "pause_requested", "paused", "cancel_requested"];
 
 export function ExtractionBatchControls({
-  batch, actionPending, onPause, onResume, onCancel,
+  batch,
+  actionPending,
+  onPause,
+  onResume,
+  onCancel,
 }: Props) {
   if (!batch) return null;
   const progress = batch.source_count
     ? Math.round((batch.completed_sources / batch.source_count) * 100)
     : 100;
   const active = activeStates.includes(batch.state);
-  const running = batch.source_progress?.filter((source) => source.status === "running").length ?? 0;
+  const running =
+    batch.source_progress?.filter((source) => source.status === "running").length ?? 0;
   return (
     <section className="scout-company-card flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-semibold">Extraction batch · {labels[batch.state]}</p>
           <p className="text-xs text-muted-foreground">
-            {batch.completed_sources}/{batch.source_count} complete · {batch.successful_sources} succeeded ·
-            {batch.failed_sources} failed · {running} running
+            {batch.completed_sources}/{batch.source_count} complete · {batch.successful_sources}{" "}
+            succeeded ·{batch.failed_sources} failed · {running} running
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -55,11 +67,16 @@ export function ExtractionBatchControls({
         </div>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-muted">
-        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+        <div
+          className="h-full rounded-full bg-primary transition-all"
+          style={{ width: `${progress}%` }}
+        />
       </div>
       <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
         <span>Worker stage: {batch.current_stage ?? "Waiting for work"}</span>
-        <span>{progress}% · {batch.vacancies_added} added · {batch.vacancies_missing} missing</span>
+        <span>
+          {progress}% · {batch.vacancies_added} added · {batch.vacancies_missing} missing
+        </span>
       </div>
       <ExtractionBatchSourceProgress sources={batch.source_progress ?? []} />
       {batch.detail && <p className="text-xs text-destructive">{batch.detail}</p>}

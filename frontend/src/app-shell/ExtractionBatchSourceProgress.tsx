@@ -18,22 +18,23 @@ function elapsed(source: SourceProgress): string {
   return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
 }
 
-export function ExtractionBatchSourceProgress({
-  sources,
-}: {
-  sources: SourceProgress[];
-}) {
+export function ExtractionBatchSourceProgress({ sources }: { sources: SourceProgress[] }) {
   const running = sources.filter((source) => source.status === "running").length;
   const pending = sources.filter((source) => source.status === "pending").length;
   return (
     <section className="flex flex-col gap-2">
       <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
         <span>Source activity</span>
-        <span>{running} in progress · {pending} waiting</span>
+        <span>
+          {running} in progress · {pending} waiting
+        </span>
       </div>
       <div className="max-h-64 divide-y divide-border overflow-y-auto rounded-md border border-border">
         {sources.map((source) => (
-          <div key={source.source_id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
+          <div
+            key={source.source_id}
+            className="flex flex-wrap items-center justify-between gap-3 px-3 py-2"
+          >
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{source.employer_name}</p>
               <p className="truncate text-xs text-muted-foreground">
@@ -44,7 +45,13 @@ export function ExtractionBatchSourceProgress({
               )}
             </div>
             <div className="shrink-0 text-right text-xs">
-              <p className={source.status === "running" ? "font-semibold text-primary" : "text-muted-foreground"}>
+              <p
+                className={
+                  source.status === "running"
+                    ? "font-semibold text-primary"
+                    : "text-muted-foreground"
+                }
+              >
                 {labels[source.status] ?? source.status.replaceAll("_", " ")}
               </p>
               <p className="text-muted-foreground">
@@ -57,7 +64,9 @@ export function ExtractionBatchSourceProgress({
           </div>
         ))}
         {!sources.length && (
-          <p className="px-3 py-4 text-sm text-muted-foreground">No source progress has been recorded.</p>
+          <p className="px-3 py-4 text-sm text-muted-foreground">
+            No source progress has been recorded.
+          </p>
         )}
       </div>
     </section>
