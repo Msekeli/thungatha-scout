@@ -32,13 +32,13 @@ def cancel_batch(repository: ExtractionBatchRepository, batch_id: UUID) -> dict 
 
 def resume_batch(
     repository: ExtractionBatchRepository, batch_id: UUID, token: UUID
-) -> dict | None:
+) -> tuple[dict | None, bool]:
     batch = repository.get(batch_id)
     if batch is None:
-        return None
+        return None, False
     if batch["state"] == "running":
-        return batch
+        return batch, False
     if batch["state"] != "paused":
         raise InvalidExtractionBatchTransition(batch["state"])
-    repository.resume(batch_id, token)
-    return repository.get(batch_id)
+    resumed = repository.resume(batch_id, token)
+    return repository.get(batch_id), resumed
