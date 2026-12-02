@@ -512,7 +512,6 @@ The user directed that shared AI architecture and extraction run controls be tre
 
 Key decisions: all Scout AI features use one provider-independent application boundary with replaceable Ollama, Gemini and Groq adapters; deterministic workflows remain functional when AI is disabled or unavailable. Manual extraction gains durable start/pause/resume/cancel controls, progressive batch persistence, source/run progress and bounded graceful shutdown. The Operations UI owns detailed controls; other pages retain their existing data during a run and show only a compact activity indicator, refreshing affected data after completion. Paused, cancelled, partial or failed runs must not reconcile or expire vacancies. Existing data, adapter contracts, freshness rules, security and Scout/Thungatha separation remain protected.
 
-
 ## Decision record — expanded AI coverage and repository structure — 2 December 2026
 
 The immediate special milestone `SPECIAL-AI-RUN-OPERATIONS` is expanded to include two additional foundations:

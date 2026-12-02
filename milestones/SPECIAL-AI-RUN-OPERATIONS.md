@@ -63,7 +63,6 @@ Establish a documented view of every current and intended AI use across Scout, o
 - Refresh Companies, Jobs and relevant metrics once a run reaches a terminal state. Preserve the currently displayed content while it is active.
 - Avoid WebSockets or new infrastructure unless polling is shown to be inadequate. Prefer lightweight status polling with bounded frequency and cleanup.
 
-
 ### E — AI usage inventory and workflow integration
 
 - Produce an evidence-based inventory of every current, experimental, scaffolded and planned AI use in Scout. For each use, record its workflow, code entry point, current status, provider/model, inputs, outputs, evidence requirements, deterministic owner, failure behavior, tests and whether it is enabled.

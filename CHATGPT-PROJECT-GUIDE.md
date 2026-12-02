@@ -114,7 +114,6 @@ See the dated AI strategy decision in `THUNGATHA-SCOUT-SOURCE-OF-TRUTH.md` and t
 
 The next implementation priority on `dev` is the dedicated special milestone `SPECIAL-AI-RUN-OPERATIONS`, documented in `milestones/SPECIAL-AI-RUN-OPERATIONS.md`. Implement it immediately before unrelated roadmap work. It establishes shared provider-independent AI infrastructure and reliable manual extraction run controls, progressive persistence, graceful shutdown and a lightweight Operations UI. Do not activate automated scheduling as part of this milestone. Preserve existing page data while runs are active; show a compact global activity indicator and refresh affected views after terminal completion. The detailed milestone document is authoritative for scope and acceptance.
 
-
 ## Special milestone scope update — 2 December 2026
 
 For `SPECIAL-AI-RUN-OPERATIONS`, do not limit the AI audit to vacancy enrichment. Map every current, experimental, scaffolded and planned AI use, including local employer discovery, careers-page/ATS discovery, employer/source classification assistance, vacancy extraction and normalisation, and logo candidate assessment/verification. Record actual invocation status and deterministic fallback. Also define a reviewed target repository structure and staged file-move map before reorganising code; preserve useful diagnostics and historical evidence.
