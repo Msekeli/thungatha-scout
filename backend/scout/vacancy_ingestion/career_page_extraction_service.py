@@ -16,16 +16,11 @@ from scout.vacancy_ingestion.career_page_staged_vacancy_persistence import (
 from scout.vacancy_ingestion.career_page_vacancy_persistence import finish_crawl_run
 from scout.vacancy_ingestion.career_page_vacancy_batch_stager import (
     CareerPageVacancyBatchStager,
+    start_career_page_run,
 )
-from scout.vacancy_ingestion.career_page_vacancy_staging_repository import (
-    CareerPageVacancyStagingRepository,
-)
-from scout.vacancy_ingestion.extraction_source_eligibility import get_extraction_source
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter
 from scout.vacancy_ingestion.crawling.career_page_crawler import CareerPageCrawler
 from scout.persistence.database_connection import get_database_connection
-from scout.persistence.employer_source_repository import EmployerSourceRepository
-from scout.persistence.extraction_run_repository import ExtractionRunRepository
 
 
 class CareerPageExtractionService:
@@ -45,15 +40,9 @@ class CareerPageExtractionService:
         batch_id: UUID | None = None,
         batch_source_id: UUID | None = None,
     ) -> dict[str, Any]:
-        with self._connection_factory() as connection:
-            repository = EmployerSourceRepository(connection)
-            source = get_extraction_source(repository, source_id, batch_id)
-            sources = repository.list_for_employer(source["employer_id"])
-        with self._connection_factory() as connection, connection.transaction():
-            CareerPageVacancyStagingRepository(connection).delete_expired()
-            run_id = ExtractionRunRepository(connection).create(
-                source_id, batch_id, batch_source_id
-            )
+        source, sources, run_id = start_career_page_run(
+            self._connection_factory, source_id, batch_id, batch_source_id
+        )
         try:
             stager = CareerPageVacancyBatchStager(self._connection_factory, run_id)
             result = await self._crawler_factory().crawl(
