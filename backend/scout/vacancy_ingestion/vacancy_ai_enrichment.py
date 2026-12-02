@@ -39,9 +39,7 @@ def enrich_description(connection_factory, description: str) -> str:
             return render_condensed_description(sections)
     except Exception:
         pass
-    prompt = build_condensation_prompt(
-        description, settings.ai_max_input_characters
-    )
+    prompt = build_condensation_prompt(description, settings.ai_max_input_characters)
     try:
         sections = request_sections(prompt, settings, VacancyDescriptionSections)
     except Exception:

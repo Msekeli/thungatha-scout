@@ -37,7 +37,9 @@ def settings(**overrides):
 def test_prompt_limit_is_checked_before_provider_execution():
     provider = CapturingProvider()
     with pytest.raises(AIExecutionError):
-        execute_ai_request(AIRequest("prompt is too long"), settings(), {"groq": provider})
+        execute_ai_request(
+            AIRequest("prompt is too long"), settings(), {"groq": provider}
+        )
     assert provider.request is None
 
 
@@ -54,10 +56,10 @@ def test_image_size_and_mime_are_validated():
     with pytest.raises(AIExecutionError):
         execute_ai_request(
             AIRequest("image", image=b"x" * 101, image_mime_type="image/png"),
-            settings(), {"groq": provider},
+            settings(),
+            {"groq": provider},
         )
     assert provider.request is None
-
 
 
 class RateLimitedProvider(CapturingProvider):

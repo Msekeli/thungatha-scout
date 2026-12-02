@@ -63,7 +63,6 @@ def test_provider_failure_preserves_original_description(monkeypatch):
     assert enrichment.enrich_description(FakeConnection(), description) == description
 
 
-
 def test_cached_condensation_skips_provider_request(monkeypatch):
     settings = SimpleNamespace(
         ai_enabled_providers="groq,gemini",

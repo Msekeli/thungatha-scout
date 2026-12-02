@@ -24,9 +24,7 @@ def test_renderer_outputs_only_three_candidate_sections():
 
 
 def test_renderer_escapes_untrusted_source_text():
-    sections = VacancyDescriptionSections(
-        requirements=["C# <script>alert(1)</script>"]
-    )
+    sections = VacancyDescriptionSections(requirements=["C# <script>alert(1)</script>"])
     result = render_condensed_description(sections)
     assert "<script>" not in result
     assert "&lt;script&gt;" in result

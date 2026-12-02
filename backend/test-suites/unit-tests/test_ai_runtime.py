@@ -79,7 +79,9 @@ def test_image_request_requires_explicit_model_capability():
     with pytest.raises(AIUnavailable):
         execute_ai_request(
             AIRequest(
-                "Inspect image", image=b"image", image_mime_type="image/png",
+                "Inspect image",
+                image=b"image",
+                image_mime_type="image/png",
                 output_schema=Answer,
             ),
             configured_settings(
