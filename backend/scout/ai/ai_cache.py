@@ -32,6 +32,10 @@ class InMemoryAIResultCache:
             self._entries.move_to_end(key)
             return result
 
+    def clear(self) -> None:
+        with self._lock:
+            self._entries.clear()
+
     def set(self, key: str, prompt_version: str, result: BaseModel) -> None:
         del prompt_version
         with self._lock:
