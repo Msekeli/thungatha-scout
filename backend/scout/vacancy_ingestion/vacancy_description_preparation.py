@@ -1,6 +1,6 @@
 import re
 
-PROMPT_VERSION = "vacancy-condensed-v2"
+PROMPT_VERSION = "vacancy-condensed-v3"
 HEADINGS = (
     "responsibilities",
     "requirements",
