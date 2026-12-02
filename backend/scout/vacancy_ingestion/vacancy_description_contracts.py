@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from pydantic import BaseModel, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 VacancyBullet = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)
@@ -8,6 +8,8 @@ VacancyBullet = Annotated[
 
 
 class VacancyDescriptionSections(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     requirements: list[VacancyBullet] = Field(default_factory=list, max_length=30)
     preferred_qualifications: list[VacancyBullet] = Field(
         default_factory=list, max_length=30
