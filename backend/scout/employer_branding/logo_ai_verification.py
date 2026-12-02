@@ -1,6 +1,6 @@
 import asyncio
-import hashlib
 
+from scout.ai.ai_cache_keys import build_ai_cache_key
 from scout.ai.provider_registry import enabled_provider_names
 from scout.employer_branding.logo_ai_clients import (
     LogoAssessment,
@@ -19,9 +19,13 @@ async def assess_logo_image(image: bytes, mime: str, employer: str) -> LogoAsses
     settings = get_settings()
     if not enabled_provider_names(settings):
         raise LogoAIUnavailable("AI logo verification is disabled")
-    digest = hashlib.sha256(
-        b"logo-vision-v1" + employer.casefold().encode() + mime.encode() + image
-    ).hexdigest()
+    digest = build_ai_cache_key(
+        "employer-logo-assessment",
+        "logo-vision-v1",
+        "logo-assessment-v1",
+        image,
+        (employer.casefold(), mime),
+    )
     if digest in _CACHE:
         return _CACHE[digest]
     try:
