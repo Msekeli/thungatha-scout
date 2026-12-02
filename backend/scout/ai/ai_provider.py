@@ -11,6 +11,13 @@ class AIProvider(Protocol):
     def generate(self, request: AIRequest, settings) -> AIResponse: ...
 
 
+def secret_is_configured(secret) -> bool:
+    if secret is None:
+        return False
+    value = secret.get_secret_value() if hasattr(secret, "get_secret_value") else secret
+    return bool(str(value).strip())
+
+
 def vision_model_enabled(provider: str, model: str, settings) -> bool:
     configured = getattr(settings, "ai_vision_models", "")
     allowed = {
