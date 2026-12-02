@@ -16,22 +16,17 @@ class VacancyMetricsReadOperations:
                     < NOW() - INTERVAL '15 days'
                     AND COALESCE(source_updated_at, published_at)
                     >= NOW() - INTERVAL '31 days') AS aging_vacancies,
-                COUNT(*) FILTER (WHERE COALESCE(source_updated_at, published_at)
-                    < NOW() - INTERVAL '31 days') AS stale_vacancies,
-                COUNT(*) FILTER (WHERE source_updated_at IS NULL
-                    AND published_at IS NULL) AS undated_vacancies
+                COUNT(*) FILTER (WHERE source_updated_at
+                    < NOW() - INTERVAL '35 days') AS stale_vacancies,
+                COUNT(*) FILTER (WHERE source_updated_at IS NULL)
+                    AS undated_update_vacancies
             FROM vacancies
             WHERE status = 'active' AND archived_at IS NULL
+              AND (source_updated_at IS NULL OR
+                   source_updated_at >= NOW() - INTERVAL '35 days')
             """
         ).fetchone()
-        keys = (
-            "total_active",
-            "companies_total",
-            "new_last_24_hours",
-            "fresh_vacancies",
-            "recent_vacancies",
-            "aging_vacancies",
-            "stale_vacancies",
-            "undated_vacancies",
-        )
+        keys = ("total_active", "companies_total", "new_last_24_hours",
+                "fresh_vacancies", "recent_vacancies", "aging_vacancies",
+                "stale_vacancies", "undated_update_vacancies")
         return {key: row[key] for key in keys}

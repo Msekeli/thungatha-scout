@@ -4,10 +4,13 @@ from scout.persistence.vacancy_location_scope import location_scope_condition
 
 
 class VacancyExportReadOperations:
-    def export_page(
-        self, limit: int, offset: int, location_scope: str = "south_africa"
-    ) -> dict[str, Any]:
-        where = "v.status = 'active' AND v.archived_at IS NULL"
+    def export_page(self, limit: int, offset: int,
+                    location_scope: str = "south_africa") -> dict[str, Any]:
+        where = (
+            "v.status = 'active' AND v.archived_at IS NULL AND "
+            "(v.source_updated_at IS NULL OR "
+            "v.source_updated_at >= NOW() - INTERVAL '35 days')"
+        )
         location_condition, parameters = location_scope_condition(location_scope)
         if location_condition:
             where += f" AND {location_condition}"
@@ -25,20 +28,13 @@ class VacancyExportReadOperations:
                    e.logo_url, v.title, v.description, v.location_text,
                    v.application_url, v.published_at, v.source_updated_at,
                    v.first_seen_at
-            {joins}
-            WHERE {where}
+            {joins} WHERE {where}
             ORDER BY v.published_at DESC NULLS LAST,
                      v.source_updated_at DESC NULLS LAST,
                      v.created_at DESC, v.id ASC
             LIMIT %s OFFSET %s
-            """,
-            [*parameters, limit, offset],
+            """, [*parameters, limit, offset],
         ).fetchall()
-        return {
-            "items": rows,
-            "total": total,
-            "limit": limit,
-            "offset": offset,
-            "has_more": offset + len(rows) < total,
-            "location_scope": location_scope,
-        }
+        return {"items": rows, "total": total, "limit": limit, "offset": offset,
+                "has_more": offset + len(rows) < total,
+                "location_scope": location_scope}

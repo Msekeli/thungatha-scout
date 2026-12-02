@@ -1,22 +1,33 @@
 import hashlib
 import json
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from scout.ats_adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.geography import is_south_african_location
 from scout.persistence.vacancy_persistence_mapper import map_normalized_vacancy
 
+MAX_VACANCY_AGE_DAYS = 35
+
+
+def is_eligible_by_update_date(updated_at: datetime | None) -> bool:
+    if updated_at is None:
+        return True
+    now = datetime.now(timezone.utc)
+    if updated_at.tzinfo is None:
+        updated_at = updated_at.replace(tzinfo=timezone.utc)
+    return updated_at >= now - timedelta(days=MAX_VACANCY_AGE_DAYS)
+
 
 class VacancyIngestionOperations:
     def upsert_batch(
-        self,
-        employer_id: UUID,
-        source_id: UUID,
-        source_url: str,
+        self, employer_id: UUID, source_id: UUID, source_url: str,
         vacancies: list[NormalizedVacancy],
     ) -> tuple[int, int]:
         inserted = updated = 0
         for vacancy in vacancies:
+            if not is_eligible_by_update_date(vacancy.source_updated_at):
+                continue
             if not is_south_african_location(vacancy.location_text):
                 self._connection.execute(
                     "DELETE FROM vacancies WHERE source_id = %s AND external_job_id = %s",
@@ -51,7 +62,8 @@ class VacancyIngestionOperations:
                     raw_payload = EXCLUDED.raw_payload,
                     content_fingerprint = EXCLUDED.content_fingerprint,
                     last_seen_at = NOW(), last_checked_at = NOW(),
-                    status = 'active', updated_at = NOW()
+                    status = 'active', archived_at = NULL,
+                    archived_reason = NULL, updated_at = NOW()
                 RETURNING (xmax = 0) AS inserted
                 """,
                 values,
