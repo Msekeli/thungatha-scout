@@ -385,3 +385,12 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - Updated the shared career-page-to-ATS dispatch path to use the staging-aware terminal helper. This ensures staged generic candidates are deleted whether ATS reclassification occurs inside or outside a manual batch.
 - The production extraction service retains the legacy persistence function only for compatibility; staged promotion is isolated in its own module.
 - Latest implementation commit: `c28932168b4f3c3d9514ed78a61cec2e4f30845c`. GitHub Actions returned no workflow runs for that commit, and no local test runner is available here. Verification remains pending.
+
+
+### Generic career-page staging follow-up — 2 December 2026
+
+- The user confirmed that local execution of `python -m scout.persistence.migration_runner` reported `Applied migrations: 0025`. Migration 0025 is therefore applied to the user's configured local Scout database. This does not establish that a remote, staging or production database has the migration.
+- A code review identified a lifecycle safety issue in ATS reclassification: the generic crawl's delegated extraction run was being finalized with `complete=True`. Because `ExtractionRunRepository.finish` performs missing-vacancy reconciliation for complete successful runs, this could incorrectly mark generic-source vacancies as possibly expired even though the generic crawl was delegated to an ATS source.
+- Corrected ATS delegation to finish the generic run as successful but incomplete. The delegated ATS source performs its own complete-inventory reconciliation. Added a focused regression test asserting that the generic run is not marked complete during delegation.
+- Changes committed on `dev`: `ccaa3c63632462217c77806652436cd8a9e90c0f` (safety correction) and `ca059509acae050f3ac3425a8dcd9800cda162f6` (regression test).
+- Verification remains pending: no local pytest/Ruff/formatting/line-limit/naming command has been executed in this environment. GitHub Actions returned no push-triggered run for the test commit when checked. The migration's local application is user-confirmed; live crawl behavior and PostgreSQL transaction behavior remain unverified.
