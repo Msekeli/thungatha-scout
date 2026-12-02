@@ -18,15 +18,20 @@ class ExtractionBatchProgressOperations:
             "failed_sources = (SELECT COUNT(*) FROM (" + latest + ") x "
             "WHERE NOT complete OR outcome NOT IN ('success', 'empty')), "
             "vacancies_received = (SELECT COALESCE(SUM(jobs_received), 0) FROM ("
-            + latest + ") x), "
+            + latest
+            + ") x), "
             "vacancies_inserted = (SELECT COALESCE(SUM(jobs_inserted), 0) FROM ("
-            + latest + ") x), "
+            + latest
+            + ") x), "
             "vacancies_updated = (SELECT COALESCE(SUM(jobs_updated), 0) FROM ("
-            + latest + ") x), "
+            + latest
+            + ") x), "
             "vacancies_added = (SELECT COALESCE(SUM(jobs_added), 0) FROM ("
-            + latest + ") x), "
+            + latest
+            + ") x), "
             "vacancies_missing = (SELECT COALESCE(SUM(jobs_missing), 0) FROM ("
-            + latest + ") x), "
+            + latest
+            + ") x), "
             "baseline_sources = (SELECT COUNT(*) FROM (" + latest + ") x "
             "WHERE is_baseline) WHERE id = %s"
         )

@@ -5,7 +5,9 @@ from scout.vacancy_ingestion.extraction_batch_commands import (
     pause_batch,
     resume_batch,
 )
-from scout.vacancy_ingestion.extraction_batch_errors import InvalidExtractionBatchTransition
+from scout.vacancy_ingestion.extraction_batch_errors import (
+    InvalidExtractionBatchTransition,
+)
 from uuid import uuid4
 
 
