@@ -10,21 +10,22 @@ from scout.persistence.vacancy_persistence_mapper import map_normalized_vacancy
 MAX_VACANCY_AGE_DAYS = 35
 
 
-def is_eligible_by_update_date(updated_at: datetime | None) -> bool:
+def is_eligible_by_update_date(
+    updated_at: datetime | None, now: datetime | None = None
+) -> bool:
     if updated_at is None:
         return True
-    now = datetime.now(timezone.utc)
+    current_time = now or datetime.now(timezone.utc)
     if updated_at.tzinfo is None:
         updated_at = updated_at.replace(tzinfo=timezone.utc)
-    return updated_at >= now - timedelta(days=MAX_VACANCY_AGE_DAYS)
+    if current_time.tzinfo is None:
+        current_time = current_time.replace(tzinfo=timezone.utc)
+    return updated_at >= current_time - timedelta(days=MAX_VACANCY_AGE_DAYS)
 
 
 class VacancyIngestionOperations:
     def upsert_batch(
-        self,
-        employer_id: UUID,
-        source_id: UUID,
-        source_url: str,
+        self, employer_id: UUID, source_id: UUID, source_url: str,
         vacancies: list[NormalizedVacancy],
     ) -> tuple[int, int]:
         inserted = updated = 0
