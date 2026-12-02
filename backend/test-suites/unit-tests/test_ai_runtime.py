@@ -59,7 +59,7 @@ def test_retryable_primary_failure_uses_configured_fallback():
     )
     assert result.structured_output == Answer(value="valid")
     assert result.fallback_used is True
-    assert (primary.calls, fallback.calls) == (1, 1)
+    assert (primary.calls, fallback.calls) == (2, 1)
 
 
 def test_invalid_structured_output_does_not_trigger_fallback():
