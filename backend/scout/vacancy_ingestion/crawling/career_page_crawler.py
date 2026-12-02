@@ -5,6 +5,10 @@ from datetime import timedelta
 from crawlee import ConcurrencySettings
 from crawlee.crawlers import HttpCrawler, HttpCrawlingContext
 
+from scout.vacancy_ingestion.crawling.career_page_response_reader import (
+    read_bounded_body,
+)
+
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.vacancy_ingestion.crawling.career_page_observation import (
     CareerPageCrawlResult,
@@ -88,17 +92,3 @@ class CareerPageCrawler:
         return CareerPageCrawlResult(
             tuple(observations), complete, tuple(failed), tuple(skipped)
         )
-
-
-async def read_bounded_body(
-    context: HttpCrawlingContext, maximum: int
-) -> tuple[bytes, bool]:
-    declared = context.http_response.headers.get("content-length")
-    if declared and declared.isdigit() and int(declared) > maximum:
-        return b"", True
-    body = bytearray()
-    async for chunk in context.http_response.read_stream():
-        if len(body) + len(chunk) > maximum:
-            return b"", True
-        body.extend(chunk)
-    return bytes(body), False
