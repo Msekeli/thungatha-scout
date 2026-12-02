@@ -19,6 +19,7 @@
 Keep the existing extraction_runs table as the source-level child record to preserve current history and API contracts. Add a parent extraction_batches table representing one administrator-triggered all-sources operation.
 
 The parent owns:
+
 - durable lifecycle state and transition timestamps;
 - the source snapshot/count for that operation;
 - aggregate source and vacancy counts;
@@ -28,6 +29,7 @@ The parent owns:
 Each existing extraction_runs row is linked to its parent by a nullable batch_id. Legacy per-source calls remain valid with batch_id NULL. Child rows continue to own adapter outcome, completeness, per-source counts, stage and sanitized error detail.
 
 Suggested parent states:
+
 - queued
 - running
 - pause_requested
