@@ -28,9 +28,10 @@ class ExtractionBatchTaskManager:
             task.exception()
 
     async def shutdown(self) -> None:
-        for event in self._stopping.values():
-            event.set()
         tasks = list(self._tasks.items())
+        for batch_id, _ in tasks:
+            self._interrupt(batch_id, "Application shutdown interrupted the run.")
+            self._stopping[batch_id].set()
         if not tasks:
             return
         _, pending = await asyncio.wait(
@@ -39,18 +40,19 @@ class ExtractionBatchTaskManager:
         )
         for batch_id, task in tasks:
             if task in pending:
-                self._interrupt(batch_id)
+                self._interrupt(batch_id, "Graceful shutdown deadline exceeded.")
                 task.cancel()
         if pending:
             await asyncio.gather(*pending, return_exceptions=True)
 
-    def _interrupt(self, batch_id: UUID) -> None:
+    def _interrupt(self, batch_id: UUID, detail: str) -> None:
         from scout.persistence.database_connection import get_database_connection
         from scout.persistence.extraction_batch_repository import (
             ExtractionBatchRepository,
         )
 
         with get_database_connection() as connection, connection.transaction():
-            ExtractionBatchRepository(connection).interrupt(
-                batch_id, "Graceful shutdown deadline exceeded."
-            )
+            repository = ExtractionBatchRepository(connection)
+            batch = repository.get(batch_id)
+            if batch and batch["completed_sources"] < batch["source_count"]:
+                repository.interrupt(batch_id, detail)
