@@ -24,12 +24,15 @@ async def dispatch_existing_source(
         outcome = "success" if included else "blocked"
         detail = (
             "Matched source is included in the batch and will run separately."
-            if included else "Matched source is outside the eligible batch snapshot."
+            if included
+            else "Matched source is outside the eligible batch snapshot."
         )
         finish_crawl_run(factory, run_id, outcome, detail, included)
         return {"outcome": outcome, "complete": included, "detail": detail}
     finish_crawl_run(
-        factory, run_id, "success",
+        factory,
+        run_id,
+        "success",
         f"Matched registered {source['adapter_key']} source; delegated extraction.",
         True,
     )

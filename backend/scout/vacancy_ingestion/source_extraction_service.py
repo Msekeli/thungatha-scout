@@ -4,7 +4,9 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
-from scout.vacancy_ingestion.source_extraction_execution import execute_source_extraction
+from scout.vacancy_ingestion.source_extraction_execution import (
+    execute_source_extraction,
+)
 from scout.vacancy_ingestion.source_adapter_factories import (
     create_source_adapter_factories,
 )
@@ -33,8 +35,11 @@ class SourceExtractionService(VacancyManagementService):
         batch_source_id: UUID | None = None,
     ) -> dict[str, Any]:
         return await execute_source_extraction(
-            self._connection_factory, self._adapter_factories,
-            source_id, batch_id, batch_source_id,
+            self._connection_factory,
+            self._adapter_factories,
+            source_id,
+            batch_id,
+            batch_source_id,
         )
 
     def list_extraction_runs(self, source_id: UUID) -> list[dict[str, Any]]:
