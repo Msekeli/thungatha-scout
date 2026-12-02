@@ -90,10 +90,11 @@ def enrich_description(connection, description: str) -> str:
         return description
     digest = hashlib.sha256((PROMPT_VERSION + description).encode()).hexdigest()
     try:
-        cached = connection.execute(
-            "SELECT structured_content FROM ai_enrichment_cache WHERE content_hash = %s",
-            (digest,),
-        ).fetchone()
+        with connection.transaction():
+            cached = connection.execute(
+                "SELECT structured_content FROM ai_enrichment_cache WHERE content_hash = %s",
+                (digest,),
+            ).fetchone()
         if cached:
             return _render(cached["structured_content"])
     except Exception:
@@ -117,11 +118,12 @@ def enrich_description(connection, description: str) -> str:
         try:
             data = _request(provider, prompt, settings)
             try:
-                connection.execute(
-                    "INSERT INTO ai_enrichment_cache (content_hash, prompt_version, structured_content) "
-                    "VALUES (%s, %s, %s) ON CONFLICT (content_hash) DO NOTHING",
-                    (digest, PROMPT_VERSION, Jsonb(data)),
-                )
+                with connection.transaction():
+                    connection.execute(
+                        "INSERT INTO ai_enrichment_cache (content_hash, prompt_version, structured_content) "
+                        "VALUES (%s, %s, %s) ON CONFLICT (content_hash) DO NOTHING",
+                        (digest, PROMPT_VERSION, Jsonb(data)),
+                    )
             except Exception:
                 pass
             return _render(data)
