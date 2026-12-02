@@ -506,7 +506,6 @@ The backend currently contains optional Gemini/Groq dependency declarations and 
 
 This tooling/runtime clarification does not assert that any AI workflow or provider integration is implemented or production-ready.
 
-
 ## Decision record — immediate special milestone for AI and extraction operations (2 December 2026)
 
 The user directed that shared AI architecture and extraction run controls be treated as a dedicated special milestone and implemented immediately, rather than being placed at the end of the numbered roadmap. See `milestones/SPECIAL-AI-RUN-OPERATIONS.md` for scope and acceptance criteria. This milestone takes priority over unrelated planned work on `dev`. It does not activate automated scheduling or authorize paid infrastructure.
