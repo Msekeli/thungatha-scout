@@ -1,6 +1,3 @@
-from google import genai
-from google.genai import types
-
 from scout.ai.ai_provider import vision_model_enabled
 from scout.ai.ai_request import AIRequest
 from scout.ai.ai_response import AIResponse
@@ -20,6 +17,9 @@ class GeminiAdapter:
         )
 
     def generate(self, request: AIRequest, settings) -> AIResponse:
+        from google import genai
+        from google.genai import types
+
         model = self.model_for(settings)
         client = genai.Client(
             api_key=settings.gemini_api_key.get_secret_value(),
@@ -43,12 +43,10 @@ class GeminiAdapter:
             model=model, contents=contents, config=config
         )
         metadata = result.usage_metadata
-        usage = (
-            {
+        usage = None
+        if metadata:
+            usage = {
                 "input_tokens": metadata.prompt_token_count,
                 "output_tokens": metadata.candidates_token_count,
             }
-            if metadata
-            else None
-        )
         return AIResponse(result.text or "", self.name, model, usage=usage)
