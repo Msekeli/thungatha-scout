@@ -16,6 +16,7 @@ def test_condensation_preserves_original_provider_payload(monkeypatch):
         source_updated_at=None,
         raw_payload=raw_payload,
     )
+    monkeypatch.setattr(enrichment, "enabled_provider_names", lambda _settings: ["ollama"])
     monkeypatch.setattr(
         enrichment, "enrich_description", lambda *_args: "<p>Condensed</p>"
     )
