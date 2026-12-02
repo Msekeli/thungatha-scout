@@ -12,6 +12,7 @@ async def dispatch_existing_source(
     source: dict,
     run_id: UUID,
     batch_id: UUID | None,
+    batch_source_id: UUID | None,
 ) -> dict:
     finish_crawl_run(
         factory,
@@ -25,4 +26,4 @@ async def dispatch_existing_source(
     )
 
     service = SourceExtractionService(factory, adapter_factories)
-    return await service.extract_source(source["id"], batch_id)
+    return await service.extract_source(source["id"], batch_id, batch_source_id)
