@@ -284,7 +284,6 @@ The user approved the repository-backed design defaults. Backend and frontend im
 - This verifies mocked/runtime behavior and repository quality gates only. It does not verify live Ollama/Gemini/Groq behavior, cross-process concurrency, or a shared persistent cache.
 - The shared AI foundation checkpoint remains in progress because cache unification and cache-hit/miss tests are still outstanding.
 
-
 ### Source-level extraction progress visibility — 2 December 2026
 
 - Extended batch reads to return a per-source progress list from the immutable batch source snapshot and each source's latest child extraction-run record.

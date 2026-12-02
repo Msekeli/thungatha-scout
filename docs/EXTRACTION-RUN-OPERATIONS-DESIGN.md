@@ -178,7 +178,6 @@ A batch-source identity column was added to source-level runs so delegated caree
 
 Still unverified: live concurrent batch execution against PostgreSQL, API-level pause/resume/cancel smoke tests, and live ATS extraction. Automated checks do not substitute for those runtime checks.
 
-
 ## 12. Source-level extraction progress visibility — 2 December 2026
 
 The Operations experience now exposes the latest child extraction attempt for every source in the batch snapshot.
