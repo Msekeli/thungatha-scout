@@ -36,3 +36,41 @@ def test_ats_delegation_does_not_mark_generic_inventory_complete(monkeypatch):
 
     assert result == {"outcome": "success"}
     assert captured["complete"] is False
+
+
+def test_included_batch_ats_delegation_is_not_a_complete_inventory(monkeypatch):
+    captured = {}
+
+    class ConnectionContext:
+        def __enter__(self):
+            return object()
+
+        def __exit__(self, *args):
+            return False
+
+    def finish(factory, run_id, outcome, detail, complete=False):
+        captured["complete"] = complete
+
+    monkeypatch.setattr(module, "finish_crawl_run", finish)
+    monkeypatch.setattr(
+        module.ExtractionBatchRepository,
+        "get",
+        lambda repository, batch_id: {
+            "source_snapshot": [{"id": str(source_id)}]
+        },
+    )
+    source_id = uuid4()
+    result = asyncio.run(
+        module.dispatch_existing_source(
+            ConnectionContext,
+            None,
+            {"id": source_id, "adapter_key": "greenhouse"},
+            uuid4(),
+            uuid4(),
+            uuid4(),
+        )
+    )
+
+    assert result["outcome"] == "success"
+    assert result["complete"] is False
+    assert captured["complete"] is False
