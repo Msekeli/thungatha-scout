@@ -11,9 +11,9 @@ from scout.vacancy_ingestion.career_page_observation_persistence import (
 from scout.vacancy_ingestion.career_page_source_matching import match_existing_source
 from scout.vacancy_ingestion.career_page_source_dispatch import dispatch_existing_source
 from scout.vacancy_ingestion.career_page_staged_vacancy_persistence import (
+    finish_crawl_run,
     persist_staged_crawl,
 )
-from scout.vacancy_ingestion.career_page_vacancy_persistence import finish_crawl_run
 from scout.vacancy_ingestion.career_page_vacancy_batch_stager import (
     CareerPageVacancyBatchStager,
     start_career_page_run,
