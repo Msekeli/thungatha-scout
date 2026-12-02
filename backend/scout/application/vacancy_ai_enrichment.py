@@ -48,7 +48,7 @@ def enrich_description(connection, description: str) -> str:
         "Structure this job description using only its facts. Do not infer or invent. "
         "Return JSON with overview (string), responsibilities, requirements, "
         "preferred_qualifications and benefits (arrays of strings). Empty when absent. "
-        "Source description:\\n" + description[: settings.ai_max_input_characters]
+        "Source description:\n" + description[: settings.ai_max_input_characters]
     )
     providers = [settings.ai_primary_provider]
     if settings.ai_fallback_enabled:
