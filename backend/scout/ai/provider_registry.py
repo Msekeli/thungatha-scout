@@ -17,11 +17,13 @@ def enabled_provider_names(settings) -> tuple[str, ...]:
     ]
     if not configured:
         configured = [
-            name for name, enabled in (
+            name
+            for name, enabled in (
                 ("ollama", getattr(settings, "ollama_local_enabled", False)),
                 ("gemini", getattr(settings, "gemini_enabled", False)),
                 ("groq", getattr(settings, "groq_enabled", False)),
-            ) if enabled
+            )
+            if enabled
         ]
     if not configured and getattr(settings, "ai_enabled", False):
         configured = [getattr(settings, "ai_primary_provider", "ollama")]

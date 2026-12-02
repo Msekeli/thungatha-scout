@@ -37,7 +37,8 @@ def execute_ai_request(
     registry = providers or build_provider_registry()
     names = ordered_provider_names(settings)
     candidates = [
-        registry[name] for name in names
+        registry[name]
+        for name in names
         if name in registry and registry[name].supports(request, settings)
     ]
     if not candidates:
@@ -47,7 +48,8 @@ def execute_ai_request(
             result = provider.generate(request, settings)
             structured = (
                 request.output_schema.model_validate_json(result.text)
-                if request.output_schema else None
+                if request.output_schema
+                else None
             )
             return AIResponse(
                 result.text, result.provider, result.model, structured, result.usage
