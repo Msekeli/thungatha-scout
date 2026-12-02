@@ -58,6 +58,7 @@ class CareerPageExtractionService:
                     match,
                     run_id,
                     batch_id,
+                    batch_source_id,
                 )
             detected = next(
                 (
