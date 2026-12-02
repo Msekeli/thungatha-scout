@@ -13,7 +13,9 @@ from scout.vacancy_ingestion.source_extraction_errors import (
     SourceNotFoundError,
     UnsupportedAdapterError,
 )
-from scout.vacancy_ingestion.extraction_source_eligibility import get_extraction_source
+from scout.vacancy_ingestion.extraction_source_eligibility import (
+    get_extraction_source,
+)
 from scout.vacancy_ingestion.source_extraction_history import (
     list_source_runs,
     list_all_runs,
