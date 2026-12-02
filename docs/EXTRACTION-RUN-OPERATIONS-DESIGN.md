@@ -187,7 +187,7 @@ The Operations experience now exposes the latest child extraction attempt for ev
 - Start, pause, resume and cancel responses return the same progress shape so the UI does not temporarily lose source rows after an action.
 - The Operations panel shows completed/succeeded/failed/running totals and a per-source list. The Jobs/Companies global activity indicator also shows the number of active sources.
 - This uses the existing `extraction_runs` and migration 0023 schema; no new database migration was introduced.
-- Repository quality gates passed on commit `96286a3fc695ea4ddc60fecebd42fd97fb5dcacc`: backend suite, line-limit/naming checks, employer-branding tests, TypeScript typecheck and frontend build. A subsequent small response-consistency fix and global-indicator enhancement are undergoing CI on the latest `dev` commit.
+- Repository quality gates passed on commit `96286a3fc695ea4ddc60fecebd42fd97fb5dcacc`: backend suite, line-limit/naming checks, employer-branding tests, TypeScript typecheck and frontend build. A subsequent response-consistency fix and global active-source indicator passed Architecture Compliance on commit `4e2401fe661cddd84ccb3ece311b5059fdf5b8e7`.
 - This is source-level progress, not streaming vacancy-level progress. Existing adapters return complete result lists, and the child run only records counts when the source attempt finishes. The batch's single `current_stage` remains coarse and cannot accurately describe multiple concurrent source stages.
 - No ETA is shown because there is not enough reliable historical duration data to produce one. No progress percentage is fabricated within an individual source.
 - Live PostgreSQL batch execution and live ATS extraction remain unverified. Vercel remains untouched.
