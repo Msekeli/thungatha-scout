@@ -7,6 +7,9 @@ from scout.persistence.database_connection import get_database_connection
 from scout.persistence.extraction_batch_repository import ExtractionBatchRepository
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.extraction_batch_errors import ActiveExtractionBatchError
+from scout.vacancy_ingestion.extraction_batch_commands import (
+    pause_batch, cancel_batch, resume_batch,
+)
 from scout.vacancy_ingestion.extraction_batch_task_manager import (
     ExtractionBatchTaskManager,
 )
@@ -66,28 +69,18 @@ class ExtractionBatchService:
 
     def pause(self, batch_id: UUID) -> dict | None:
         with get_database_connection() as connection, connection.transaction():
-            repository = ExtractionBatchRepository(connection)
-            repository.request_pause(batch_id)
-            return repository.get(batch_id)
+            return pause_batch(ExtractionBatchRepository(connection), batch_id)
 
     def cancel(self, batch_id: UUID) -> dict | None:
         with get_database_connection() as connection, connection.transaction():
-            repository = ExtractionBatchRepository(connection)
-            batch = repository.get(batch_id)
-            if batch and batch["state"] == "paused":
-                repository.transition(batch_id, ("paused",), "cancelled")
-            elif batch:
-                repository.request_cancel(batch_id)
-            return repository.get(batch_id)
+            return cancel_batch(ExtractionBatchRepository(connection), batch_id)
 
     async def resume(self, batch_id: UUID) -> dict | None:
         token = uuid4()
         with get_database_connection() as connection, connection.transaction():
-            repository = ExtractionBatchRepository(connection)
-            if not repository.resume(batch_id, token):
-                return repository.get(batch_id)
-            batch = repository.get(batch_id)
-        self._tasks.launch(batch, token)
+            batch = resume_batch(ExtractionBatchRepository(connection), batch_id, token)
+        if batch and batch["state"] == "running":
+            self._tasks.launch(batch, token)
         return batch
 
     async def shutdown(self) -> None:
