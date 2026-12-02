@@ -9,7 +9,10 @@ from scout.vacancy_ingestion.career_page_observation_persistence import (
 )
 from scout.vacancy_ingestion.career_page_source_matching import match_existing_source
 from scout.vacancy_ingestion.vacancy_ai_pipeline import enrich_crawl_result
-from scout.vacancy_ingestion.career_page_vacancy_persistence import finish_crawl_run, persist_crawl_vacancies
+from scout.vacancy_ingestion.career_page_vacancy_persistence import (
+    finish_crawl_run,
+    persist_crawl_vacancies,
+)
 
 from scout.vacancy_ingestion.source_extraction_errors import SourceNotFoundError
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapter
