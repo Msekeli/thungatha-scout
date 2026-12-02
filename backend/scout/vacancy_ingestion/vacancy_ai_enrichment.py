@@ -5,7 +5,7 @@ from dataclasses import replace
 from psycopg.types.json import Jsonb
 
 from scout.ai.provider_registry import enabled_provider_names
-from scout.ai.vacancy_description_provider import request_sections
+from scout.vacancy_ingestion.vacancy_description_ai_provider import request_sections
 from scout.settings import get_settings
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.vacancy_ingestion.vacancy_description_contracts import (
