@@ -7,6 +7,7 @@ from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.extraction_batch_scheduler import BatchSourceScheduler
 from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
+from scout.vacancy_ingestion.source_extraction_errors import SourceNotEligibleError
 
 
 class ExtractionBatchWorker:
