@@ -185,6 +185,17 @@ The workstreams may be split into small reviewable commits, but the milestone re
 - Updated docs/AI-WORKFLOW-INVENTORY.md with backend-tree coverage, provider boundary and remaining repository-root audit.
 - Remaining tree gap: obtain the repository-root tree to inspect frontend, scripts, docs, milestones, CI and other root-level assets before a complete repository reorganisation plan. Frontend run orchestration was separately inspected; no file moves or run-control schema/code have been made.
 
+### Full repository audit and prompt-bound fix — 2 December 2026
+
+- Retrieved the complete recursive Git tree for dev through GitHub's Git tree endpoint: 566 paths, truncated=false. This supersedes the earlier 343-path backend-only attachment.
+- Confirmed root boundaries and existing domain layout. Added docs/REPOSITORY-STRUCTURE-REVIEW.md with the proposed target structure and a single staged move: relocate the vacancy-specific request wrapper from scout/ai/ to scout/vacancy_ingestion/. No move has been made; user review is required before the architecture change.
+- Updated docs/AI-WORKFLOW-INVENTORY.md to record full-tree coverage. Current active AI invocations remain vacancy-description condensation and logo candidate assessment. Frontend discovery is API orchestration, not model inference. Planned employer/ATS discovery assistance and vacancy classification/normalization remain planned rather than implemented.
+- Reviewed the current AI SDK boundary: Groq and Gemini SDK calls are in their provider adapters; Ollama HTTP calls are in its adapter. Feature consumers delegate through execute_ai_request.
+- Found and fixed a real prompt-boundary defect in build_condensation_prompt: inserting the middle-omission marker could make the final prompt exceed AI_MAX_INPUT_CHARACTERS. The prompt builder now allocates the marker within the exact budget, and a regression test covers a 5,000-character description with a 1,000-character limit.
+- Updated files for this fix: backend/scout/vacancy_ingestion/vacancy_description_preparation.py and backend/test-suites/unit-tests/test_vacancy_description_condensation.py. Both remain below the 100-line limit by direct physical-line inspection.
+- Confirmed the architecture compliance workflow runs backend pytest, line-limit and naming checks, frontend branding tests, TypeScript typecheck and frontend build. These have not been run in this session. No CI result is claimed.
+- Vercel has not been accessed or modified.
+
 ## Evidence and review
 
 Record each checkpoint's changed files, schema/migration impact, tests, commands, CI evidence, known limitations and user review. Status remains **Not started** until implementation begins; it must not be marked Accepted without verified evidence and explicit user acceptance.
