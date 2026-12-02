@@ -14,9 +14,15 @@ def test_streaming_callback_releases_vacancies_from_observations(monkeypatch):
     observation = CareerPageObservation(
         requested_url="https://example.com/careers",
         final_url="https://example.com/careers",
-        canonical_url=None, status_code=200, content_type="text/html",
-        page_title="Careers", platform_key=None, discovered_links=(),
-        vacancies=(vacancy,), observed_at=datetime.now(UTC), outcome="success",
+        canonical_url=None,
+        status_code=200,
+        content_type="text/html",
+        page_title="Careers",
+        platform_key=None,
+        discovered_links=(),
+        vacancies=(vacancy,),
+        observed_at=datetime.now(UTC),
+        outcome="success",
     )
     monkeypatch.setattr(module, "observe_page", lambda *args: observation)
     received = []

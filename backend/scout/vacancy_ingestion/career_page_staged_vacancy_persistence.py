@@ -28,7 +28,10 @@ async def persist_staged_crawl(
         page.outcome == "success" for page in result.observations
     )
     writer = VacancyChunkWriter(
-        factory, source, source_id, run_id,
+        factory,
+        source,
+        source_id,
+        run_id,
         get_settings().extraction_persistence_chunk_size,
     )
     after_id = 0
@@ -44,7 +47,8 @@ async def persist_staged_crawl(
             after_id = rows[-1]["id"]
             vacancies = [normalized_vacancy(row["vacancy_payload"]) for row in rows]
             located = [
-                item for item in vacancies
+                item
+                for item in vacancies
                 if item.location_text and item.location_text.strip()
             ]
             missing_location = missing_location or len(located) != len(vacancies)
@@ -60,7 +64,11 @@ async def persist_staged_crawl(
     except Exception as error:
         await writer.finish()
         return _finish_staged(
-            factory, run_id, "partial", writer, False,
+            factory,
+            run_id,
+            "partial",
+            writer,
+            False,
             f"Staged vacancy promotion failed ({type(error).__name__}).",
         )
 
@@ -69,8 +77,13 @@ def _finish_staged(factory, run_id, outcome, writer, complete, detail):
     with factory() as connection, connection.transaction():
         CareerPageVacancyStagingRepository(connection).delete_run(run_id)
         return ExtractionRunRepository(connection).finish(
-            run_id, outcome, writer.received, writer.inserted,
-            writer.updated, complete, detail,
+            run_id,
+            outcome,
+            writer.received,
+            writer.inserted,
+            writer.updated,
+            complete,
+            detail,
         )
 
 

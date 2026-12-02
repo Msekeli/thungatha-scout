@@ -370,7 +370,6 @@ No implementation, schema migration, live ATS benchmark, database integration te
 - Changed code and migration are committed on `dev`. Automated tests, Ruff/formatting, line-limit and naming checks have **not** yet been run against this increment. GitHub Actions verification is pending. Migration application and live crawl/database tests are not authorized or performed.
 - No scheduler, Vercel deployment, production database operation, Thungatha database write, or paid service was introduced.
 
-
 ### Generic crawler bounded-preview follow-up — 2 December 2026
 
 - Retained the discovery preview's existing five-vacancy sample without retaining the full crawl inventory: the batch stager holds at most five sample objects while all other vacancy payloads are stored in PostgreSQL staging.

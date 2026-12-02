@@ -94,4 +94,3 @@ def test_timeout_returns_incomplete_result(monkeypatch):
     )
     assert result.complete is False
     assert result.detail == "Crawl interrupted (TimeoutError)."
-

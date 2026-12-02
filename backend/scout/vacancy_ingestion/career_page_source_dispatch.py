@@ -4,7 +4,9 @@ from uuid import UUID
 from psycopg.connection import Connection
 
 from scout.persistence.extraction_batch_repository import ExtractionBatchRepository
-from scout.vacancy_ingestion.career_page_staged_vacancy_persistence import finish_crawl_run
+from scout.vacancy_ingestion.career_page_staged_vacancy_persistence import (
+    finish_crawl_run,
+)
 
 
 async def dispatch_existing_source(

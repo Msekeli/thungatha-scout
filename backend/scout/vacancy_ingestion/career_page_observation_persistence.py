@@ -27,7 +27,8 @@ def persist_crawl_observations(
             "observed_at": page.observed_at.isoformat(),
             "outcome": page.outcome,
             "discovered_links": list(page.discovered_links[:20]),
-            "vacancies_found": getattr(page, "vacancies_found", 0) or len(page.vacancies),
+            "vacancies_found": getattr(page, "vacancies_found", 0)
+            or len(page.vacancies),
         }
         for page in result.observations
     ]
