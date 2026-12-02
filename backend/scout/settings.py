@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     )
     ai_fallback_enabled: bool = True
     ai_timeout_seconds: int = Field(default=30, ge=1, le=120)
+    ai_max_concurrency: int = Field(default=4, ge=1, le=20)
+    ai_max_retries: int = Field(default=1, ge=0, le=3)
+    ai_retry_backoff_seconds: float = Field(default=0.5, ge=0.1, le=5)
     ai_max_output_tokens: int = Field(default=2048, ge=128, le=8192)
     ai_max_input_characters: int = Field(default=30000, ge=1000, le=100000)
     ai_max_image_bytes: int = Field(default=5000000, ge=100000, le=20000000)
