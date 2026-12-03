@@ -189,14 +189,20 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 
 ### REC-04 — Recurring execution path
 
-- Load registered employers and their persisted source configuration.
-- Use the saved adapter identity and existing adapter factory/retrieval implementation.
-- Reuse normalization and extraction contracts.
-- Avoid URL discovery, platform detection and source registration for known ATS sources.
-- Connect the recurring ATS path to insertion-only persistence in bounded batches.
-- Keep the generic career-page path unchanged; document any unsupported or unsafe recurring behavior rather than silently changing its onboarding/crawling flow.
+**Status:** Implemented; verification pending.
 
-**Acceptance:** Configured ATS recurring extraction uses saved configuration without restarting onboarding.
+- The batch execution path now selects insertion-only persistence for configured ATS sources when a batch ID is present.
+- The existing persisted source lookup, adapter factory, adapter configuration, retrieval stream and normalisation contract remain unchanged.
+- Direct onboarding extraction has no batch ID and continues to use the existing upsert writer.
+- Persistence remains chunked using the existing configured chunk size.
+- Recurring writer accounting distinguishes inserted and skipped-existing records internally; the existing run progress contract records skipped-existing rows under unchanged because it has no dedicated skipped counter.
+- Freshness-excluded and unknown-date counts are retained by the writer. The existing run schema does not currently persist unknown-date counts separately.
+- Added a focused writer test proving recurring mode calls insert_new_batch and never calls upsert_batch.
+- Generic career-page extraction remains untouched and is not yet safe for recurring execution; it still follows its separate crawl/staging path. This limitation is documented rather than changing onboarding/crawling behavior.
+
+**Important remaining safety gap:** Run finalisation still invokes the existing possibly_expired reconciliation for complete successful runs. REC-05 must separate recurring finalisation from lifecycle reconciliation before the complete recurring workflow can be considered safe. This checkpoint only connects insertion-only persistence and does not claim that finalisation is safe.
+
+**Verification:** Tests and repository quality checks have not been run.
 
 ### REC-05 — Run finalisation and progress
 
