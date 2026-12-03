@@ -87,7 +87,7 @@ Examples:
 Before implementing an ATS/career-site adapter, inspect:
 
 - `backend/registry/ats-adapter-registry.json` for adapter status, retrieval method, capabilities and required configuration;
-- `backend/registry/employer-source-registry.json` for employer identity, official careers URLs, source mappings and verification evidence.
+- `backend/registry/employer-source-registry.json` for employer identity, official careers URLs, source mappings and adapter configuration.
 
 Keep generic adapter behavior separate from employer-specific source configuration. Do not add employer identifiers or evidence to adapter definitions, and do not duplicate generic capabilities in employer records. Unknown values remain explicitly unknown; do not infer capabilities from an adapter's name or from a single successful request.
 
@@ -108,10 +108,10 @@ Explicit user review is required before:
 - deleting/migrating existing data or reports;
 - accepting a milestone or deploying a production change.
 
-## 10. Current vacancy operating model\n\nRoutine human approval of every vacancy is not required. Sources are confirmed by an administrator at onboarding. Vacancies that pass deterministic quality gates are published automatically; hard failures are suppressed and uncertain cases enter the exception queue. AI cannot bypass hard gates or publish directly. Every automated decision must be auditable.\n\n## 11. Do not do this
+## 10. Current vacancy operating model\n\nRoutine human approval of every vacancy is not required. Adding a company is the complete inclusion decision, and its registered sources are immediately available for extraction. Vacancies that pass deterministic quality gates are published automatically; hard failures are suppressed and uncertain cases enter the exception queue. AI cannot bypass hard gates or publish directly. Every automated decision must be auditable.\n\n## 11. Do not do this
 
 - Do not rewrite the source of truth to make it agree with newly generated code.
-- Do not invent repository state, test results, source permissions or acceptance.
+- Do not invent repository state, test results or acceptance.
 - Do not replace existing implementations before auditing them.
 - Do not create abstractions, agents, queues or services without a concrete requirement.
 - Do not leave the user with a large unverified diff and claim completion.
