@@ -5,6 +5,7 @@ import type { Employer, EmployerSource, ExtractionRun, ExtractionBatch } from ".
 import { DashboardMetricCard } from "./DashboardMetricCard";
 import { SourceStatusPanel } from "./SourceStatusPanel";
 import { ExtractionBatchControls } from "./ExtractionBatchControls";
+import { ExtractionBatchReportHistory } from "./ExtractionBatchReportHistory";
 
 type Props = {
   employers: Employer[];
@@ -90,6 +91,7 @@ export function IngestionOperationsPanel(props: Props) {
         <Badge variant="outline">History</Badge> Historical totals are separate from the live run
         above and use the loaded run history.
       </div>
+      <ExtractionBatchReportHistory refreshKey={`${batch?.id ?? "none"}:${batch?.state ?? "none"}`} />
       <SourceStatusPanel employers={employers} sources={sources} runs={runs} />
     </section>
   );
