@@ -29,6 +29,7 @@ export function CompanySourcesPanel({ state, companies, onboarding }: Props) {
       }}
       onInspect={() => void onboarding.inspectSource(state.sourceUrl)}
       onSaveSource={companies.saveSource}
+      onActivateSource={companies.activateSource}
       onCancelEdit={() => {
         state.setEditingSourceId(null);
         state.setSourceUrl("");
