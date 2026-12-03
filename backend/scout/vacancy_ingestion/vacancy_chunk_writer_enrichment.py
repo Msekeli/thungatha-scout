@@ -50,4 +50,3 @@ class VacancyChunkEnrichmentOperations:
             await self._enrichment_queue.put(None)
             await self._enrichment_worker
             self._enrichment_worker = None
-

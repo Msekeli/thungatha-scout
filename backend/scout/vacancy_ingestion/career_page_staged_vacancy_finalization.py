@@ -8,8 +8,15 @@ def finish_staged_crawl(factory, run_id, outcome, writer, complete, detail):
     with factory() as connection, connection.transaction():
         CareerPageVacancyStagingRepository(connection).delete_run(run_id)
         return ExtractionRunRepository(connection).finish(
-            run_id, outcome, writer.received, writer.inserted, writer.updated,
-            complete, detail, writer.unchanged, writer.excluded_freshness,
+            run_id,
+            outcome,
+            writer.received,
+            writer.inserted,
+            writer.updated,
+            complete,
+            detail,
+            writer.unchanged,
+            writer.excluded_freshness,
             writer.excluded_location,
         )
 

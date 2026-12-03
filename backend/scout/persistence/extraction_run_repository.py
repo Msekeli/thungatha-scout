@@ -30,4 +30,3 @@ class ExtractionRunRepository(
             (source_id, batch_id, tracked_source_id),
         ).fetchone()
         return row["id"]
-

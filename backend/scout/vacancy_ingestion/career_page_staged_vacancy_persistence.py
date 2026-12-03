@@ -67,7 +67,8 @@ async def persist_staged_crawl(
         outcome = ("success" if writer.received else "empty") if complete else "partial"
         detail = result.detail or (
             "Crawl was partial or included vacancies without a location."
-            if not complete else None
+            if not complete
+            else None
         )
         return finish_staged_crawl(factory, run_id, outcome, writer, complete, detail)
     except Exception as error:  # noqa: BLE001
@@ -80,4 +81,3 @@ async def persist_staged_crawl(
             False,
             f"Staged vacancy promotion failed ({type(error).__name__}).",
         )
-

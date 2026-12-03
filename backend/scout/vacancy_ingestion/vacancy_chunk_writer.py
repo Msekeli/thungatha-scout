@@ -10,6 +10,7 @@ from scout.vacancy_ingestion.vacancy_chunk_writer_enrichment import (
     VacancyChunkEnrichmentOperations,
 )
 
+
 class VacancyChunkWriter(VacancyChunkEnrichmentOperations):
     def __init__(self, factory, source, source_id: UUID, run_id: UUID, chunk_size: int):
         if chunk_size < 1:
