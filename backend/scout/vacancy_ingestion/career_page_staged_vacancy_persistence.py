@@ -53,13 +53,11 @@ async def persist_staged_crawl(
             after_id = rows[-1]["id"]
             vacancies = [normalized_vacancy(row["vacancy_payload"]) for row in rows]
             await writer.write(vacancies)
-        await writer.finish()
         complete = complete and writer.duplicates == 0
         outcome = ("success" if writer.received else "empty") if complete else "partial"
         detail = result.detail or ("Crawl was partial." if not complete else None)
         return finish_staged_crawl(factory, run_id, outcome, writer, complete, detail)
     except Exception as error:  # noqa: BLE001
-        await writer.finish()
         return finish_staged_crawl(
             factory,
             run_id,
