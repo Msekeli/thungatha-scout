@@ -1,28 +1,14 @@
-import { Activity } from "lucide-react";
+import { Activity, CircleCheck, CircleDashed } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import type { ExtractionBatch } from "../api";
 
-type Props = {
-  batch: ExtractionBatch | null;
-  actionPending: string | null;
-  onPause: () => void;
-  onResume: () => void;
-  onCancel: () => void;
-};
-const labels: Record<string, string> = {
-  queued: "Queued",
-  running: "Running",
-  pause_requested: "Pausing",
-  paused: "Paused",
-  cancel_requested: "Cancelling",
-  cancelled: "Cancelled",
-  succeeded: "Completed",
-  partial: "Partially completed",
-  failed: "Failed",
-  interrupted: "Interrupted",
-};
+type Props = { batch: ExtractionBatch | null; sourceCount: number; actionPending: string | null;
+  onPause: () => void; onResume: () => void; onCancel: () => void };
+const labels: Record<string, string> = { queued: "Queued", running: "Running",
+  pause_requested: "Pausing", paused: "Paused", cancel_requested: "Cancelling",
+  cancelled: "Cancelled", succeeded: "Completed", partial: "Partially completed",
+  failed: "Failed", interrupted: "Interrupted" };
 const active = ["queued", "running", "pause_requested", "paused", "cancel_requested"];
 function elapsed(batch: ExtractionBatch) {
   if (!batch.started_at) return "Not started";
@@ -30,86 +16,53 @@ function elapsed(batch: ExtractionBatch) {
   const seconds = Math.max(0, Math.floor((end - Date.parse(batch.started_at)) / 1000));
   return seconds < 60 ? seconds + "s" : Math.floor(seconds / 60) + "m " + (seconds % 60) + "s";
 }
-export function ExtractionBatchControls({
-  batch,
-  actionPending,
-  onPause,
-  onResume,
-  onCancel,
-}: Props) {
-  if (!batch)
-    return (
-      <div className="shrink-0 rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground">
-        No extraction run yet. Start an extraction to see live activity.
+function ProgressRing({ value }: { value: number }) {
+  const radius = 42;
+  const circumference = 2 * Math.PI * radius;
+  return <div className="relative h-28 w-28 shrink-0" role="img" aria-label={value + "% of sources completed"}>
+    <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
+      <circle cx="50" cy="50" r={radius} fill="none" stroke="currentColor" strokeWidth="8" className="text-muted/60" />
+      <circle cx="50" cy="50" r={radius} fill="none" stroke="currentColor" strokeWidth="8"
+        strokeLinecap="round" strokeDasharray={circumference}
+        strokeDashoffset={circumference * (1 - value / 100)}
+        className="text-primary transition-[stroke-dashoffset] duration-700 ease-out" />
+    </svg>
+    <div className="absolute inset-0 flex flex-col items-center justify-center">
+      <span className="text-2xl font-bold tabular-nums">{value}%</span>
+      <span className="text-[10px] uppercase tracking-wide text-muted-foreground">Complete</span>
+    </div>
+  </div>;
+}
+export function ExtractionBatchControls({ batch, sourceCount, actionPending, onPause, onResume, onCancel }: Props) {
+  const current = batch && active.includes(batch.state) ? batch : null;
+  if (!current) return <section className="flex shrink-0 items-center gap-5 rounded-xl border bg-card p-4">
+    <ProgressRing value={0} />
+    <div className="min-w-0 flex-1"><div className="flex items-center gap-2"><CircleDashed className="h-4 w-4 text-muted-foreground" /><p className="font-semibold">Ready to extract</p></div>
+      <p className="mt-1 text-sm text-muted-foreground">{sourceCount} configured sources are ready. Start an extraction to see live company activity and progress.</p></div>
+  </section>;
+  const running = current.source_progress.filter(source => source.status === "running");
+  const waiting = current.source_progress.filter(source => source.status === "pending").length;
+  const percentage = current.source_count ? Math.round(current.completed_sources / current.source_count * 100) : 0;
+  return <section className="flex shrink-0 flex-wrap items-center gap-5 rounded-xl border bg-card p-4">
+    <ProgressRing value={percentage} />
+    <div className="min-w-0 flex-1 space-y-2">
+      <div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{labels[current.state]}</Badge>
+        {running.length > 0 && <Activity className="h-4 w-4 animate-pulse text-primary" />}
+        <p className="font-semibold">{running.length ? running.map(x => x.employer_name).join(", ") : current.state === "paused" ? "Extraction paused" : "Waiting for next source"}</p></div>
+      <p className="text-xs text-muted-foreground">{current.completed_sources} of {current.source_count} sources completed · {elapsed(current)} elapsed</p>
+      {current.current_stage && <p className="text-xs text-muted-foreground">{current.current_stage.replaceAll("_", " ")}</p>}
+      <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+        {[["Received", current.vacancies_received], ["New", current.vacancies_inserted],
+          ["Duplicates", current.vacancies_unchanged], ["Too old", current.vacancies_excluded_freshness]].map(([name, value]) =>
+          <div key={name}><p className="text-muted-foreground">{name}</p><p className="font-semibold tabular-nums">{value}</p></div>)}
       </div>
-    );
-  const running = batch.source_progress.filter((source) => source.status === "running");
-  const waiting = batch.source_progress.filter((source) => source.status === "pending").length;
-  const terminal = !active.includes(batch.state);
-  return (
-    <section className="shrink-0 rounded-xl border bg-card p-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <Badge variant="outline">{labels[batch.state]}</Badge>
-          {running.length > 0 ? <Activity className="h-4 w-4 animate-pulse text-primary" /> : null}
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">
-              {running.length
-                ? running.map((x) => x.employer_name).join(", ")
-                : terminal
-                  ? "Extraction stopped"
-                  : "Waiting for a source"}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {batch.completed_sources}/{batch.source_count} sources · {elapsed(batch)} elapsed
-            </p>
-            {batch.current_stage && (
-              <p className="text-xs text-muted-foreground">
-                {batch.current_stage.replaceAll("_", " ")}
-              </p>
-            )}
-          </div>
-        </div>
-        <div className="flex gap-2">
-          {batch.state === "running" && (
-            <Button size="sm" variant="outline" disabled={!!actionPending} onClick={onPause}>
-              {actionPending === "pause" ? "Pausing…" : "Pause"}
-            </Button>
-          )}
-          {batch.state === "paused" && (
-            <Button size="sm" disabled={!!actionPending} onClick={onResume}>
-              {actionPending === "resume" ? "Resuming…" : "Resume"}
-            </Button>
-          )}
-          {active.includes(batch.state) && batch.state !== "cancel_requested" && (
-            <Button size="sm" variant="destructive" disabled={!!actionPending} onClick={onCancel}>
-              {actionPending === "cancel" ? "Cancelling…" : "Cancel run"}
-            </Button>
-          )}
-        </div>
-      </div>
-      <Progress
-        value={batch.completed_sources}
-        max={Math.max(batch.source_count, 1)}
-        className="mt-3"
-      />
-      <div className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-        {[
-          ["Received", batch.vacancies_received],
-          ["New", batch.vacancies_inserted],
-          ["Duplicates", batch.vacancies_unchanged],
-          ["Freshness excluded", batch.vacancies_excluded_freshness],
-        ].map(([name, value]) => (
-          <div key={name}>
-            <p className="text-muted-foreground">{name}</p>
-            <p className="font-semibold tabular-nums">{value}</p>
-          </div>
-        ))}
-        <p className="col-span-2 text-right text-muted-foreground sm:col-span-4">
-          {running.length} running · {waiting} waiting · {batch.failed_sources} failed
-        </p>
-      </div>
-      {batch.detail && <p className="mt-2 text-xs text-destructive">{batch.detail}</p>}
-    </section>
-  );
+      <p className="text-xs text-muted-foreground">{running.length} running · {waiting} waiting · {current.failed_sources} failed</p>
+      {current.detail && <p className="text-xs text-destructive">{current.detail}</p>}
+    </div>
+    <div className="flex gap-2">
+      {current.state === "running" && <Button size="sm" variant="outline" disabled={!!actionPending} onClick={onPause}>{actionPending === "pause" ? "Pausing…" : "Pause"}</Button>}
+      {current.state === "paused" && <Button size="sm" disabled={!!actionPending} onClick={onResume}>{actionPending === "resume" ? "Resuming…" : "Resume"}</Button>}
+      {current.state !== "cancel_requested" && <Button size="sm" variant="destructive" disabled={!!actionPending} onClick={onCancel}>{actionPending === "cancel" ? "Cancelling…" : "Cancel"}</Button>}
+    </div>
+  </section>;
 }
