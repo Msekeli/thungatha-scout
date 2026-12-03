@@ -1,100 +1,97 @@
-import { Activity, AlertTriangle, Building2, CheckCircle2, Play } from "lucide-react";
+import { useState } from "react";
+import { Activity, BarChart3, HeartPulse, History, Layers, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import type { Employer, EmployerSource, ExtractionRun, ExtractionBatch } from "../api";
 import { DashboardMetricCard } from "./DashboardMetricCard";
 import { SourceStatusPanel } from "./SourceStatusPanel";
 import { ExtractionBatchControls } from "./ExtractionBatchControls";
 import { ExtractionBatchReportHistory } from "./ExtractionBatchReportHistory";
+import { ExtractionBatchSourceProgress } from "./ExtractionBatchSourceProgress";
+import { RecentRetrievalsPanel } from "./RecentRetrievalsPanel";
+import { OperationsReportsPanel } from "./OperationsReportsPanel";
 
 type Props = {
-  employers: Employer[];
-  sources: EmployerSource[];
-  runs: Record<string, ExtractionRun[]>;
-  running: boolean;
-  onRunNow: () => void;
-  batch: ExtractionBatch | null;
-  batchActionPending: string | null;
-  onPauseBatch: () => void;
-  onResumeBatch: () => void;
+  employers: Employer[]; sources: EmployerSource[]; runs: Record<string, ExtractionRun[]>;
+  running: boolean; onRunNow: () => void; batch: ExtractionBatch | null;
+  batchActionPending: string | null; onPauseBatch: () => void; onResumeBatch: () => void;
   onCancelBatch: () => void;
 };
-const successful = (run: ExtractionRun) =>
-  run.complete && ["success", "empty"].includes(run.outcome);
-const attention = (run: ExtractionRun) => !successful(run);
-
+type View = "extraction" | "history" | "reports" | "health";
+type Detail = "sources" | "log" | "summary";
+const views: { id: View; label: string; icon: typeof Play }[] = [
+  { id: "extraction", label: "Extraction", icon: Play },
+  { id: "history", label: "Run History", icon: History },
+  { id: "reports", label: "Reports", icon: BarChart3 },
+  { id: "health", label: "Source Health", icon: HeartPulse },
+];
 export function IngestionOperationsPanel(props: Props) {
-  const {
-    employers,
-    sources,
-    runs,
-    running,
-    onRunNow,
-    batch,
-    batchActionPending,
-    onPauseBatch,
-    onResumeBatch,
-    onCancelBatch,
-  } = props;
-  const history = Object.values(runs).flat();
-  const successfulRuns = history.filter(successful).length;
-  const attentionRuns = history.filter(attention).length;
+  const [view, setView] = useState<View>("extraction");
+  const [detail, setDetail] = useState<Detail>("sources");
+  const [status, setStatus] = useState("all");
+  const [search, setSearch] = useState("");
+  const { employers, sources, runs, running, onRunNow, batch, batchActionPending,
+    onPauseBatch, onResumeBatch, onCancelBatch } = props;
+  const completed = batch?.completed_sources ?? 0;
+  const total = batch?.source_count ?? sources.length;
   return (
-    <section className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto py-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight">Extraction operations</h2>
-          <p className="text-sm text-muted-foreground">
-            Monitor live runs and investigate company source health.
-          </p>
+    <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden py-3">
+      <nav className="flex shrink-0 justify-center" aria-label="Operations views">
+        <div className="inline-flex flex-wrap rounded-xl border bg-card p-1">
+          {views.map(({ id, label, icon: Icon }) => (
+            <Button key={id} size="sm" variant={view === id ? "default" : "ghost"}
+              onClick={() => setView(id)} aria-pressed={view === id}>
+              <Icon className="mr-2 h-4 w-4" />{label}
+            </Button>
+          ))}
         </div>
-        <Button onClick={onRunNow} disabled={running || !sources.length}>
-          <Play className="mr-2 h-4 w-4" />
-          {running ? "Extraction running…" : "Start extraction"}
-        </Button>
-      </div>
-      {batch ? (
-        <ExtractionBatchControls
-          batch={batch}
-          actionPending={batchActionPending}
-          onPause={onPauseBatch}
-          onResume={onResumeBatch}
-          onCancel={onCancelBatch}
-        />
-      ) : (
-        <div className="rounded-xl border bg-card p-6 text-center">
-          <p className="font-medium">No extraction run yet</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Start an extraction to monitor each registered source here.
-          </p>
+      </nav>
+      {view === "extraction" && (
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
+          <div className="grid shrink-0 grid-cols-2 gap-2 md:grid-cols-5">
+            <DashboardMetricCard label="Total sources" value={sources.length} icon={Layers} />
+            <DashboardMetricCard label="Completed" value={completed} icon={Activity} />
+            <DashboardMetricCard label="Running" value={batch?.source_progress.filter(x => x.status === "running").length ?? 0} icon={Play} />
+            <DashboardMetricCard label="Waiting" value={batch?.source_progress.filter(x => x.status === "pending").length ?? sources.length} icon={History} />
+            <DashboardMetricCard label="Failed" value={batch?.failed_sources ?? 0} icon={HeartPulse} />
+          </div>
+          <div className="flex shrink-0 items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">Live extraction activity across registered companies</p>
+            <Button onClick={onRunNow} disabled={running || !sources.length}>
+              <Play className="mr-2 h-4 w-4" />{running ? "Extraction running…" : "Start extraction"}
+            </Button>
+          </div>
+          <ExtractionBatchControls batch={batch} actionPending={batchActionPending}
+            onPause={onPauseBatch} onResume={onResumeBatch} onCancel={onCancelBatch} />
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-card">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
+              <div className="flex gap-1">
+                {(["sources", "log", "summary"] as Detail[]).map((item) => (
+                  <Button key={item} size="sm" variant={detail === item ? "secondary" : "ghost"}
+                    onClick={() => setDetail(item)}>{item === "sources" ? "Live Sources" : item === "log" ? "Run Log" : "Summary"}</Button>
+                ))}
+              </div>
+              {detail === "sources" && <div className="flex gap-2">
+                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search company…"
+                  className="h-8 w-44 rounded-md border bg-background px-2 text-xs" />
+                <select value={status} onChange={e => setStatus(e.target.value)}
+                  className="h-8 rounded-md border bg-background px-2 text-xs">
+                  <option value="all">All statuses</option><option value="running">Running</option>
+                  <option value="pending">Waiting</option><option value="succeeded">Completed</option>
+                  <option value="failed">Failed / attention</option>
+                </select>
+              </div>}
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              {detail === "sources" && <ExtractionBatchSourceProgress sources={batch?.source_progress ?? []} search={search} status={status} />}
+              {detail === "log" && <RecentRetrievalsPanel employers={employers} sources={sources} runs={runs} />}
+              {detail === "summary" && <OperationsReportsPanel runs={runs} employers={employers} sources={sources} />}
+            </div>
+          </div>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <DashboardMetricCard
-          label="Registered companies"
-          value={employers.length}
-          icon={Building2}
-        />
-        <DashboardMetricCard label="Configured sources" value={sources.length} icon={Activity} />
-        <DashboardMetricCard
-          label="Successful historical runs"
-          value={successfulRuns}
-          icon={CheckCircle2}
-        />
-        <DashboardMetricCard
-          label="Historical runs needing review"
-          value={attentionRuns}
-          icon={AlertTriangle}
-        />
-      </div>
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Badge variant="outline">History</Badge> Historical totals are separate from the live run
-        above and use the loaded run history.
-      </div>
-      <ExtractionBatchReportHistory
-        refreshKey={`${batch?.id ?? "none"}:${batch?.state ?? "none"}`}
-      />
-      <SourceStatusPanel employers={employers} sources={sources} runs={runs} />
+      {view === "history" && <ExtractionBatchReportHistory refreshKey={`${batch?.id ?? "none"}:${batch?.state ?? "none"}`} />}
+      {view === "reports" && <OperationsReportsPanel runs={runs} employers={employers} sources={sources} />}
+      {view === "health" && <div className="min-h-0 flex-1 overflow-y-auto"><SourceStatusPanel employers={employers} sources={sources} runs={runs} /></div>}
     </section>
   );
 }
