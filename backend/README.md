@@ -72,11 +72,7 @@ implemented Greenhouse, Lever, Teamtailor and Workday adapters. Unsupported sour
 are skipped and reported. The import is repeat-safe: existing employer names
 and normalized source URLs are matched rather than duplicated.
 
-Registry evidence is retained as claims. Imported employers and sources remain
-`discovered`, and source permission remains `unknown`. A registry entry
-marked verified is not automatically promoted to an approved database state.
-Confirm employer identity, Cape Town presence, source relationship and
-permission through the admin review process.
+Registry entries provide company and source configuration. Companies deliberately imported or added by the administrator are immediately available for extraction. There is no employer approval, source verification, permission or activation process. Every registered source is included in extraction batches.
 
 ## Optional AI enrichment
 
