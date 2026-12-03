@@ -35,10 +35,10 @@ The source-of-truth document must not be overwritten or silently reconciled with
 - Company discovery includes all industries and company sizes; do not apply job-title filters during discovery.
 - Preserve unresolved identity, source classification and location states rather than guessing.
 - Search failure must not be reported as a successful search with zero results.
-- Admin confirmation and activation are required for employer/source onboarding. After activation, qualifying vacancies publish automatically through deterministic gates; AI cannot approve sources, bypass gates or publish records by itself.
+- Only deliberately registered companies exist in Scout. Adding a company is the complete inclusion decision; all its registered sources are immediately included in extraction batches. There are no employer approval, source verification, permission or activation states or gates. Company management has no approve/reject/archive action; deletion is the only company-management action. Source health is diagnostic only.
 - Do not bypass authentication, access controls, robots/terms restrictions or source quotas.
 - Do not overwrite `backend/data/companies.csv` or historical reports without an explicitly reviewed migration/change.
-- Publishing must be validated and idempotent; unapproved records must not reach Thungatha.
+- Publishing must be validated and idempotent; only vacancies passing deterministic quality and geographic rules may reach Thungatha.
 - Avoid adding infrastructure or dependencies without a demonstrated requirement and user review.
 
 ## Directory and file naming — mandatory for every contributor and AI tool
@@ -65,7 +65,7 @@ This is a repository-wide rule for developers and AI coding agents, including An
 - Employer/source mappings belong in `backend/registry/employer-source-registry.json`. This file describes organizations, official careers entry points, source-to-employer relationships, adapter configuration and verification evidence.
 - Do not put employer-specific board identifiers or employer verification evidence in the adapter registry. Do not put generic adapter capabilities in individual employer records.
 - Before implementing or changing an adapter, inspect the adapter registry and relevant employer/source mappings. Do not hardcode employer-specific configuration in adapter code.
-- Treat registry entries as data requiring validation. A registry status or a populated field is not, by itself, proof of source permission, Cape Town eligibility, implementation readiness or human approval.
+- Treat registry entries as data requiring validation. A registry entry or populated field is not, by itself, proof of adapter implementation readiness or vacancy relevance.
 
 ## Security and cost
 
