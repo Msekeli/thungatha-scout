@@ -25,7 +25,7 @@ Out of scope for the initial release: a public job-search frontend duplicating T
 - ATS board discovery alone does not prove employer identity.
 - Employer discovery uses two complementary channels: broad careers-page discovery and a separately measured ATS-footprint discovery process. ATS discovery improves coverage but does not replace employer-first verification.
 - Initial ATS investigation priorities are Greenhouse, Workday, Lever, Breezy HR and Ashby. This is not a claim that all adapters are implemented or approved.
-- Measure unique employer candidates and verified direct employers separately from ATS board counts and vacancy counts; high job volume from one employer is not broad employer coverage.
+- Measure unique employer candidates and registered employers separately from ATS board counts and vacancy counts; high job volume from one employer is not broad employer coverage.
 - Do not assume an ATS vendor exposes a public global customer directory. Discover board identifiers from multiple public footprints and third-party lead sources, then independently verify the employer relationship through its official website.
 - Report search failure separately from a successful search returning no results.
 
@@ -85,7 +85,7 @@ The discovery strategy is clarified to address low unique-employer yield from AT
 
 - Keep broad Cape Town employer discovery active across industries and company sizes.
 - Add a separate ATS-footprint discovery channel to find candidate employer/board pairs for Greenhouse, Workday, Lever, Breezy HR and Ashby.
-- Treat ATS identifiers and third-party directories as leads. The employer's official website must support the claimed relationship before the source is verified.
+- Treat ATS identifiers and third-party directories as leads. The employer's official website must support the claimed relationship before the source is configured.
 - Report unique employer coverage separately from boards found and vacancies extracted. Do not optimise for job count at the expense of employer diversity.
 
 This is a discovery strategy clarification, not approval to bypass source restrictions, use paid datasets, or treat all listed ATS adapters as production-ready.
@@ -95,7 +95,7 @@ This is a discovery strategy clarification, not approval to bypass source restri
 The initial registry is split into two files because adapter definitions and employer/source mappings are independently maintained concepts:
 
 - `backend/registry/ats-adapter-registry.json` describes reusable adapter definitions: adapter key, implementation status, retrieval method, known capabilities, required configuration fields and adapter-level constraints.
-- `backend/registry/employer-source-registry.json` describes organizations and their recruitment sources: employer identity, organization classification, official careers entry point, source-to-employer relationship, adapter-specific configuration and evidence supporting each verification claim.
+- `backend/registry/employer-source-registry.json` describes organizations and their recruitment sources: employer identity, organization classification, official careers entry point, source-to-employer mapping and adapter-specific configuration.
 
 The adapter registry must not contain employer-specific board identifiers or employer verification evidence. The employer/source registry must not become a copy of generic adapter capabilities. Adapter code should consume employer-specific configuration from the registry rather than hardcoding board slugs, tenants or site identifiers.
 
@@ -112,7 +112,7 @@ Keep these claims independent:
 
 Evidence supporting one claim does not automatically verify another. In particular, a verified ATS board mapping does not establish employer identity, historical Cape Town recruitment relevance, source permission, adapter implementation readiness or approval.
 
-Unknown capabilities and unverified claims must remain explicitly unknown or pending. Do not infer a capability because an endpoint appears plausible or because one request succeeded. The current registry entries are an initial working dataset; their presence does not mean M1 persistence, schema validation, source approval or production readiness is complete.
+Unknown capabilities and unverified claims must remain explicitly unknown or pending. Do not infer a capability because an endpoint appears plausible or because one request succeeded. The current registry entries are an initial working dataset; their presence does not mean M1 persistence, schema validation, production readiness is complete.
 
 ### File naming and responsibility
 
@@ -145,7 +145,7 @@ V1 covers the ATS/career-platform catalogue recorded in the adapter registry: Gr
 - Workday uses observed public careers-site CXS JSON endpoints. This is undocumented behavior, not a guaranteed public API. Parse host, tenant and site separately and validate each board.
 - For https://myhcm.wd3.myworkdayjobs.com/digioutsource, expected values are host myhcm.wd3.myworkdayjobs.com, tenant myhcm and site digioutsource. Do not confuse tenant and site.
 - One Workday adapter may contain explicitly tested compatibility strategies. Never create one adapter per employer or speculative strategies without evidence.
-- A source test must validate meaningful vacancy data, not merely HTTP 200. Distinguish empty, not-found, blocked, rate-limited, malformed, partial and transient outcomes.
+- A source test reports retrieval capability and meaningful vacancy data; it is operational feedback, not an activation requirement. Distinguish empty, not-found, blocked, rate-limited, malformed, partial and transient outcomes.
 - Adapter definitions remain separate from employer-specific source configuration. Never hardcode board tokens, tenants or site identifiers in adapter code.
 
 ### Employer identity and logos
