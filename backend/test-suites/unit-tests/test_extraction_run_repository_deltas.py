@@ -23,22 +23,29 @@ class FakeConnection:
 
     def execute(self, query, parameters=None):
         if "SELECT source_id, started_at" in query:
-            return Result({
-                "source_id": uuid4(), "started_at": datetime.now(UTC),
-                "batch_id": None,
-            })
+            return Result(
+                {
+                    "source_id": uuid4(),
+                    "started_at": datetime.now(UTC),
+                    "batch_id": None,
+                }
+            )
         if "SELECT EXISTS" in query:
             return Result({"exists": self.previous})
         if "UPDATE vacancies" in query:
             self.missing_query = query
             return Result(rows=self.missing)
         if "UPDATE extraction_runs" in query:
-            return Result({
-                "jobs_added": parameters[4], "jobs_missing": parameters[5],
-                "jobs_unchanged": parameters[6],
-                "jobs_excluded_freshness": parameters[7],
-                "is_baseline": parameters[8], "jobs_excluded_location": 1,
-            })
+            return Result(
+                {
+                    "jobs_added": parameters[4],
+                    "jobs_missing": parameters[5],
+                    "jobs_unchanged": parameters[6],
+                    "jobs_excluded_freshness": parameters[7],
+                    "is_baseline": parameters[8],
+                    "jobs_excluded_location": 1,
+                }
+            )
         raise AssertionError(query)
 
 
@@ -90,7 +97,15 @@ def test_finish_persists_unchanged_and_freshness_exclusion_counts():
 def test_recurring_finish_does_not_reconcile_or_mutate_existing_vacancies():
     connection = FakeConnection(previous=True, missing=[{}, {}])
     run = ExtractionRunRepository(connection).finish(
-        uuid4(), "success", 5, 3, 0, True, None, 2, 0,
+        uuid4(),
+        "success",
+        5,
+        3,
+        0,
+        True,
+        None,
+        2,
+        0,
         reconcile_missing=False,
     )
     assert run["jobs_added"] == 3

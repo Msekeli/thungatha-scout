@@ -220,7 +220,6 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 
 **Acceptance limitation:** The configured ATS recurring path is protected from lifecycle reconciliation. Generic career-page recurring extraction remains outside this implementation and must not be treated as supported.
 
-
 ### REC-06 — Failure handling and performance
 
 - Review request timeouts and bounded retries.

@@ -31,7 +31,8 @@ class ExtractionRunFinishOperations:
         )
         if complete and outcome in ("success", "empty") and batch_state != "running":
             complete, detail = (
-                False, detail or "Batch stop requested; reconciliation deferred."
+                False,
+                detail or "Batch stop requested; reconciliation deferred.",
             )
         successful = complete and outcome in ("success", "empty")
         previous = self._connection.execute(
@@ -60,8 +61,18 @@ class ExtractionRunFinishOperations:
             "jobs_excluded_freshness = %s, "
             "is_baseline = %s, complete = %s, detail = %s WHERE id = %s RETURNING *",
             (
-                outcome, received, inserted, updated, added, missing, unchanged,
-                excluded_freshness, baseline, complete, detail, run_id,
+                outcome,
+                received,
+                inserted,
+                updated,
+                added,
+                missing,
+                unchanged,
+                excluded_freshness,
+                baseline,
+                complete,
+                detail,
+                run_id,
             ),
         ).fetchone()
         result.pop("jobs_excluded_location", None)
