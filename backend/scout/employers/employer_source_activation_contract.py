@@ -17,4 +17,7 @@ class EmployerSourceActivation(BaseModel):
         )
         if not all(confirmations):
             raise ValueError("All employer and source confirmations are required.")
-        return self.evidence_note.strip()
+        note = self.evidence_note.strip()
+        if len(note) < 20:
+            raise ValueError("Activation evidence must contain at least 20 characters.")
+        return note
