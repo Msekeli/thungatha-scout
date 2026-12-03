@@ -162,8 +162,8 @@ A vacancy is eligible only if:
 3. Stable source-scoped external identity exists.
 4. Title, meaningful description, employer, credible location/remote arrangement and usable application destination are present.
 5. Cape Town scope is supported; unknown is not assumed eligible.
-4. It is not a confirmed or unresolved high-confidence duplicate.
-5. Freshness and lifecycle checks pass.
+6. It is not a confirmed or unresolved high-confidence duplicate.
+7. Freshness and lifecycle checks pass.
 8. Schema, URL and content validation pass.
 9. The destination payload and stable idempotency key are valid.
 
