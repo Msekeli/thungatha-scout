@@ -11,9 +11,7 @@ from scout.vacancies.geography import is_south_african_location
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 
-class VacancyIngestionOperations(
-    VacancyRetentionOperations, VacancyDescriptionPersistenceOperations
-):
+class VacancyIngestionOperations(VacancyRetentionOperations, VacancyDescriptionPersistenceOperations):
     def upsert_batch(
         self,
         employer_id: UUID,
