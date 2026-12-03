@@ -35,9 +35,7 @@ def test_unchanged_conflict_only_refreshes_seen_metadata():
         raw_payload={"id": "same"},
     )
     source_url = "https://example.com"
-    VacancyRepository(connection).upsert_batch(
-        uuid4(), uuid4(), source_url, [vacancy]
-    )
+    VacancyRepository(connection).upsert_batch(uuid4(), uuid4(), source_url, [vacancy])
     insert = next(
         query for query, _ in connection.calls if "INSERT INTO vacancies" in query
     )
