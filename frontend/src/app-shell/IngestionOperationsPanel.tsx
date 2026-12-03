@@ -47,7 +47,8 @@ export function IngestionOperationsPanel(props: Props) {
     onResumeBatch,
     onCancelBatch,
   } = props;
-  const completed = batch?.completed_sources ?? 0;
+  const activeBatch = batch && ["queued", "running", "pause_requested", "paused", "cancel_requested"].includes(batch.state) ? batch : null;
+  const completed = activeBatch?.completed_sources ?? 0;
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden py-3">
       <nav className="flex shrink-0 justify-center" aria-label="Operations views">
@@ -68,22 +69,22 @@ export function IngestionOperationsPanel(props: Props) {
       </nav>
       {view === "extraction" && (
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
-          <div className="grid shrink-0 grid-cols-2 gap-2 md:grid-cols-5">
+          {activeBatch && <div className="grid shrink-0 grid-cols-2 gap-2 md:grid-cols-5">
             <DashboardMetricCard label="Total sources" value={sources.length} icon={Layers} />
             <DashboardMetricCard label="Completed" value={completed} icon={Activity} />
             <DashboardMetricCard
               label="Running"
-              value={batch?.source_progress.filter((x) => x.status === "running").length ?? 0}
+              value={activeBatch?.source_progress.filter((x) => x.status === "running").length ?? 0}
               icon={Play}
             />
             <DashboardMetricCard
               label="Waiting"
-              value={batch ? batch.source_progress.filter((x) => x.status === "pending").length : 0}
+              value={activeBatch ? activeBatch.source_progress.filter((x) => x.status === "pending").length : 0}
               icon={History}
             />
             <DashboardMetricCard
               label="Failed"
-              value={batch?.failed_sources ?? 0}
+              value={activeBatch?.failed_sources ?? 0}
               icon={HeartPulse}
             />
           </div>
@@ -147,7 +148,7 @@ export function IngestionOperationsPanel(props: Props) {
                   status={status}
                 />
               )}
-              {detail === "log" && (
+              {detail === "sources" && !activeBatch && <div className="flex h-full min-h-40 flex-col items-center justify-center px-6 text-center"><p className="font-medium">No active extraction</p><p className="mt-1 text-sm text-muted-foreground">Company activity will appear here when you start a run. Previous runs are available in Run History.</p></div>}\n              {detail === "log" && (
                 <RecentRetrievalsPanel employers={employers} sources={sources} runs={runs} />
               )}
               {detail === "summary" && (
