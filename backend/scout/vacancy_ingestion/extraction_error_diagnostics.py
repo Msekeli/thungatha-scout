@@ -1,7 +1,10 @@
 import re
 
 
-_SECRET_QUERY = re.compile(r"([?&][^=&#]+=)[^&#]*")
+_SECRET_QUERY = re.compile(
+    r"(?i)([?&](?:access_token|token|api_key|key|secret|password|authorization|"
+    r"signature)=)[^&#]*"
+)
 _AUTH_VALUE = re.compile(r"(?i)(bearer|basic)\s+[^\s,;]+")
 
 
