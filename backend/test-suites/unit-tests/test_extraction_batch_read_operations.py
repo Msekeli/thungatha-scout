@@ -74,3 +74,13 @@ def test_batch_includes_all_registered_sources_without_review_gates():
     assert "s.status" not in connection.query
     assert "permission_status" not in connection.query
     assert "ORDER BY e.name" in connection.query
+
+def test_recent_batches_are_ordered_by_creation_time_and_limited():
+    rows = [{"id": uuid4(), "state": "succeeded"}]
+    connection = ProgressConnection(rows)
+    repository = ExtractionBatchReadOperations()
+    repository._connection = connection
+
+    assert repository.list_recent(10) == rows
+    assert "ORDER BY created_at DESC LIMIT %s" in connection.query
+    assert connection.parameters == (10,)
