@@ -54,6 +54,7 @@ export function ExtractionBatchControls({ batch, actionPending, onPause, onResum
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Live activity · extracting now</p>
             <p className="truncate font-semibold">{activeNames.join(", ")}</p>
+            {batch.current_stage && <p className="text-xs capitalize text-muted-foreground">{batch.current_stage.replaceAll("_", " ")}</p>}
           </div>
           <div className="flex items-center gap-1" aria-label="Extraction activity in progress">
             <span className="h-2 w-2 animate-bounce rounded-full bg-primary" />
