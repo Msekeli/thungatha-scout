@@ -7,6 +7,10 @@ from psycopg.connection import Connection
 
 from scout.persistence.employer_source_repository import EmployerSourceRepository
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
+from scout.vacancy_ingestion.source_extraction_finalization import (
+    finish_failed_source_extraction,
+    finish_source_extraction,
+)
 from scout.settings import get_settings
 from scout.vacancy_ingestion.adapter_retrieval import retrieve_adapter_stream
 from scout.vacancy_ingestion.source_extraction_lookup import (
@@ -69,34 +73,7 @@ async def execute_source_extraction(
         if result.complete and result.outcome in {"success", "empty"}:
             writer.cleanup_after_complete_inventory()
         with factory() as connection, connection.transaction():
-            return _finish(connection, run_id, result, writer)
+            return finish_source_extraction(connection, run_id, result, writer)
     except Exception as error:  # noqa: BLE001
         await writer.finish()
-        with factory() as connection, connection.transaction():
-            return ExtractionRunRepository(connection).finish(
-                run_id,
-                "persistence_failure",
-                writer.received,
-                writer.inserted,
-                writer.updated,
-                False,
-                f"Extraction persistence failed ({type(error).__name__}).",
-                writer.unchanged,
-                writer.excluded_freshness,
-                writer.excluded_location,
-            )
-
-
-def _finish(connection, run_id, result, writer):
-    return ExtractionRunRepository(connection).finish(
-        run_id,
-        result.outcome,
-        writer.received,
-        writer.inserted,
-        writer.updated,
-        result.complete,
-        result.detail,
-        writer.unchanged,
-        writer.excluded_freshness,
-        writer.excluded_location,
-    )
+        return finish_failed_source_extraction(factory, run_id, error, writer)
