@@ -9,7 +9,6 @@ from scout.vacancy_ingestion.extraction_batch_scheduler import BatchSourceSchedu
 from scout.vacancy_ingestion.extraction_batch_worker_persistence import (
     ExtractionBatchWorkerPersistence,
 )
-from scout.vacancy_ingestion.source_extraction_errors import SourceNotEligibleError
 from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 
 
@@ -52,11 +51,7 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
             with get_database_connection() as connection, connection.transaction():
                 runs = ExtractionRunRepository(connection)
                 run_id = runs.create(source_id, batch_id)
-                outcome = (
-                    "blocked"
-                    if isinstance(error, SourceNotEligibleError)
-                    else "transient_failure"
-                )
+                outcome = "transient_failure"
                 runs.finish(
                     run_id,
                     outcome,
