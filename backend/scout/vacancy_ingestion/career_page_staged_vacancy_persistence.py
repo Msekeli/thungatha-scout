@@ -52,7 +52,9 @@ async def persist_staged_crawl(
                 if item.location_text and item.location_text.strip()
             ]
             missing_location = missing_location or len(located) != len(vacancies)
-            writer.excluded_location += len(vacancies) - len(located)
+            missing_count = len(vacancies) - len(located)
+            writer.received += missing_count
+            writer.excluded_location += missing_count
             if located:
                 await writer.write(located)
         await writer.finish()
