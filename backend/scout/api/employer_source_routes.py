@@ -6,6 +6,7 @@ from psycopg.errors import UniqueViolation
 
 from scout.api.employer_api_dependencies import (
     get_employer_service,
+    get_employer_source_activation_service,
     get_employer_source_update_service,
 )
 from scout.employer_sources.employer_source_update_service import (
@@ -15,6 +16,9 @@ from scout.employer_sources.employer_source_update_service import (
 from scout.employers.employer_contracts import EmployerSourceCreate
 from scout.employers.employer_source_activation_contract import EmployerSourceActivation
 from scout.employers.employer_service import EmployerService
+from scout.employers.employer_source_activation_service import (
+    EmployerSourceActivationService,
+)
 from scout.vacancy_ingestion.adapter_registry import (
     RegistryValidationError,
     validate_source_config,
@@ -76,11 +80,13 @@ def activate_employer_source(
     employer_id: UUID,
     source_id: UUID,
     payload: EmployerSourceActivation,
-    service: EmployerService = Depends(get_employer_service),
+    service: EmployerSourceActivationService = Depends(
+        get_employer_source_activation_service
+    ),
 ) -> dict[str, Any]:
     try:
         evidence_note = payload.require_all_confirmations()
-        source = service.activate_source(employer_id, source_id, evidence_note)
+        source = service.activate(employer_id, source_id, evidence_note)
     except ValueError as exception:
         raise HTTPException(status_code=422, detail=str(exception)) from exception
     if source is None:
