@@ -4,7 +4,6 @@ import type { Employer, EmployerSource, ExtractionRun, ExtractionBatch } from ".
 import { DashboardMetricCard } from "./DashboardMetricCard";
 import { ExtractionBatchControls } from "./ExtractionBatchControls";
 import { OperationsExtractionActivityPanel } from "./OperationsExtractionActivityPanel";
-
 type Props = {
   employers: Employer[];
   sources: EmployerSource[];
