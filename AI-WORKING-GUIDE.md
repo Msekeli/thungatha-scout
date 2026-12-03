@@ -46,7 +46,7 @@ Use `AGENTS.md` as the repository-level instructions. Start with repository insp
 
 ### GitHub Copilot
 
-Use the repository-root `AGENTS.md` plus `.github/copilot-instructions.md`. Copilot CLI and supported Copilot agent experiences discover these repository instruction files; IDE support can vary by feature and configuration. For Copilot Chat/agent tasks, name the checkpoint and relevant milestone file. Review generated changes, especially persistence, source-validation, publication and security code. Suggestions or generated tests are not proof until executed.
+Use the repository-root `AGENTS.md` plus `.github/copilot-instructions.md`. Copilot CLI and supported Copilot agent experiences discover these repository instruction files; IDE support can vary by feature and configuration. For Copilot Chat/agent tasks, name the checkpoint and relevant milestone file. Review generated changes, especially persistence, extraction inclusion, publication and security code. Suggestions or generated tests are not proof until executed.
 
 ## 5. AI-generated data and decisions
 
@@ -55,7 +55,7 @@ Use the repository-root `AGENTS.md` plus `.github/copilot-instructions.md`. Copi
 - Keep AI behind a small provider interface so Gemini and Groq can be substituted.
 - Use deterministic logic for URLs, deduplication, timestamps, state transitions and publication eligibility.
 - AI may suggest a company classification or extract candidate fields, but must retain evidence and confidence/uncertainty.
-- AI cannot grant source permission, approve an employer, override a human review state, or publish an unapproved vacancy.
+- AI cannot bypass deterministic vacancy-quality or geographic publication rules.
 - Avoid sending secrets or unnecessary personal data to external AI providers.
 - Handle quota exhaustion, timeouts and malformed responses without corrupting existing data.
 
@@ -115,3 +115,4 @@ Explicit user review is required before:
 - Do not replace existing implementations before auditing them.
 - Do not create abstractions, agents, queues or services without a concrete requirement.
 - Do not leave the user with a large unverified diff and claim completion.
+\n\n## 12. Company registration rule\n\nThe administrator manually adds only companies already chosen for inclusion. Registration immediately makes the company and its sources available for extraction. Do not implement employer approval, source verification, permission or activation states, endpoints, UI controls or eligibility gates. The only company-management action is deletion. Operational source health is diagnostic only.\n
