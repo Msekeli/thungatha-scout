@@ -28,8 +28,8 @@ def test_cancel_requested_batch_defers_lifecycle_reconciliation():
     connection = CancelRequestedBatchConnection(previous=True, missing=[{}])
     ExtractionRunRepository(connection).finish(uuid4(), "success", 5, 3, 2, True, None)
     assert not connection.missing_query
-    assert connection.finished_parameters[10] is False
-    assert "reconciliation deferred" in connection.finished_parameters[11]
+    assert connection.finished_parameters[9] is False
+    assert "reconciliation deferred" in connection.finished_parameters[10]
 
 
 class CreateRunConnection:

@@ -21,7 +21,6 @@ export type ExtractionBatchSourceProgress = {
   jobs_updated: number | null;
   jobs_unchanged: number | null;
   jobs_excluded_freshness: number | null;
-  jobs_excluded_location: number | null;
   detail: string | null;
   started_at: string | null;
   finished_at: string | null;
@@ -40,7 +39,6 @@ export type ExtractionBatch = {
   vacancies_updated: number;
   vacancies_unchanged: number;
   vacancies_excluded_freshness: number;
-  vacancies_excluded_location: number;
   vacancies_added: number;
   vacancies_missing: number;
   baseline_sources: number;

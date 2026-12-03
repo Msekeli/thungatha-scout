@@ -56,7 +56,6 @@ export function RecentRetrievalsPanel({ employers, sources, runs }: Props) {
                 <span>{run.jobs_updated} updated</span>
                 <span>{run.jobs_unchanged ?? 0} unchanged</span>
                 <span>{run.jobs_excluded_freshness ?? 0} freshness excluded</span>
-                <span>{run.jobs_excluded_location ?? 0} location excluded</span>
               </div>
               {run.detail && <p className="text-xs text-muted-foreground">{run.detail}</p>}
             </div>

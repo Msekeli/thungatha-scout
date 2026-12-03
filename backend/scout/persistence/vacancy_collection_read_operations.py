@@ -1,7 +1,10 @@
 from typing import Any
 from uuid import UUID
 
-from scout.persistence.vacancy_freshness_policy import FRESHNESS_SQL
+from scout.persistence.vacancy_freshness_policy import (
+    EFFECTIVE_VACANCY_DATE_SQL,
+    FRESHNESS_SQL,
+)
 
 
 class VacancyCollectionReadOperations:
@@ -36,7 +39,7 @@ class VacancyCollectionReadOperations:
             JOIN employers e ON e.id = v.employer_id
             WHERE v.status = 'active' AND v.archived_at IS NULL
               AND ({FRESHNESS_SQL}) {employer_filter}
-            ORDER BY GREATEST(v.published_at, v.source_updated_at) DESC NULLS LAST,
+            ORDER BY {EFFECTIVE_VACANCY_DATE_SQL} DESC NULLS LAST,
                      v.created_at DESC
             LIMIT %s OFFSET %s
             """,

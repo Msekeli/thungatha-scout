@@ -32,6 +32,8 @@ def _result(complete, failed=(), location="Cape Town"):
         title="Software Developer",
         application_url="https://employer.example/jobs/1",
         location_text=location,
+        published_at=None,
+        source_updated_at=None,
     )
     page = SimpleNamespace(outcome="success", vacancies=(vacancy,))
     return SimpleNamespace(
@@ -51,7 +53,7 @@ def test_partial_crawl_persists_found_jobs_without_marking_complete(monkeypatch)
         def __init__(self, connection):
             pass
 
-        def upsert_batch(self, employer_id, source_id, source_url, items):
+        def upsert_batch(self, employer_id, source_id, source_url, items, now=None):
             captured["upserted"] = items
             return 1, 0
 

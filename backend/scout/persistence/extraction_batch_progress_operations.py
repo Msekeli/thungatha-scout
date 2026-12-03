@@ -6,7 +6,7 @@ class ExtractionBatchProgressOperations:
         latest = (
             "SELECT DISTINCT ON (batch_source_id) batch_source_id, outcome, complete, "
             "jobs_received, jobs_inserted, jobs_updated, jobs_added, jobs_missing, "
-            "jobs_unchanged, jobs_excluded_freshness, jobs_excluded_location, "
+            "jobs_unchanged, jobs_excluded_freshness, "
             "is_baseline FROM extraction_runs WHERE batch_id = %s "
             "ORDER BY batch_source_id, started_at DESC, id DESC"
         )
@@ -18,7 +18,6 @@ class ExtractionBatchProgressOperations:
             "vacancies_missing": "jobs_missing",
             "vacancies_unchanged": "jobs_unchanged",
             "vacancies_excluded_freshness": "jobs_excluded_freshness",
-            "vacancies_excluded_location": "jobs_excluded_location",
         }
         assignments = [
             "completed_sources = (SELECT COUNT(*) FROM (" + latest + ") x "

@@ -33,12 +33,16 @@ def vacancy(identifier, location="Cape Town"):
     )
 
 
-def test_writer_separates_unchanged_and_excluded_outcomes(monkeypatch):
+def test_writer_keeps_locations_and_counts_freshness_exclusions(monkeypatch):
+    persisted_locations = []
+    progress = []
+
     class Vacancies:
         def __init__(self, _connection):
             pass
 
-        def upsert_batch(self, *_args, **_kwargs):
+        def upsert_batch(self, _employer, _source, _url, batch, **_kwargs):
+            persisted_locations.extend(item.location_text for item in batch)
             return 0, 0
 
     class Runs:
@@ -46,15 +50,12 @@ def test_writer_separates_unchanged_and_excluded_outcomes(monkeypatch):
             pass
 
         def update_progress(self, *_args):
-            pass
+            progress.append(_args)
 
     monkeypatch.setattr(writer_module, "VacancyRepository", Vacancies)
     monkeypatch.setattr(writer_module, "ExtractionRunRepository", Runs)
     monkeypatch.setattr(
         writer_module, "is_vacancy_fresh", lambda published, *_: published != "old"
-    )
-    monkeypatch.setattr(
-        writer_module, "is_south_african_location", lambda value: value != "Outside"
     )
     monkeypatch.setattr(
         enrichment_module, "enrich_vacancies", lambda _factory, items: items
@@ -71,14 +72,20 @@ def test_writer_separates_unchanged_and_excluded_outcomes(monkeypatch):
         await writer.write(
             [
                 vacancy("old"),
-                vacancy("outside", "Outside"),
-                vacancy("same"),
+                vacancy("international", "London, United Kingdom"),
+                vacancy("unknown", "Unclassified"),
+                vacancy("missing", None),
             ]
         )
         await writer.finish()
 
     asyncio.run(run())
-    assert writer.received == 3
-    assert writer.unchanged == 1
+    assert writer.received == 4
+    assert writer.unchanged == 3
     assert writer.excluded_freshness == 1
-    assert writer.excluded_location == 1
+    assert persisted_locations == [
+        "Cape Town",
+        "London, United Kingdom",
+        "Unclassified",
+        None,
+    ]

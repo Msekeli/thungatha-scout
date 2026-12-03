@@ -1,6 +1,9 @@
 from typing import Any
 
-from scout.persistence.vacancy_freshness_policy import FRESHNESS_SQL
+from scout.persistence.vacancy_freshness_policy import (
+    EFFECTIVE_VACANCY_DATE_SQL,
+    FRESHNESS_SQL,
+)
 from scout.persistence.vacancy_location_scope import location_scope_condition
 
 
@@ -27,7 +30,7 @@ class VacancyExportReadOperations:
                    v.application_url, v.published_at, v.source_updated_at,
                    v.first_seen_at
             {joins} WHERE {where}
-            ORDER BY GREATEST(v.published_at, v.source_updated_at) DESC NULLS LAST,
+            ORDER BY {EFFECTIVE_VACANCY_DATE_SQL} DESC NULLS LAST,
                      v.created_at DESC, v.id ASC
             LIMIT %s OFFSET %s
             """,

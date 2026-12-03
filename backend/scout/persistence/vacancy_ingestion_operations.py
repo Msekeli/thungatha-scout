@@ -3,11 +3,11 @@ import json
 from datetime import UTC, datetime
 from uuid import UUID
 
+from scout.persistence.vacancy_description_operations import DescriptionOperations
 from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
+from scout.persistence.vacancy_location_upsert_policy import LOCATION_UPSERT_SQL
 from scout.persistence.vacancy_persistence_mapper import map_normalized_vacancy
 from scout.persistence.vacancy_retention_operations import VacancyRetentionOperations
-from scout.persistence.vacancy_description_operations import DescriptionOperations
-from scout.vacancies.geography import is_south_african_location
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 
@@ -19,20 +19,16 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
         source_url: str,
         vacancies: list[NormalizedVacancy],
         cleanup_expired: bool = True,
+        now: datetime | None = None,
     ) -> tuple[int, int]:
         inserted = updated = 0
+        current_time = now or datetime.now(UTC)
         for vacancy in vacancies:
             if not is_vacancy_fresh(
                 vacancy.published_at,
                 vacancy.source_updated_at,
-                datetime.now(UTC),
+                current_time,
             ):
-                continue
-            if not is_south_african_location(vacancy.location_text):
-                self._connection.execute(
-                    "DELETE FROM vacancies WHERE source_id=%s AND external_job_id=%s",
-                    (source_id, vacancy.external_job_id),
-                )
                 continue
             raw = json.dumps(vacancy.raw_payload, sort_keys=True, separators=(",", ":"))
             fingerprint = hashlib.sha256(raw.encode()).hexdigest()
@@ -40,7 +36,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
                 employer_id, source_id, source_url, vacancy, fingerprint
             )
             row = self._connection.execute(
-                """
+                f"""
                 INSERT INTO vacancies (
                     employer_id, source_id, external_job_id, title, description,
                     location_text, department, office, source_url, application_url,
@@ -55,7 +51,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
                 )
                 ON CONFLICT (source_id, external_job_id) DO UPDATE SET
                     title = EXCLUDED.title, description = EXCLUDED.description,
-                    location_text = EXCLUDED.location_text,
+                    location_text = {LOCATION_UPSERT_SQL},
                     department = EXCLUDED.department, office = EXCLUDED.office,
                     application_url = EXCLUDED.application_url,
                     published_at = EXCLUDED.published_at,
@@ -70,7 +66,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
                     vacancies.department, vacancies.office, vacancies.application_url,
                     vacancies.published_at, vacancies.source_updated_at
                 ) IS DISTINCT FROM ROW(
-                    EXCLUDED.title, EXCLUDED.description, EXCLUDED.location_text,
+                    EXCLUDED.title, EXCLUDED.description, {LOCATION_UPSERT_SQL},
                     EXCLUDED.department, EXCLUDED.office, EXCLUDED.application_url,
                     EXCLUDED.published_at, EXCLUDED.source_updated_at
                 )

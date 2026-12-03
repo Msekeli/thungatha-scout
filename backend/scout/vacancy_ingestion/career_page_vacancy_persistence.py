@@ -1,10 +1,12 @@
 from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
 from psycopg.connection import Connection
 
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
+from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
 from scout.persistence.vacancy_repository import VacancyRepository
 from scout.vacancy_ingestion.crawling.career_page_observation import (
     CareerPageCrawlResult,
@@ -23,23 +25,33 @@ def persist_crawl_vacancies(
         page.outcome == "success" for page in result.observations
     )
     vacancies = list(result.vacancies)
-    located = [
-        item for item in vacancies if item.location_text and item.location_text.strip()
-    ]
-    if len(located) != len(vacancies):
-        complete = False
-    outcome = ("success" if located else "empty") if complete else "partial"
-    detail = result.detail
-    if not complete and not detail:
-        detail = "Crawl was partial or included vacancies without a location."
+    outcome = ("success" if vacancies else "empty") if complete else "partial"
+    detail = result.detail or ("Crawl was partial." if not complete else None)
+    now = datetime.now(UTC)
+    freshness_excluded = sum(
+        not is_vacancy_fresh(item.published_at, item.source_updated_at, now)
+        for item in vacancies
+    )
     with factory() as connection, connection.transaction():
         inserted, updated = (0, 0)
-        if located:
+        if vacancies:
             inserted, updated = VacancyRepository(connection).upsert_batch(
-                source["employer_id"], source_id, source["source_url"], located
+                source["employer_id"],
+                source_id,
+                source["source_url"],
+                vacancies,
+                now=now,
             )
         return ExtractionRunRepository(connection).finish(
-            run_id, outcome, len(located), inserted, updated, complete, detail
+            run_id,
+            outcome,
+            len(vacancies),
+            inserted,
+            updated,
+            complete,
+            detail,
+            len(vacancies) - freshness_excluded - inserted - updated,
+            freshness_excluded,
         )
 
 

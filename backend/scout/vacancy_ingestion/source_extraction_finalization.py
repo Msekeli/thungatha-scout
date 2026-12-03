@@ -13,7 +13,6 @@ def finish_failed_source_extraction(factory, run_id, error, writer):
             f"Extraction persistence failed ({type(error).__name__}).",
             writer.unchanged,
             writer.excluded_freshness,
-            writer.excluded_location,
         )
 
 
@@ -28,5 +27,4 @@ def finish_source_extraction(connection, run_id, result, writer):
         result.detail,
         writer.unchanged,
         writer.excluded_freshness,
-        writer.excluded_location,
     )

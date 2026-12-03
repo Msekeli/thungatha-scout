@@ -4,7 +4,6 @@ from uuid import UUID
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
 from scout.persistence.vacancy_repository import VacancyRepository
-from scout.vacancies.geography import is_south_african_location
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.vacancy_ingestion.vacancy_chunk_writer_enrichment import (
     VacancyChunkEnrichmentOperations,
@@ -20,7 +19,7 @@ class VacancyChunkWriter(VacancyChunkEnrichmentOperations):
         self.seen_ids: set[str] = set()
         self.initialize_enrichment()
         self.received = self.inserted = self.updated = self.duplicates = 0
-        self.unchanged = self.excluded_freshness = self.excluded_location = 0
+        self.unchanged = self.excluded_freshness = 0
 
     async def write(self, vacancies: list[NormalizedVacancy]) -> None:
         unique = []
@@ -44,11 +43,6 @@ class VacancyChunkWriter(VacancyChunkEnrichmentOperations):
             not is_vacancy_fresh(item.published_at, item.source_updated_at, now)
             for item in chunk
         )
-        location_excluded = sum(
-            is_vacancy_fresh(item.published_at, item.source_updated_at, now)
-            and not is_south_african_location(item.location_text)
-            for item in chunk
-        )
         with self.factory() as connection, connection.transaction():
             inserted, updated = VacancyRepository(connection).upsert_batch(
                 self.source["employer_id"],
@@ -56,15 +50,13 @@ class VacancyChunkWriter(VacancyChunkEnrichmentOperations):
                 self.source["source_url"],
                 chunk,
                 cleanup_expired=False,
+                now=now,
             )
             self.received += len(chunk)
             self.inserted += inserted
             self.updated += updated
             self.excluded_freshness += freshness_excluded
-            self.excluded_location += location_excluded
-            self.unchanged += (
-                len(chunk) - freshness_excluded - location_excluded - inserted - updated
-            )
+            self.unchanged += len(chunk) - freshness_excluded - inserted - updated
             ExtractionRunRepository(connection).update_progress(
                 self.run_id,
                 self.received,
@@ -72,7 +64,6 @@ class VacancyChunkWriter(VacancyChunkEnrichmentOperations):
                 self.updated,
                 self.unchanged,
                 self.excluded_freshness,
-                self.excluded_location,
             )
 
     def cleanup_after_complete_inventory(self) -> None:

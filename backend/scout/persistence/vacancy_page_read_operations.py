@@ -1,16 +1,25 @@
 from typing import Any
 from uuid import UUID
 
-from scout.persistence.vacancy_freshness_policy import FRESHNESS_SQL
+from scout.persistence.vacancy_freshness_policy import (
+    EFFECTIVE_VACANCY_DATE_SQL,
+    FRESHNESS_SQL,
+)
 from scout.persistence.vacancy_location_scope import location_scope_condition
 
 MAX_AGE_CONDITION = f"({FRESHNESS_SQL})"
 AGE_FILTERS = {
     "new": "v.first_seen_at >= NOW() - INTERVAL '24 hours'",
-    "fresh": "GREATEST(v.published_at, v.source_updated_at) > NOW() - INTERVAL '8 days'",
-    "8_14": "GREATEST(v.published_at, v.source_updated_at) < NOW() - INTERVAL '8 days' AND GREATEST(v.published_at, v.source_updated_at) >= NOW() - INTERVAL '15 days'",
-    "15_30": "GREATEST(v.published_at, v.source_updated_at) < NOW() - INTERVAL '15 days' AND GREATEST(v.published_at, v.source_updated_at) >= NOW() - INTERVAL '31 days'",
-    "over_30": "GREATEST(v.published_at, v.source_updated_at) < NOW() - INTERVAL '31 days'",
+    "fresh": f"{EFFECTIVE_VACANCY_DATE_SQL} > NOW() - INTERVAL '8 days'",
+    "8_14": (
+        f"{EFFECTIVE_VACANCY_DATE_SQL} < NOW() - INTERVAL '8 days' AND "
+        f"{EFFECTIVE_VACANCY_DATE_SQL} >= NOW() - INTERVAL '15 days'"
+    ),
+    "15_30": (
+        f"{EFFECTIVE_VACANCY_DATE_SQL} < NOW() - INTERVAL '15 days' AND "
+        f"{EFFECTIVE_VACANCY_DATE_SQL} >= NOW() - INTERVAL '31 days'"
+    ),
+    "over_30": f"{EFFECTIVE_VACANCY_DATE_SQL} < NOW() - INTERVAL '31 days'",
     "undated": "v.published_at IS NULL AND v.source_updated_at IS NULL",
 }
 
@@ -68,7 +77,7 @@ class VacancyPageReadOperations:
             FROM vacancies v JOIN employer_sources s ON s.id = v.source_id
             JOIN employers e ON e.id = v.employer_id
             WHERE {where}
-            ORDER BY GREATEST(v.published_at, v.source_updated_at) DESC NULLS LAST, v.created_at DESC
+            ORDER BY {EFFECTIVE_VACANCY_DATE_SQL} DESC NULLS LAST, v.created_at DESC
             LIMIT %s OFFSET %s
             """,
             [*values, limit, offset],

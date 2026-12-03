@@ -43,8 +43,8 @@ class FakeConnection:
                     "jobs_missing": parameters[5],
                     "jobs_unchanged": parameters[6],
                     "jobs_excluded_freshness": parameters[7],
-                    "jobs_excluded_location": parameters[8],
-                    "is_baseline": parameters[9],
+                    "is_baseline": parameters[8],
+                    "jobs_excluded_location": 1,
                 }
             )
         raise AssertionError(query)
@@ -85,11 +85,11 @@ def test_partial_run_never_marks_vacancies_missing():
     assert not connection.missing_query
 
 
-def test_finish_persists_explicit_unchanged_and_exclusion_counts():
+def test_finish_persists_unchanged_and_freshness_exclusion_counts():
     connection = FakeConnection(previous=True)
     run = ExtractionRunRepository(connection).finish(
-        uuid4(), "success", 7, 2, 1, True, None, 1, 2, 1
+        uuid4(), "success", 7, 2, 1, True, None, 1, 2
     )
     assert run["jobs_unchanged"] == 1
     assert run["jobs_excluded_freshness"] == 2
-    assert run["jobs_excluded_location"] == 1
+    assert "jobs_excluded_location" not in run

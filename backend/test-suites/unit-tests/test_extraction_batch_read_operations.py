@@ -18,15 +18,16 @@ class Result:
 
 
 class ProgressConnection:
-    def __init__(self, rows):
+    def __init__(self, rows, row=None):
         self.rows = rows
+        self.row = row
         self.query = ""
         self.parameters = None
 
     def execute(self, query, parameters=None):
         self.query = query
         self.parameters = parameters
-        return Result(rows=self.rows)
+        return Result(rows=self.rows, row=self.row)
 
 
 def test_batch_read_includes_per_source_progress():
@@ -43,6 +44,18 @@ def test_batch_read_includes_per_source_progress():
     assert "jsonb_to_recordset" in connection.query
     assert "LEFT JOIN LATERAL" in connection.query
     assert "batch_source_id = source.id" in connection.query
+    assert "vacancies_excluded_location" not in connection.query
+
+
+def test_batch_read_does_not_expose_legacy_location_counter():
+    batch = {"id": uuid4(), "vacancies_excluded_location": 4}
+    connection = ProgressConnection([], row=batch)
+    repository = ExtractionBatchReadOperations()
+    repository._connection = connection
+
+    result = repository.get(batch["id"])
+
+    assert result == {"id": batch["id"]}
 
 
 def test_missing_batch_has_no_source_progress():

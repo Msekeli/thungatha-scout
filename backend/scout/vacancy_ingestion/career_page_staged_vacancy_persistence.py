@@ -4,11 +4,11 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
+from scout.settings import get_settings
 from scout.vacancy_ingestion.career_page_staged_vacancy_finalization import (
     finish_crawl_run,
     finish_staged_crawl,
 )
-from scout.settings import get_settings
 from scout.vacancy_ingestion.career_page_vacancy_staging_repository import (
     CareerPageVacancyStagingRepository,
     normalized_vacancy,
@@ -17,6 +17,8 @@ from scout.vacancy_ingestion.crawling.career_page_observation import (
     CareerPageCrawlResult,
 )
 from scout.vacancy_ingestion.vacancy_chunk_writer import VacancyChunkWriter
+
+__all__ = ["finish_crawl_run", "persist_staged_crawl"]
 
 
 async def persist_staged_crawl(
@@ -40,7 +42,6 @@ async def persist_staged_crawl(
         get_settings().extraction_persistence_chunk_size,
     )
     after_id = 0
-    missing_location = False
     try:
         while True:
             with factory() as connection:
@@ -51,25 +52,11 @@ async def persist_staged_crawl(
                 break
             after_id = rows[-1]["id"]
             vacancies = [normalized_vacancy(row["vacancy_payload"]) for row in rows]
-            located = [
-                item
-                for item in vacancies
-                if item.location_text and item.location_text.strip()
-            ]
-            missing_location = missing_location or len(located) != len(vacancies)
-            missing_count = len(vacancies) - len(located)
-            writer.received += missing_count
-            writer.excluded_location += missing_count
-            if located:
-                await writer.write(located)
+            await writer.write(vacancies)
         await writer.finish()
-        complete = complete and not missing_location and writer.duplicates == 0
+        complete = complete and writer.duplicates == 0
         outcome = ("success" if writer.received else "empty") if complete else "partial"
-        detail = result.detail or (
-            "Crawl was partial or included vacancies without a location."
-            if not complete
-            else None
-        )
+        detail = result.detail or ("Crawl was partial." if not complete else None)
         return finish_staged_crawl(factory, run_id, outcome, writer, complete, detail)
     except Exception as error:  # noqa: BLE001
         await writer.finish()

@@ -19,12 +19,9 @@ def test_batch_progress_aggregates_explicit_outcome_counters():
 
     operations.record_source(batch_id)
 
-    for column in (
-        "vacancies_unchanged",
-        "vacancies_excluded_freshness",
-        "vacancies_excluded_location",
-    ):
+    for column in ("vacancies_unchanged", "vacancies_excluded_freshness"):
         assert f"{column} =" in connection.query
+    assert "vacancies_excluded_location" not in connection.query
     assert connection.query.count("%s") == len(connection.parameters)
-    assert len(connection.parameters) == 13
+    assert len(connection.parameters) == 12
     assert set(connection.parameters) == {batch_id}

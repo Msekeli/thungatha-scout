@@ -1,24 +1,43 @@
 from uuid import uuid4
 
+import pytest
 from test_career_page_vacancy_persistence import _factory, _result
 
 from scout.vacancy_ingestion import career_page_vacancy_persistence as vacancies
 
 
-def test_unlocated_vacancy_is_withheld_and_run_stays_partial(monkeypatch):
+@pytest.mark.parametrize(
+    "location",
+    [
+        "Cape Town, South Africa",
+        "London, United Kingdom",
+        "Unknown",
+        "Unclassified",
+        None,
+        "",
+    ],
+)
+def test_location_never_prevents_career_page_vacancy_persistence(monkeypatch, location):
+    persisted = []
+
     class VacancyStore:
         def __init__(self, connection):
             pass
 
-        def upsert_batch(self, *args):
-            raise AssertionError("Unlocated vacancies must not be persisted.")
+        def upsert_batch(self, _employer, _source, _url, vacancies, **_kwargs):
+            persisted.extend(vacancies)
+            return len(vacancies), 0
 
     class RunStore:
         def __init__(self, connection):
             pass
 
         def finish(self, *args):
-            return {"outcome": args[1], "complete": args[5]}
+            return {
+                "outcome": args[1],
+                "complete": args[5],
+                "received": args[2],
+            }
 
     monkeypatch.setattr(vacancies, "VacancyRepository", VacancyStore)
     monkeypatch.setattr(vacancies, "ExtractionRunRepository", RunStore)
@@ -27,6 +46,8 @@ def test_unlocated_vacancy_is_withheld_and_run_stays_partial(monkeypatch):
         {"employer_id": uuid4(), "source_url": "https://employer.example/careers"},
         uuid4(),
         uuid4(),
-        _result(True, location=None),
+        _result(True, location=location),
     )
-    assert outcome == {"outcome": "partial", "complete": False}
+    assert len(persisted) == 1
+    assert persisted[0].location_text == location
+    assert outcome == {"outcome": "success", "complete": True, "received": 1}

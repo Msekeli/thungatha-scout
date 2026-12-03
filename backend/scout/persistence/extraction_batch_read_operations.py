@@ -1,29 +1,39 @@
 from uuid import UUID
 
 
+def _without_legacy_location_counter(batch: dict | None) -> dict | None:
+    if batch is not None:
+        batch.pop("vacancies_excluded_location", None)
+    return batch
+
+
 class ExtractionBatchReadOperations:
     def get(self, batch_id: UUID) -> dict | None:
-        return self._connection.execute(
+        batch = self._connection.execute(
             "SELECT * FROM extraction_batches WHERE id = %s", (batch_id,)
         ).fetchone()
+        return _without_legacy_location_counter(batch)
 
     def get_by_key(self, key: str) -> dict | None:
-        return self._connection.execute(
+        batch = self._connection.execute(
             "SELECT * FROM extraction_batches WHERE idempotency_key = %s",
             (key,),
         ).fetchone()
+        return _without_legacy_location_counter(batch)
 
     def get_current(self) -> dict | None:
-        return self._connection.execute(
+        batch = self._connection.execute(
             "SELECT * FROM extraction_batches ORDER BY "
             "CASE WHEN state IN ('queued', 'running', 'pause_requested', "
             "'paused', 'cancel_requested') THEN 0 ELSE 1 END, "
             "created_at DESC LIMIT 1"
         ).fetchone()
+        return _without_legacy_location_counter(batch)
 
     def with_source_progress(self, batch: dict | None) -> dict | None:
         if batch is None:
             return None
+        _without_legacy_location_counter(batch)
         return {**batch, "source_progress": self.list_source_progress(batch["id"])}
 
     def list_source_progress(self, batch_id: UUID) -> list[dict]:
@@ -35,7 +45,7 @@ class ExtractionBatchReadOperations:
             "WHEN run.complete AND run.outcome IN ('success', 'empty') "
             "THEN 'succeeded' ELSE run.outcome END AS status, "
             "run.jobs_received, run.jobs_inserted, run.jobs_updated, run.jobs_unchanged, "
-            "run.jobs_excluded_freshness, run.jobs_excluded_location, "
+            "run.jobs_excluded_freshness, "
             "run.detail, run.started_at, run.finished_at "
             "FROM jsonb_to_recordset((SELECT source_snapshot "
             "FROM extraction_batches WHERE id = %s)) "
@@ -44,7 +54,7 @@ class ExtractionBatchReadOperations:
             "JOIN employers employer ON employer.id = source.employer_id "
             "LEFT JOIN LATERAL (SELECT id, outcome, complete, jobs_received, "
             "jobs_inserted, jobs_updated, jobs_unchanged, jobs_excluded_freshness, "
-            "jobs_excluded_location, detail, started_at, finished_at "
+            "detail, started_at, finished_at "
             "FROM extraction_runs WHERE batch_id = %s "
             "AND batch_source_id = source.id "
             "ORDER BY started_at DESC, id DESC LIMIT 1) run ON TRUE "

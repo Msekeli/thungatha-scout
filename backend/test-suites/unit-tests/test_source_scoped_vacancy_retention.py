@@ -41,7 +41,7 @@ def _vacancy(external_id, published_at, source_updated_at):
     )
 
 
-def test_upsert_retains_undated_and_recently_updated_old_vacancies() -> None:
+def test_upsert_retains_undated_but_uses_valid_publication_date_first() -> None:
     now = datetime.now(UTC)
     source_id, employer_id = uuid4(), uuid4()
     connection = RecordingConnection()
@@ -53,13 +53,13 @@ def test_upsert_retains_undated_and_recently_updated_old_vacancies() -> None:
     inserted, updated = VacancyRepository(connection).upsert_batch(
         employer_id, source_id, "https://example.com", batch, cleanup_expired=True
     )
-    assert (inserted, updated) == (2, 0)
+    assert (inserted, updated) == (1, 0)
     insert_ids = [
         params["external_job_id"]
         for query, params in connection.calls
         if "INSERT INTO vacancies" in query
     ]
-    assert insert_ids == ["undated", "rescued"]
+    assert insert_ids == ["undated"]
     deletes = [c for c in connection.calls if "DELETE FROM vacancies" in c[0]]
     assert deletes == [
         (
