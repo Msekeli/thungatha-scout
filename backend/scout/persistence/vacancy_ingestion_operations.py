@@ -63,11 +63,27 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
                     last_seen_at = NOW(), last_checked_at = NOW(),
                     status = 'active', archived_at = NULL,
                     archived_reason = NULL, updated_at = NOW()
+                WHERE ROW(
+                    vacancies.title, vacancies.description, vacancies.location_text,
+                    vacancies.department, vacancies.office, vacancies.application_url,
+                    vacancies.published_at, vacancies.source_updated_at
+                ) IS DISTINCT FROM ROW(
+                    EXCLUDED.title, EXCLUDED.description, EXCLUDED.location_text,
+                    EXCLUDED.department, EXCLUDED.office, EXCLUDED.application_url,
+                    EXCLUDED.published_at, EXCLUDED.source_updated_at
+                )
                 RETURNING (xmax = 0) AS inserted
                 """,
                 values,
             ).fetchone()
-            if row["inserted"]:
+            if row is None:
+                self._connection.execute(
+                    "UPDATE vacancies SET last_seen_at = NOW(), last_checked_at = NOW(), "
+                    "status = 'active', archived_at = NULL, archived_reason = NULL "
+                    "WHERE source_id = %s AND external_job_id = %s",
+                    (source_id, vacancy.external_job_id),
+                )
+            elif row["inserted"]:
                 inserted += 1
             else:
                 updated += 1
