@@ -514,7 +514,6 @@ The immediate special milestone `SPECIAL-AI-RUN-OPERATIONS` is expanded to inclu
 - Define a clear target repository folder/file structure with ownership rules and a migration map. Reorganise the existing backend, frontend, tests, registries, migrations, diagnostics, scripts and documentation in small verified batches. Preserve historical reports and useful investigations; update all imports, configuration, test discovery and CI references.
 - This work remains part of the immediate special milestone and does not activate scheduling or approve paid infrastructure. See `milestones/SPECIAL-AI-RUN-OPERATIONS.md` for scope and acceptance criteria.
 
-
 ## Operating-model decision — remove employer/source approval entirely (3 December 2026)
 
 The administrator adds only companies they have already researched and chosen to include. Company registration is therefore the sole inclusion decision. Every registered company and every registered recruitment source is immediately included in extraction batches. Remove employer approval, source verification, source permission, activation and all eligibility checks based on those concepts from code, database schema, API contracts, frontend, tests and current documentation. Company management has no approve/reject/archive/deactivate action; the only company-management action is deletion. Source operational health and extraction outcomes may still be recorded for diagnostics, but must never gate batch inclusion. Historical migrations remain immutable; do not restore removed approval columns.
