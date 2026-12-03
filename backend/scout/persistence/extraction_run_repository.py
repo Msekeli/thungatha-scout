@@ -36,6 +36,9 @@ class ExtractionRunRepository(ExtractionRunHistoryOperations):
         updated: int,
         complete: bool,
         detail: str | None,
+        unchanged: int = 0,
+        excluded_freshness: int = 0,
+        excluded_location: int = 0,
     ) -> dict[str, Any]:
         run = self._connection.execute(
             "SELECT source_id, started_at, batch_id FROM extraction_runs "
@@ -78,8 +81,9 @@ class ExtractionRunRepository(ExtractionRunHistoryOperations):
         return self._connection.execute(
             "UPDATE extraction_runs SET outcome = %s, finished_at = NOW(), "
             "jobs_received = %s, jobs_inserted = %s, jobs_updated = %s, "
-            "jobs_added = %s, jobs_missing = %s, is_baseline = %s, "
-            "complete = %s, detail = %s WHERE id = %s RETURNING *",
+            "jobs_added = %s, jobs_missing = %s, jobs_unchanged = %s, "
+            "jobs_excluded_freshness = %s, jobs_excluded_location = %s, "
+            "is_baseline = %s, complete = %s, detail = %s WHERE id = %s RETURNING *",
             (
                 outcome,
                 received,
@@ -87,6 +91,9 @@ class ExtractionRunRepository(ExtractionRunHistoryOperations):
                 updated,
                 added,
                 missing,
+                unchanged,
+                excluded_freshness,
+                excluded_location,
                 baseline,
                 complete,
                 detail,
