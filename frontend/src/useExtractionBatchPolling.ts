@@ -45,7 +45,10 @@ export function useExtractionBatchPolling(options: Options) {
       .then((current) => {
         if (!mounted) return;
         setLoading(false);
-        if (!current) { setBatch(null); return; }
+        if (!current) {
+          setBatch(null);
+          return;
+        }
         setBatch(current);
         setExtracting(isExtractionBatchActive(current) && current.state !== "paused");
       })

@@ -8,9 +8,16 @@ import { OperationsReportsPanel } from "./OperationsReportsPanel";
 import { OperationsExtractionView } from "./OperationsExtractionView";
 
 type Props = {
-  employers: Employer[]; sources: EmployerSource[]; runs: Record<string, ExtractionRun[]>;
-  running: boolean; onRunNow: () => void; batch: ExtractionBatch | null; batchLoading: boolean;
-  batchActionPending: string | null; onPauseBatch: () => void; onResumeBatch: () => void;
+  employers: Employer[];
+  sources: EmployerSource[];
+  runs: Record<string, ExtractionRun[]>;
+  running: boolean;
+  onRunNow: () => void;
+  batch: ExtractionBatch | null;
+  batchLoading: boolean;
+  batchActionPending: string | null;
+  onPauseBatch: () => void;
+  onResumeBatch: () => void;
   onCancelBatch: () => void;
 };
 type View = "extraction" | "history" | "reports" | "health";
@@ -26,23 +33,50 @@ export function IngestionOperationsPanel(props: Props) {
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
   const { employers, sources, runs, batch } = props;
-  return <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden py-3">
-    <nav className="flex shrink-0 justify-center" aria-label="Operations views">
-      <div className="inline-flex flex-wrap rounded-xl border bg-card p-1">
-        {views.map(({ id, label, icon: Icon }) => <Button key={id} size="sm"
-          variant={view === id ? "default" : "ghost"} onClick={() => setView(id)} aria-pressed={view === id}>
-          <Icon className="mr-2 h-4 w-4" />{label}</Button>)}
-      </div>
-    </nav>
-    {view === "extraction" && <OperationsExtractionView {...props} detail={detail}
-      onDetailChange={setDetail} search={search} onSearchChange={setSearch}
-      status={status} onStatusChange={setStatus} />}
-    {view === "history" && <div className="min-h-0 flex-1 overflow-y-auto">
-      <ExtractionBatchReportHistory refreshKey={`${batch?.id ?? "none"}:${batch?.state ?? "none"}`} />
-    </div>}
-    {view === "reports" && <OperationsReportsPanel runs={runs} employers={employers} sources={sources} />}
-    {view === "health" && <div className="min-h-0 flex-1 overflow-y-auto">
-      <SourceStatusPanel employers={employers} sources={sources} runs={runs} />
-    </div>}
-  </section>;
+  return (
+    <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden py-3">
+      <nav className="flex shrink-0 justify-center" aria-label="Operations views">
+        <div className="inline-flex flex-wrap rounded-xl border bg-card p-1">
+          {views.map(({ id, label, icon: Icon }) => (
+            <Button
+              key={id}
+              size="sm"
+              variant={view === id ? "default" : "ghost"}
+              onClick={() => setView(id)}
+              aria-pressed={view === id}
+            >
+              <Icon className="mr-2 h-4 w-4" />
+              {label}
+            </Button>
+          ))}
+        </div>
+      </nav>
+      {view === "extraction" && (
+        <OperationsExtractionView
+          {...props}
+          detail={detail}
+          onDetailChange={setDetail}
+          search={search}
+          onSearchChange={setSearch}
+          status={status}
+          onStatusChange={setStatus}
+        />
+      )}
+      {view === "history" && (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <ExtractionBatchReportHistory
+            refreshKey={`${batch?.id ?? "none"}:${batch?.state ?? "none"}`}
+          />
+        </div>
+      )}
+      {view === "reports" && (
+        <OperationsReportsPanel runs={runs} employers={employers} sources={sources} />
+      )}
+      {view === "health" && (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <SourceStatusPanel employers={employers} sources={sources} runs={runs} />
+        </div>
+      )}
+    </section>
+  );
 }
