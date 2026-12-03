@@ -51,6 +51,7 @@ async def execute_source_extraction(
         source_id,
         run_id,
         get_settings().extraction_persistence_chunk_size,
+        insert_only=batch_id is not None,
     )
     try:
         result = await retrieve_adapter_stream(
