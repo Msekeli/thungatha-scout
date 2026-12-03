@@ -167,7 +167,7 @@ A vacancy is eligible only if:
 8. Schema, URL and content validation pass.
 9. The destination payload and stable idempotency key are valid.
 
-Official ATS provenance is not enough by itself. Missing application URL, poor/incomplete content, ambiguous location, possible duplicates, malformed/suspicious content, uncertain source attribution and low-confidence classification are exceptions. Hard failures are suppressed with a reason; uncertainty is held for review.
+Missing application URL, poor/incomplete content, ambiguous location, possible duplicates, malformed/suspicious content and low-confidence classification are exceptions. Hard failures are suppressed with a reason; uncertainty is held for review.
 
 AI may help extract or classify ambiguous content, but it cannot bypass hard gates, invent evidence or directly publish. Deterministic code owns URL validation, identity, deduplication, freshness, state transitions and publishing.
 
