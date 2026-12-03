@@ -30,6 +30,9 @@ export const extractionApiClient = {
       headers: { "Idempotency-Key": key },
     }),
 
+  listExtractionBatches: () =>
+    request<ExtractionBatch[]>("/api/v1/extraction-batches?limit=50"),
+
   getCurrentExtractionBatch: () =>
     request<ExtractionBatch | null>("/api/v1/extraction-batches/current"),
 
