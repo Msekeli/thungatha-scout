@@ -1,8 +1,9 @@
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 
+from scout.vacancy_ingestion.extraction_batch_history import list_recent_batches
 from scout.vacancy_ingestion.extraction_batch_errors import (
     ActiveExtractionBatchError,
     InvalidExtractionBatchTransition,
@@ -30,6 +31,11 @@ async def start_batch(
         ) from error
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.get("")
+def list_batches(limit: int = Query(default=20, ge=1, le=100)) -> list[dict[str, Any]]:
+    return list_recent_batches(limit)
 
 
 @router.get("/current")
