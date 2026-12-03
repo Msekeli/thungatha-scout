@@ -28,15 +28,14 @@ V1 scope: Cape Town initial vacancy relevance; Greenhouse reference adapter; exi
 
 ## Product workflow
 
-1. Admin pastes an official careers/ATS URL.
+1. Admin manually adds a company and supplies its official careers/ATS URL.
 2. Backend detects a configured registry adapter, inspects source metadata and returns a preview.
-3. Admin confirms employer identity, Cape Town evidence and official source relationship.
-4. Source is activated after meaningful retrieval validation.
-5. Scheduled workers retrieve vacancies.
-6. Deterministic code normalises, fingerprints, deduplicates and evaluates vacancies.
-7. Gate-passing vacancies publish automatically and idempotently to Thungatha.
-8. Hard failures are suppressed with a reason. Uncertain/incomplete cases enter an exception queue.
-9. Admin can inspect exceptions, correct permitted vacancy fields, retry extraction and delete a company.
+3. The company and source are immediately included in extraction.
+4. Manual or scheduled workers retrieve vacancies.
+5. Deterministic code normalises, fingerprints, deduplicates and evaluates vacancies.
+6. Gate-passing vacancies publish automatically and idempotently to Thungatha.
+7. Hard failures are suppressed with a reason. Uncertain/incomplete cases enter an exception queue.
+8. Admin can inspect exceptions, correct permitted vacancy fields, retry extraction and delete a company.
 
 An official ATS is provenance, not a guarantee of vacancy quality. A vacancy must have a meaningful title/description, credible South African location or explicit South Africa remote eligibility, usable application destination, stable identity, valid content and no unresolved high-confidence duplicate. Unknown location is not automatically Cape Town. Failed/partial extraction never expires jobs.
 
