@@ -50,8 +50,12 @@ def test_streamed_batches_are_chunked_and_deduplicated(monkeypatch):
         def __init__(self, connection):
             pass
 
-        def update_progress(self, run, received, inserted, updated, unchanged, freshness, location):
-            progress.append((received, inserted, updated, unchanged, freshness, location))
+        def update_progress(
+            self, run, received, inserted, updated, unchanged, freshness, location
+        ):
+            progress.append(
+                (received, inserted, updated, unchanged, freshness, location)
+            )
 
     monkeypatch.setattr(module, "VacancyRepository", VacancyRepository)
     monkeypatch.setattr(module, "ExtractionRunRepository", RunRepository)
