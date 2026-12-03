@@ -25,7 +25,7 @@ The source-of-truth document must not be overwritten or silently reconciled with
 7. Run the relevant tests and quality checks. Never claim a command passed unless it was actually run.
 8. Report changed files, commands/results, evidence, unresolved issues and the next action.
 9. Update checkpoint progress records only with verified facts.
-10. Stop for user review when a checkpoint requires an explicit product, architecture, source-permission, security or cost decision.
+10. Stop for user review when a checkpoint requires an explicit product, architecture, security or cost decision.
 
 ## Non-negotiable product rules
 
@@ -62,8 +62,8 @@ This is a repository-wide rule for developers and AI coding agents, including An
 - Every file must have one clearly defined primary responsibility. Do not combine unrelated concerns merely to reduce the number of files.
 - File names must describe that responsibility clearly and specifically. Split independently maintained concepts when necessary, but avoid unnecessary fragmentation and excessively long names.
 - The adapter definitions belong in `backend/registry/ats-adapter-registry.json`. This file describes adapter identity, implementation status, retrieval method, capabilities, configuration requirements and adapter-level constraints.
-- Employer/source mappings belong in `backend/registry/employer-source-registry.json`. This file describes organizations, official careers entry points, source-to-employer relationships, adapter configuration and verification evidence.
-- Do not put employer-specific board identifiers or employer verification evidence in the adapter registry. Do not put generic adapter capabilities in individual employer records.
+- Employer/source mappings belong in `backend/registry/employer-source-registry.json`. This file describes organizations, official careers entry points, source-to-employer mappings and adapter configuration.
+- Do not put employer-specific board identifiers or employer/source mapping data in the adapter registry. Do not put generic adapter capabilities in individual employer records.
 - Before implementing or changing an adapter, inspect the adapter registry and relevant employer/source mappings. Do not hardcode employer-specific configuration in adapter code.
 - Treat registry entries as data requiring validation. A registry entry or populated field is not, by itself, proof of adapter implementation readiness or vacancy relevance.
 
