@@ -32,7 +32,6 @@ export function IngestionOperationsPanel(props: Props) {
   const { employers, sources, runs, running, onRunNow, batch, batchActionPending,
     onPauseBatch, onResumeBatch, onCancelBatch } = props;
   const completed = batch?.completed_sources ?? 0;
-  const total = batch?.source_count ?? sources.length;
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden py-3">
       <nav className="flex shrink-0 justify-center" aria-label="Operations views">
