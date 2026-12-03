@@ -9,7 +9,6 @@ from scout.persistence.vacancy_retention_operations import VacancyRetentionOpera
 from scout.vacancies.geography import is_south_african_location
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
-
 class VacancyIngestionOperations(VacancyRetentionOperations):
     def upsert_batch(
         self,
@@ -91,7 +90,6 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
         if cleanup_expired:
             self.delete_expired_vacancies(source_id)
         return inserted, updated
-
     def update_descriptions(
         self, source_id: UUID, vacancies: list[NormalizedVacancy]
     ) -> None:
