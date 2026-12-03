@@ -59,3 +59,31 @@ def test_activation_updates_review_states_only_after_validation():
     assert result["permission_status"] == "allowed"
     assert "status = 'approved'" in connection.calls[2][0]
     assert "status = 'verified'" in connection.calls[3][0]
+
+
+from scout.employers.employer_source_activation_contract import EmployerSourceActivation
+
+
+def test_activation_requires_all_administrator_confirmations():
+    payload = EmployerSourceActivation(
+        confirm_employer_identity=True,
+        confirm_cape_town_presence=True,
+        confirm_official_source_relationship=True,
+        confirm_source_permission=True,
+        evidence_note="Administrator verified all source and employer details.",
+    )
+
+    assert payload.require_all_confirmations().startswith("Administrator verified")
+
+
+def test_activation_rejects_missing_confirmation():
+    payload = EmployerSourceActivation(
+        confirm_employer_identity=True,
+        confirm_cape_town_presence=True,
+        confirm_official_source_relationship=False,
+        confirm_source_permission=True,
+        evidence_note="Administrator verified all source and employer details.",
+    )
+
+    with pytest.raises(ValueError, match="All employer and source confirmations"):
+        payload.require_all_confirmations()
