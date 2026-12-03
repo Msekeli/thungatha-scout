@@ -26,7 +26,14 @@ class BatchSourceScheduler:
 
     async def _schedule(self, pending, active, counts, stopping, state, extract):
         while pending or active:
-            scheduling = state() == "running" and not stopping.is_set()
+            current = state()
+            if stopping.is_set() or current == "cancel_requested":
+                for task in active:
+                    task.cancel()
+                await asyncio.gather(*active, return_exceptions=True)
+                active.clear()
+                return
+            scheduling = current == "running"
             while scheduling and len(active) < self._concurrency:
                 source = self._next(pending, counts)
                 if source is None:
