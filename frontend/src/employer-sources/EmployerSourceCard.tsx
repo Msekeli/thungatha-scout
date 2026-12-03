@@ -8,10 +8,9 @@ type Props = {
   source: EmployerSource;
   saving: boolean;
   onEdit: (source: EmployerSource) => void;
-  onActivate: (source: EmployerSource) => void;
 };
 
-export function EmployerSourceCard({ source, saving, onEdit, onActivate }: Props) {
+export function EmployerSourceCard({ source, saving, onEdit }: Props) {
   return (
     <div className="scout-company-source-card">
       <div className="min-w-0">
@@ -27,9 +26,6 @@ export function EmployerSourceCard({ source, saving, onEdit, onActivate }: Props
           {source.source_url}
           <ExternalLink className="h-3 w-3 shrink-0" />
         </a>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {source.status ?? "discovered"} · permission {source.permission_status ?? "unknown"}
-        </p>
         {source.discovery_preview && (
           <div className="mt-2 space-y-1 text-xs scout-company-muted">
             <p>{source.discovery_preview.total_vacancies} vacancies discovered (preview only)</p>
@@ -49,22 +45,15 @@ export function EmployerSourceCard({ source, saving, onEdit, onActivate }: Props
           </div>
         )}
       </div>
-      <div className="flex shrink-0 gap-2">
-        {source.status !== "verified" && (
-          <Button type="button" size="sm" disabled={saving} onClick={() => onActivate(source)}>
-            Activate
-          </Button>
-        )}
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={saving}
-          onClick={() => onEdit(source)}
-        >
-          <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit URL
-        </Button>
-      </div>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={saving}
+        onClick={() => onEdit(source)}
+      >
+        <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit URL
+      </Button>
     </div>
   );
 }
