@@ -4,7 +4,10 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
-from scout.persistence.extraction_run_repository import ExtractionRunRepository
+from scout.vacancy_ingestion.career_page_staged_vacancy_finalization import (
+    finish_crawl_run,
+    finish_staged_crawl,
+)
 from scout.settings import get_settings
 from scout.vacancy_ingestion.career_page_vacancy_staging_repository import (
     CareerPageVacancyStagingRepository,
@@ -66,7 +69,7 @@ async def persist_staged_crawl(
             "Crawl was partial or included vacancies without a location."
             if not complete else None
         )
-        return _finish_staged(factory, run_id, outcome, writer, complete, detail)
+        return finish_staged_crawl(factory, run_id, outcome, writer, complete, detail)
     except Exception as error:  # noqa: BLE001
         await writer.finish()
         return _finish_staged(
@@ -78,27 +81,3 @@ async def persist_staged_crawl(
             f"Staged vacancy promotion failed ({type(error).__name__}).",
         )
 
-
-def _finish_staged(factory, run_id, outcome, writer, complete, detail):
-    with factory() as connection, connection.transaction():
-        CareerPageVacancyStagingRepository(connection).delete_run(run_id)
-        return ExtractionRunRepository(connection).finish(
-            run_id,
-            outcome,
-            writer.received,
-            writer.inserted,
-            writer.updated,
-            complete,
-            detail,
-            writer.unchanged,
-            writer.excluded_freshness,
-            writer.excluded_location,
-        )
-
-
-def finish_crawl_run(factory, run_id, outcome, detail, complete=False):
-    with factory() as connection, connection.transaction():
-        CareerPageVacancyStagingRepository(connection).delete_run(run_id)
-        return ExtractionRunRepository(connection).finish(
-            run_id, outcome, 0, 0, 0, complete, detail
-        )
