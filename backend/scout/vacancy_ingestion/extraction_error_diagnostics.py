@@ -1,5 +1,4 @@
 import re
-from urllib.parse import urlsplit, urlunsplit
 
 
 _SECRET_QUERY = re.compile(r"([?&][^=&#]+=)[^&#]*")
