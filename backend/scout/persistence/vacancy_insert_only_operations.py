@@ -1,11 +1,22 @@
 import hashlib
 import json
 from datetime import UTC, datetime
+from typing import NamedTuple
 from uuid import UUID
 
-from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
+from scout.persistence.vacancy_freshness_policy import (
+    effective_vacancy_date,
+    is_vacancy_fresh,
+)
 from scout.persistence.vacancy_persistence_mapper import map_normalized_vacancy
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
+
+
+class InsertOnlyBatchResult(NamedTuple):
+    inserted: int
+    skipped_existing: int
+    excluded_freshness: int
+    unknown_dates: int
 
 
 class VacancyInsertOnlyOperations:
@@ -16,13 +27,17 @@ class VacancyInsertOnlyOperations:
         source_url: str,
         vacancies: list[NormalizedVacancy],
         now: datetime | None = None,
-    ) -> tuple[int, int]:
-        inserted = 0
+    ) -> InsertOnlyBatchResult:
+        inserted = skipped = excluded = unknown = 0
         current_time = now or datetime.now(UTC)
         for vacancy in vacancies:
+            effective_date = effective_vacancy_date(
+                vacancy.published_at, vacancy.source_updated_at
+            )
             if not is_vacancy_fresh(
                 vacancy.published_at, vacancy.source_updated_at, current_time
             ):
+                excluded += 1
                 continue
             raw = json.dumps(vacancy.raw_payload, sort_keys=True, separators=(",", ":"))
             fingerprint = hashlib.sha256(raw.encode()).hexdigest()
@@ -48,6 +63,9 @@ class VacancyInsertOnlyOperations:
                 """,
                 values,
             ).fetchone()
-            if row is not None:
+            if row is None:
+                skipped += 1
+            else:
                 inserted += 1
-        return inserted, 0
+                unknown += effective_date is None
+        return InsertOnlyBatchResult(inserted, skipped, excluded, unknown)

@@ -14,16 +14,16 @@ class Cursor:
 
 
 class Connection:
-    def __init__(self, returned_row):
-        self.returned_row = returned_row
+    def __init__(self, returned_rows):
+        self.returned_rows = iter(returned_rows)
         self.calls = []
 
     def execute(self, query, parameters=None):
         self.calls.append((query, parameters))
-        return Cursor(self.returned_row)
+        return Cursor(next(self.returned_rows))
 
 
-def vacancy(title="Engineer"):
+def vacancy(title="Engineer", published_at=None, source_updated_at=None):
     return NormalizedVacancy(
         external_job_id="job-123",
         title=title,
@@ -32,34 +32,51 @@ def vacancy(title="Engineer"):
         department=None,
         office=None,
         application_url="https://example.com/apply",
-        published_at=None,
-        source_updated_at=None,
+        published_at=published_at,
+        source_updated_at=source_updated_at,
         raw_payload={"id": "job-123", "title": title},
     )
 
 
-def test_insert_only_persistence_inserts_with_source_url_and_no_update():
-    connection = Connection({"id": uuid4()})
+def test_insert_only_persistence_reports_insert_and_source_url():
+    connection = Connection([{"id": uuid4()}])
     source_url = "https://jobs.example/careers"
-    inserted, updated = VacancyRepository(connection).insert_new_batch(
+    result = VacancyRepository(connection).insert_new_batch(
         uuid4(), uuid4(), source_url, [vacancy()], now=datetime.now(UTC)
     )
     query, parameters = connection.calls[0]
-    assert (inserted, updated) == (1, 0)
+    assert result.inserted == 1
+    assert result.skipped_existing == result.excluded_freshness == 0
+    assert result.unknown_dates == 1
     assert "%(source_url)s" in query
     assert parameters["source_url"] == source_url
     assert "ON CONFLICT (source_id, external_job_id) DO NOTHING" in query
     assert "DO UPDATE" not in query
-    assert len(connection.calls) == 1
 
 
-def test_existing_identity_is_skipped_without_follow_up_mutation():
-    connection = Connection(None)
-    inserted, updated = VacancyRepository(connection).insert_new_batch(
+def test_existing_identity_is_counted_without_follow_up_mutation():
+    connection = Connection([None])
+    result = VacancyRepository(connection).insert_new_batch(
         uuid4(), uuid4(), "https://jobs.example/careers", [vacancy("Changed title")]
     )
     query, _ = connection.calls[0]
-    assert (inserted, updated) == (0, 0)
-    assert "DO NOTHING" in query
+    assert result.inserted == 0
+    assert result.skipped_existing == 1
+    assert result.excluded_freshness == result.unknown_dates == 0
     assert "UPDATE vacancies" not in query
     assert len(connection.calls) == 1
+
+
+def test_stale_vacancy_is_rejected_before_database_write():
+    connection = Connection([])
+    now = datetime(2026, 12, 4, tzinfo=UTC)
+    result = VacancyRepository(connection).insert_new_batch(
+        uuid4(),
+        uuid4(),
+        "https://jobs.example/careers",
+        [vacancy(published_at="2026-10-29T00:00:00+00:00")],
+        now=now,
+    )
+    assert result.excluded_freshness == 1
+    assert result.inserted == result.skipped_existing == result.unknown_dates == 0
+    assert connection.calls == []

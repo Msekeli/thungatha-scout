@@ -14,7 +14,7 @@ def parse_source_date(value: str | datetime | None) -> datetime | None:
         return None
     if isinstance(value, datetime):
         parsed = value
-    else:
+    elif isinstance(value, str):
         text = value.strip()
         if not text:
             return None
@@ -22,7 +22,16 @@ def parse_source_date(value: str | datetime | None) -> datetime | None:
             parsed = datetime.fromisoformat(text)
         except ValueError:
             return None
+    else:
+        return None
     return parsed.replace(tzinfo=UTC) if parsed.tzinfo is None else parsed
+
+
+def effective_vacancy_date(
+    published_at: str | datetime | None,
+    source_updated_at: str | datetime | None,
+) -> datetime | None:
+    return parse_source_date(published_at) or parse_source_date(source_updated_at)
 
 
 def is_vacancy_fresh(
@@ -30,9 +39,7 @@ def is_vacancy_fresh(
     source_updated_at: str | datetime | None,
     now: datetime | None = None,
 ) -> bool:
-    effective_date = parse_source_date(published_at) or parse_source_date(
-        source_updated_at
-    )
+    effective_date = effective_vacancy_date(published_at, source_updated_at)
     if effective_date is None:
         return True
     current = parse_source_date(now or datetime.now(UTC)) or datetime.now(UTC)

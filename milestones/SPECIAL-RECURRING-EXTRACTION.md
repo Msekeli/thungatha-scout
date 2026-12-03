@@ -172,11 +172,18 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 
 ### REC-03 — Freshness and duplicate handling
 
+**Status:** Implemented; verification pending. Tests added but not executed.
+
 - Verify and test the existing 35-day admission policy.
 - Prefer valid `published_at`, then valid `source_updated_at`.
 - Admit exactly 35 days old; reject older dates.
 - Admit and classify unknown dates.
 - Skip existing source/job identities and distinguish inserted from skipped records.
+- Added explicit insertion result counts for inserted, skipped-existing, freshness-excluded and unknown-date inserts.
+
+**Implementation evidence:** The policy now exposes the effective parsed date and falls back from an unusable publication date to the source update date. The insert-only operation counts database conflicts as skipped-existing and never updates them. Unknown dates are counted only for newly inserted records. Added focused tests for the inclusive boundary, stale dates, publication-date precedence, invalid-date fallback, unknown dates, UTC normalization, freshness exclusion before SQL, and duplicate conflict accounting. No schema change was required.
+
+**Verification:** Tests and repository quality checks have not been run.
 
 **Acceptance:** Freshness boundaries, fallback dates, unknown dates and duplicate handling behave exactly as specified.
 
