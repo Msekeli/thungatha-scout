@@ -9,7 +9,12 @@ from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVac
 
 class VacancyChunkWriter:
     def __init__(
-        self, factory, source, source_id: UUID, run_id: UUID, chunk_size: int,
+        self,
+        factory,
+        source,
+        source_id: UUID,
+        run_id: UUID,
+        chunk_size: int,
         insert_only: bool = False,
     ):
         if chunk_size < 1:
@@ -42,8 +47,11 @@ class VacancyChunkWriter:
             repository = VacancyRepository(connection)
             if self.insert_only:
                 result = repository.insert_new_batch(
-                    self.source["employer_id"], self.source_id,
-                    self.source["source_url"], chunk, now=now,
+                    self.source["employer_id"],
+                    self.source_id,
+                    self.source["source_url"],
+                    chunk,
+                    now=now,
                 )
                 inserted, updated = result.inserted, 0
                 freshness_excluded = result.excluded_freshness
@@ -52,14 +60,15 @@ class VacancyChunkWriter:
                 self.unknown_dates += result.unknown_dates
             else:
                 freshness_excluded = sum(
-                    not is_vacancy_fresh(
-                        item.published_at, item.source_updated_at, now
-                    )
+                    not is_vacancy_fresh(item.published_at, item.source_updated_at, now)
                     for item in chunk
                 )
                 inserted, updated = repository.upsert_batch(
-                    self.source["employer_id"], self.source_id,
-                    self.source["source_url"], chunk, now=now,
+                    self.source["employer_id"],
+                    self.source_id,
+                    self.source["source_url"],
+                    chunk,
+                    now=now,
                 )
                 unchanged = len(chunk) - freshness_excluded - inserted - updated
             self.received += len(chunk)
@@ -68,6 +77,10 @@ class VacancyChunkWriter:
             self.excluded_freshness += freshness_excluded
             self.unchanged += unchanged
             ExtractionRunRepository(connection).update_progress(
-                self.run_id, self.received, self.inserted, self.updated,
-                self.unchanged, self.excluded_freshness,
+                self.run_id,
+                self.received,
+                self.inserted,
+                self.updated,
+                self.unchanged,
+                self.excluded_freshness,
             )

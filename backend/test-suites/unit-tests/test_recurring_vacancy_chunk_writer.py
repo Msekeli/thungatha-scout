@@ -20,10 +20,16 @@ class Connection:
 
 def vacancy(identifier):
     return NormalizedVacancy(
-        external_job_id=identifier, title="Engineer", description="Role",
-        location_text="Cape Town", department=None, office=None,
-        application_url="https://example.com/apply", published_at=None,
-        source_updated_at=None, raw_payload={"id": identifier},
+        external_job_id=identifier,
+        title="Engineer",
+        description="Role",
+        location_text="Cape Town",
+        department=None,
+        office=None,
+        application_url="https://example.com/apply",
+        published_at=None,
+        source_updated_at=None,
+        raw_payload={"id": identifier},
     )
 
 
@@ -37,7 +43,9 @@ def test_recurring_writer_uses_insert_only_and_tracks_duplicate_outcomes(monkeyp
         def insert_new_batch(self, *_args, **_kwargs):
             writes.append("insert-only")
             return SimpleNamespace(
-                inserted=1, skipped_existing=1, excluded_freshness=1,
+                inserted=1,
+                skipped_existing=1,
+                excluded_freshness=1,
                 unknown_dates=1,
             )
 
@@ -54,8 +62,12 @@ def test_recurring_writer_uses_insert_only_and_tracks_duplicate_outcomes(monkeyp
     monkeypatch.setattr(module, "VacancyRepository", Vacancies)
     monkeypatch.setattr(module, "ExtractionRunRepository", Runs)
     writer = module.VacancyChunkWriter(
-        Connection, {"employer_id": uuid4(), "source_url": "https://example.com"},
-        uuid4(), uuid4(), 10, insert_only=True,
+        Connection,
+        {"employer_id": uuid4(), "source_url": "https://example.com"},
+        uuid4(),
+        uuid4(),
+        10,
+        insert_only=True,
     )
 
     asyncio.run(writer.write([vacancy("one"), vacancy("two"), vacancy("three")]))
