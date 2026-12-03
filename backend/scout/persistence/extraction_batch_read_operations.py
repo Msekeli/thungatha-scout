@@ -51,7 +51,7 @@ class ExtractionBatchReadOperations:
             (batch_id, batch_id),
         ).fetchall()
 
-    def eligible_sources(self) -> list[dict]:
+    def list_registered_sources(self) -> list[dict]:
         return self._connection.execute(
             "SELECT s.id, s.adapter_key FROM employer_sources s "
             "JOIN employers e ON e.id = s.employer_id "
