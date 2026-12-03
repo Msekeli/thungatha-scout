@@ -22,11 +22,11 @@ Out of scope for the initial release: a public job-search frontend duplicating T
 - Company registration and source management are broad; vacancy-location relevance is evaluated per vacancy. Scout admin provides three vacancy location views: Cape Town, Western Cape and South Africa. Backend matching recognizes common location abbreviations and verified Cape Town suburbs; abbreviations are not shown in the UI. These admin filters do not independently change publication eligibility, which remains restricted to the separately configured publication geography.
 - Only companies deliberately added by the administrator are registered. Adding a company is the complete inclusion decision; no separate employer approval, identity verification, Cape Town presence confirmation, source verification, permission approval or activation is required.
 - A careers page may redirect to an ATS if the relationship to the company is evidenced.
-- ATS board discovery alone does not prove employer identity.
+
 - Employer discovery uses two complementary channels: broad careers-page discovery and a separately measured ATS-footprint discovery process. ATS discovery improves coverage but does not replace employer-first verification.
 - Initial ATS investigation priorities are Greenhouse, Workday, Lever, Breezy HR and Ashby. This is not a claim that all adapters are implemented or approved.
 - Measure unique employer candidates and registered employers separately from ATS board counts and vacancy counts; high job volume from one employer is not broad employer coverage.
-- Do not assume an ATS vendor exposes a public global customer directory. Discover board identifiers from multiple public footprints and third-party lead sources, then independently verify the employer relationship through its official website.
+- Do not assume an ATS vendor exposes a public global customer directory. Discover board identifiers from multiple public footprints and third-party lead sources.
 - Report search failure separately from a successful search returning no results.
 
 ## Organization classification
@@ -94,7 +94,7 @@ The initial registry is split into two files because adapter definitions and emp
 - `backend/registry/ats-adapter-registry.json` describes reusable adapter definitions: adapter key, implementation status, retrieval method, known capabilities, required configuration fields and adapter-level constraints.
 - `backend/registry/employer-source-registry.json` describes organizations and their recruitment sources: employer identity, organization classification, official careers entry point, source-to-employer mapping and adapter-specific configuration.
 
-The adapter registry must not contain employer-specific board identifiers or employer verification evidence. The employer/source registry must not become a copy of generic adapter capabilities. Adapter code should consume employer-specific configuration from the registry rather than hardcoding board slugs, tenants or site identifiers.
+The adapter registry must not contain employer-specific board identifiers or company details. The employer/source registry must not become a copy of generic adapter capabilities. Adapter code should consume employer-specific configuration from the registry rather than hardcoding board slugs, tenants or site identifiers.
 
 ### Technical evidence boundaries
 
@@ -361,7 +361,7 @@ The previous international-first ATS expansion order is superseded. Platform and
 - Use Scrapy for bounded public careers-page discovery, platform fingerprinting and generic public HTML/JSON extraction. Route known supported ATS sources to their existing adapters; do not duplicate their retrieval. Use Playwright only when network inspection shows browser execution is genuinely required and no suitable public endpoint is available.
 - Scrapy Cloud (Zyte) is a candidate execution environment via the GitHub Student Developer Pack. Verify the current offer, eligibility, usage limits and scheduling/retention before relying on it. Keep local execution and provider portability.
 - Crawlers use Scout's existing backend, PostgreSQL persistence, normalized vacancy contract, quality gates and publication ledger. No second database and no direct writes to Thungatha.
-- Preserve employer-first source verification, access restrictions, robots/terms, bounded concurrency, failure/completeness semantics and the current South African vacancy export rule.
+- Preserve company-first registration, access restrictions, robots/terms, bounded concurrency, failure/completeness semantics and the current South African vacancy export rule.
 - The detailed implementation is in `docs/CAREER-PAGE-CRAWLER-IMPLEMENTATION.md`; the active M4 roadmap is M4-SA in `IMPLEMENTATION-PLAN.md`.
 
 ## Decision record — Crawlee and dual-provider AI architecture (12 November 2026)
@@ -405,7 +405,7 @@ The user approved the next platform sequence: **Workable first, Workday second, 
 - Do not build a new integration around SAP's retiring legacy RSS/XML career-site response. Respect robots.txt, terms, access controls and rate limits; do not bypass login walls or CAPTCHAs.
 - All extracted records continue through the existing adapter contract and shared Scout persistence, normalization, deduplication, quality, lifecycle, exception and publication pipeline. No second database or direct Thungatha writes.
 
-The sequence prioritises measurable South African employer coverage and reusable retrieval over adapter count. Platform association, public access, source permission, vacancy completeness and production readiness remain separate claims requiring evidence.
+The sequence prioritises measurable South African employer coverage and reusable retrieval over adapter count. Platform association, public access, vacancy completeness and production readiness remain separate technical claims requiring evidence.
 
 ## Decision record — first deployment scope and Heroku hosting (15 November 2026)
 
@@ -472,7 +472,7 @@ This is an approved product direction. It does not claim that the integrations b
 - Cache repeatable enrichment by normalized input/content hash plus prompt and schema version. Bound input size, output tokens, timeout, concurrency and retries. Validate every structured response against a strict schema.
 - Preserve source text and provenance. AI may propose extracted or normalized values, but it must not invent evidence or silently overwrite source facts.
 - Deterministic code remains authoritative for URL handling, employer/source identity, deduplication, freshness, lifecycle transitions, hard quality gates, authorization, persistence and publication.
-- AI cannot approve a source, grant access permission, bypass a quality gate, determine vacancy expiry from an incomplete run, or publish a record by itself. Uncertain output must remain reviewable or fall back safely.
+- AI cannot bypass a quality gate, determine vacancy expiry from an incomplete run, or publish a record by itself. Uncertain output must remain reviewable or fall back safely.
 - Do not send unnecessary personal data from Thungatha CVs to providers. Minimize prompts and retain provider/model and validation metadata without logging secrets or unnecessary personal information.
 - Local development must remain possible with Ollama/Qwen. Hosted providers are enabled only through explicit server-side configuration. Secrets must never enter frontend bundles or source control.
 
