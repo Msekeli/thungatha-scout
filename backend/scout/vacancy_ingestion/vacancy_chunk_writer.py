@@ -5,19 +5,15 @@ from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
 from scout.persistence.vacancy_repository import VacancyRepository
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
-from scout.vacancy_ingestion.vacancy_chunk_writer_enrichment import (
-    VacancyChunkEnrichmentOperations,
-)
 
 
-class VacancyChunkWriter(VacancyChunkEnrichmentOperations):
+class VacancyChunkWriter:
     def __init__(self, factory, source, source_id: UUID, run_id: UUID, chunk_size: int):
         if chunk_size < 1:
             raise ValueError("Vacancy persistence chunk size must be positive.")
         self.factory, self.source = factory, source
         self.source_id, self.run_id, self.chunk_size = source_id, run_id, chunk_size
         self.seen_ids: set[str] = set()
-        self.initialize_enrichment()
         self.received = self.inserted = self.updated = self.duplicates = 0
         self.unchanged = self.excluded_freshness = 0
 
@@ -33,9 +29,7 @@ class VacancyChunkWriter(VacancyChunkEnrichmentOperations):
                 self.seen_ids.add(vacancy.external_job_id)
                 unique.append(vacancy)
         for offset in range(0, len(unique), self.chunk_size):
-            chunk = unique[offset : offset + self.chunk_size]
-            await self._persist(chunk)
-            await self._queue_enrichment(chunk)
+            await self._persist(unique[offset : offset + self.chunk_size])
 
     async def _persist(self, chunk: list[NormalizedVacancy]) -> None:
         now = datetime.now(UTC)
