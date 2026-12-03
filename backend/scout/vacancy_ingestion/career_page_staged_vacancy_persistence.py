@@ -73,7 +73,7 @@ async def persist_staged_crawl(
         return finish_staged_crawl(factory, run_id, outcome, writer, complete, detail)
     except Exception as error:  # noqa: BLE001
         await writer.finish()
-        return _finish_staged(
+        return finish_staged_crawl(
             factory,
             run_id,
             "partial",
