@@ -51,7 +51,9 @@ export function useEmployerSourceOperations({
           employer_careers_url: employer.website_url ?? null,
         });
         setSources((current) => [...current, created]);
-        onNotice(`${inspection?.detected_adapter ?? "Recruitment"} source registered and ready for extraction.`);
+        onNotice(
+          `${inspection?.detected_adapter ?? "Recruitment"} source registered and ready for extraction.`,
+        );
       }
       setEditingSourceId(null);
       setSourceUrl("");
