@@ -41,7 +41,10 @@ class FakeConnection:
                 {
                     "jobs_added": parameters[4],
                     "jobs_missing": parameters[5],
-                    "is_baseline": parameters[6],
+                    "jobs_unchanged": parameters[6],
+                    "jobs_excluded_freshness": parameters[7],
+                    "jobs_excluded_location": parameters[8],
+                    "is_baseline": parameters[9],
                 }
             )
         raise AssertionError(query)
@@ -54,6 +57,7 @@ def test_first_complete_run_is_baseline_not_crawler_growth():
     )
     assert run == {"jobs_added": 0, "jobs_missing": 0, "is_baseline": True}
     assert not connection.missing_query
+    assert run["jobs_unchanged"] == 0
 
 
 def test_later_complete_run_counts_additions_and_marks_missing_without_deleting():
