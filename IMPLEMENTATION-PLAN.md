@@ -38,7 +38,7 @@ Scout and Thungatha databases are isolated. Scout retains raw operational, rejec
 ## 4. Operating rules
 
 - Company/source onboarding is direct; manually adding the company is the inclusion decision.
-- After activation, scheduled extraction and publication operate unattended.
+- Every registered source is immediately included in manual extraction batches. Automated scheduling remains deferred until separately implemented and approved.
 - Auto-publication requires all configured hard quality gates to pass.
 - Missing application URL, insufficient content, uncertain location, unresolved duplicate, malformed data, suspicious content or low-confidence classification creates an exception.
 - Do not equate official ATS provenance with vacancy quality.
