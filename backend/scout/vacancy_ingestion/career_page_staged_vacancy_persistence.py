@@ -23,9 +23,11 @@ async def persist_staged_crawl(
     run_id: UUID,
     result: CareerPageCrawlResult,
 ) -> dict[str, Any]:
-    complete = result.complete and not result.failed_urls and not result.skipped_urls
-    complete = complete and all(
-        page.outcome == "success" for page in result.observations
+    complete = (
+        result.complete
+        and not result.failed_urls
+        and not result.skipped_urls
+        and all(page.outcome == "success" for page in result.observations)
     )
     writer = VacancyChunkWriter(
         factory,
@@ -60,9 +62,10 @@ async def persist_staged_crawl(
         await writer.finish()
         complete = complete and not missing_location and writer.duplicates == 0
         outcome = ("success" if writer.received else "empty") if complete else "partial"
-        detail = result.detail
-        if not complete and not detail:
-            detail = "Crawl was partial or included vacancies without a location."
+        detail = result.detail or (
+            "Crawl was partial or included vacancies without a location."
+            if not complete else None
+        )
         return _finish_staged(factory, run_id, outcome, writer, complete, detail)
     except Exception as error:  # noqa: BLE001
         await writer.finish()
