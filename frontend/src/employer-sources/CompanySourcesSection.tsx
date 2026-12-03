@@ -17,6 +17,7 @@ type Props = {
   onInspect: () => void;
   onSaveSource: (event: FormEvent<HTMLFormElement>) => void;
   onCancelEdit: () => void;
+  onActivateSource: (source: EmployerSource) => void;
 };
 
 export function CompanySourcesSection(props: Props) {
@@ -45,6 +46,7 @@ export function CompanySourcesSection(props: Props) {
               key={source.id}
               source={source}
               saving={props.saving}
+              onActivate={props.onActivateSource}
               onEdit={(item) => {
                 setAddingSource(false);
                 props.onEditSource(item);
