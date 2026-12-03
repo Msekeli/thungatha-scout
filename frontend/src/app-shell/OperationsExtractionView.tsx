@@ -17,8 +17,8 @@ type Props = {
   onPauseBatch: () => void;
   onResumeBatch: () => void;
   onCancelBatch: () => void;
-  detail: "sources" | "log" | "summary";
-  onDetailChange: (value: "sources" | "log" | "summary") => void;
+  detail: "sources" | "log";
+  onDetailChange: (value: "sources" | "log") => void;
   search: string;
   onSearchChange: (value: string) => void;
   status: string;
