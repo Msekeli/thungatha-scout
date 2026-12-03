@@ -49,7 +49,6 @@ class VacancyChunkWriter(VacancyChunkEnrichmentOperations):
                 self.source_id,
                 self.source["source_url"],
                 chunk,
-                cleanup_expired=False,
                 now=now,
             )
             self.received += len(chunk)
@@ -65,7 +64,3 @@ class VacancyChunkWriter(VacancyChunkEnrichmentOperations):
                 self.unchanged,
                 self.excluded_freshness,
             )
-
-    def cleanup_after_complete_inventory(self) -> None:
-        with self.factory() as connection, connection.transaction():
-            VacancyRepository(connection).delete_expired_vacancies(self.source_id)
