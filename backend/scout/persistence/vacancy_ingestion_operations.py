@@ -6,12 +6,12 @@ from uuid import UUID
 from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
 from scout.persistence.vacancy_persistence_mapper import map_normalized_vacancy
 from scout.persistence.vacancy_retention_operations import VacancyRetentionOperations
-from scout.persistence.vacancy_description_operations import VacancyDescriptionOperations
+from scout.persistence.vacancy_description_operations import DescriptionOperations
 from scout.vacancies.geography import is_south_african_location
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 
-class VacancyIngestionOperations(VacancyRetentionOperations, VacancyDescriptionOperations):
+class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperations):
     def upsert_batch(
         self,
         employer_id: UUID,
@@ -50,7 +50,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations, VacancyDescriptionO
                     %(employer_id)s, %(source_id)s, %(external_job_id)s,
                     %(title)s, %(description)s, %(location_text)s, %(department)s,
                     %(office)s, %(source_url)s, %(application_url)s,
-                    %(published_at)s,%(source_updated_at)s,%(raw_payload)s,%(fingerprint)s
+                    %(published_at)s,%(source_updated_at)s,%(raw_payload)s,\n                    %(fingerprint)s
                 )
                 ON CONFLICT (source_id, external_job_id) DO UPDATE SET
                     title = EXCLUDED.title, description = EXCLUDED.description,
