@@ -14,6 +14,7 @@ def safe_exception_detail(error: Exception, limit: int = 1000) -> str:
     detail = _SECRET_QUERY.sub(r"\1[REDACTED]", detail)
     return f"{type(error).__name__}: {detail}"[:limit]
 
+
 import logging
 import traceback
 from uuid import UUID

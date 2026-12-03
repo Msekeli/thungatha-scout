@@ -9,7 +9,9 @@ from scout.vacancy_ingestion.extraction_batch_scheduler import BatchSourceSchedu
 from scout.vacancy_ingestion.extraction_batch_worker_persistence import (
     ExtractionBatchWorkerPersistence,
 )
-from scout.vacancy_ingestion.extraction_error_diagnostics import log_batch_source_failure
+from scout.vacancy_ingestion.extraction_error_diagnostics import (
+    log_batch_source_failure,
+)
 from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 
 
