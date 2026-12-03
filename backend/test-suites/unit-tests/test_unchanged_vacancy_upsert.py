@@ -5,6 +5,8 @@ from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVac
 
 
 class Cursor:
+    rowcount = 0
+
     def fetchone(self):
         return None
 
