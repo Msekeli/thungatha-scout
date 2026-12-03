@@ -17,7 +17,6 @@ type Props = {
   onInspect: () => void;
   onSaveSource: (event: FormEvent<HTMLFormElement>) => void;
   onCancelEdit: () => void;
-  onActivateSource: (source: EmployerSource) => void;
 };
 
 export function CompanySourcesSection(props: Props) {
@@ -30,8 +29,7 @@ export function CompanySourcesSection(props: Props) {
         <div>
           <h4 className="text-sm font-semibold text-foreground">Recruitment sources</h4>
           <p className="mt-1 text-xs text-muted-foreground">
-            Register or edit a source. After its first complete successful retrieval, activate it to
-            include it in batch runs.
+            Registered sources are included in extraction runs automatically.
           </p>
         </div>
         {!formVisible && (
@@ -47,7 +45,6 @@ export function CompanySourcesSection(props: Props) {
               key={source.id}
               source={source}
               saving={props.saving}
-              onActivate={props.onActivateSource}
               onEdit={(item) => {
                 setAddingSource(false);
                 props.onEditSource(item);
