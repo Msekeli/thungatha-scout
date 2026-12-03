@@ -4,7 +4,7 @@ Thungatha Scout is an unattended employer-sourced vacancy ingestion and publishi
 
 ## Product workflow
 
-The administrator mainly adds employers by pasting official careers/ATS URLs and confirming employer identity and source ownership. Scout then automatically retrieves, normalises, validates, deduplicates and publishes qualifying vacancies. Uncertain or incomplete records go to an exception-review queue; routine vacancy-by-vacancy approval is not required.
+The administrator manually adds companies already chosen for inclusion and registers their official careers/ATS URLs. Adding a company is the complete inclusion decision; every registered source is immediately included in extraction batches. Scout then automatically retrieves, normalises, validates, deduplicates and publishes qualifying vacancies. Uncertain or incomplete records go to an exception-review queue; routine vacancy-by-vacancy approval is not required.
 
 Greenhouse remains the proven reference adapter. South African careers-page crawling and platform investigation now determine adapter priorities. Vacancy export scope: South Africa only; employers remain visible even when they have no qualifying vacancies. Scout is a private admin/operations system, not a public job-search frontend.
 
