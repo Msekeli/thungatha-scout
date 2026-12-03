@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from uuid import UUID
 
 from scout.persistence.database_connection import get_database_connection
@@ -9,7 +10,10 @@ from scout.vacancy_ingestion.extraction_batch_scheduler import BatchSourceSchedu
 from scout.vacancy_ingestion.extraction_batch_worker_persistence import (
     ExtractionBatchWorkerPersistence,
 )
+from scout.vacancy_ingestion.extraction_error_diagnostics import safe_exception_detail
 from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
+
+logger = logging.getLogger(__name__)
 
 
 class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
@@ -48,18 +52,27 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
         try:
             await SourceExtractionService().extract_source(source_id, batch_id)
         except Exception as error:  # noqa: BLE001
+            detail = safe_exception_detail(error)
+            logger.error(
+                "Batch source extraction failed: batch_id=%s source_id=%s "
+                "adapter_key=%s error=%s",
+                batch_id,
+                source_id,
+                source.get("adapter_key", "unknown"),
+                detail,
+                exc_info=(type(error), RuntimeError(detail), error.__traceback__),
+            )
             with get_database_connection() as connection, connection.transaction():
                 runs = ExtractionRunRepository(connection)
                 run_id = runs.create(source_id, batch_id)
-                outcome = "transient_failure"
                 runs.finish(
                     run_id,
-                    outcome,
+                    "transient_failure",
                     0,
                     0,
                     0,
                     False,
-                    f"Batch source failed ({type(error).__name__}).",
+                    f"Batch source failed: {detail}",
                 )
         self._write("record_source", batch_id)
 
