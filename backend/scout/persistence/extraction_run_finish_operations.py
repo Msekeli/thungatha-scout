@@ -14,6 +14,7 @@ class ExtractionRunFinishOperations:
         detail: str | None,
         unchanged: int = 0,
         excluded_freshness: int = 0,
+        reconcile_missing: bool = True,
     ) -> dict[str, Any]:
         run = self._connection.execute(
             "SELECT source_id, started_at, batch_id FROM extraction_runs "
@@ -30,8 +31,7 @@ class ExtractionRunFinishOperations:
         )
         if complete and outcome in ("success", "empty") and batch_state != "running":
             complete, detail = (
-                False,
-                detail or "Batch stop requested; reconciliation deferred.",
+                False, detail or "Batch stop requested; reconciliation deferred."
             )
         successful = complete and outcome in ("success", "empty")
         previous = self._connection.execute(
@@ -44,7 +44,7 @@ class ExtractionRunFinishOperations:
         ).fetchone()["exists"]
         baseline = successful and not previous
         missing = 0
-        if successful and previous:
+        if successful and previous and reconcile_missing:
             rows = self._connection.execute(
                 "UPDATE vacancies SET status = 'possibly_expired', updated_at = NOW() "
                 "WHERE source_id = %s AND status = 'active' AND archived_at IS NULL "
@@ -60,18 +60,8 @@ class ExtractionRunFinishOperations:
             "jobs_excluded_freshness = %s, "
             "is_baseline = %s, complete = %s, detail = %s WHERE id = %s RETURNING *",
             (
-                outcome,
-                received,
-                inserted,
-                updated,
-                added,
-                missing,
-                unchanged,
-                excluded_freshness,
-                baseline,
-                complete,
-                detail,
-                run_id,
+                outcome, received, inserted, updated, added, missing, unchanged,
+                excluded_freshness, baseline, complete, detail, run_id,
             ),
         ).fetchone()
         result.pop("jobs_excluded_location", None)
