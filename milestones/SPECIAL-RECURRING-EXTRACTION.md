@@ -2,7 +2,7 @@
 
 **Identifier:** SPECIAL-RECURRING-EXTRACTION  
 **Priority:** Immediate — current implementation focus on `dev`  
-**Status:** Proposed for review  
+**Status:** In review — implementation in progress  
 **Decision date:** 4 December 2026  
 **Scope:** Recurring extraction for companies and sources already registered in Scout
 
@@ -109,49 +109,119 @@ The previous code investigation identified the following issues. Re-check them a
 
 1. The current vacancy upsert path updates existing records on identity conflict and therefore does not meet the insertion-only requirement.
 2. The extraction-run finish path performs `possibly_expired` reconciliation and therefore must not be used unchanged by recurring extraction.
-3. The vacancy INSERT path appeared to omit the required `source_url` column even though the schema defines it as non-null. Verify the current mapper, SQL and migration before changing persistence.
-4. The generic career-page staging path appeared to import a missing `extraction_source_eligibility` module/definition. Verify this separately; do not broaden this milestone into onboarding/crawler repair.
-5. The batch progress path may count intentionally incomplete delegated generic-page runs as failures. Verify before changing progress semantics.
+3. Verified: the vacancy INSERT column list includes `source_url`, but its VALUES list omits the `%(source_url)s` parameter even though the mapper supplies it and migration 0002 defines the column as NOT NULL. Correct this focused SQL mismatch.
+4. Verified: the generic career-page stager imports `extraction_source_eligibility`, which is absent from the current dev tree. Document only; do not broaden this milestone into onboarding/crawler repair.
+5. Verified: batch progress counts non-complete delegated generic-page runs as failed. Review in REC-05/REC-06; do not change generic-page behavior in REC-02.
 6. A legacy chunk-persistence module appeared unused and incompatible with the current upsert signature; do not reuse it without a complete reference and contract audit.
+
+## REC-01 audit findings (4 December 2026)
+
+**Audited remote baseline:** `dev` at `f3510fef6a0f1fde98c81e1763a6274fbb0207fa`. The remote repository was inspected; local uncommitted working-tree changes are not visible through the GitHub connection.
+
+### Verified configured-ATS execution flow
+
+1. `ExtractionBatchWorker._extract` invokes `SourceExtractionService.extract_source(source_id, batch_id)`.
+2. `execute_source_extraction` loads the registered source through `EmployerSourceRepository` and `get_source_for_extraction`.
+3. It selects the adapter factory using the persisted `adapter_key`, passes the stored `adapter_config` to `retrieve_adapter_stream`, and streams normalized vacancies to `VacancyChunkWriter`.
+4. The onboarding endpoint `POST /sources/{source_id}/extract` invokes the same service without a batch ID. The existing frontend onboarding import uses that endpoint. This provides a clear boundary for adding recurring-only persistence behavior later without changing the direct onboarding path.
+
+### Verified persistence and policy findings
+
+- `VacancyChunkWriter` currently calls `VacancyRepository.upsert_batch`.
+- `VacancyIngestionOperations.upsert_batch` updates existing content and metadata on conflict; when the conflict produces no returned row, it also executes a follow-up UPDATE. It is not safe for recurring insertion-only use.
+- The INSERT column list includes `source_url`, but the VALUES list omits `%(source_url)s`. The mapper already supplies the value, and migration `0002-create-vacancies-and-extraction-runs.sql` defines `vacancies.source_url` as NOT NULL. This is a verified static SQL mismatch; no database operation was run.
+- Migration 0002 enforces UNIQUE `(source_id, external_job_id)`, which is the required final duplicate guard.
+- The existing freshness policy already prefers a valid `published_at`, falls back to `source_updated_at`, admits unknown dates, and uses an inclusive 35-day boundary. REC-03 must verify and test this behavior rather than replace it.
+- `ExtractionRunFinishOperations.finish` performs `possibly_expired` reconciliation after a complete successful run. This remains a REC-05 blocker and is not changed in REC-02.
+
+### Generic career-page boundary and limitations
+
+- Registered `career_page` sources take a separate crawler/staging path; they are not treated as configured ATS sources.
+- The current career-page stager imports `scout.vacancy_ingestion.extraction_source_eligibility`, but that module is absent from the inspected `dev` tree. This is a verified repository inconsistency. It is documented only; this checkpoint does not repair or alter career-page onboarding/crawling.
+- The delegated registered-source path records a successful but incomplete run. Batch progress currently counts any non-complete, non-running outcome as failed. This progress mismatch is verified statically and remains for REC-05/REC-06 review.
+- The legacy `source_extraction_chunk_persistence.py` path performs upsert, enrichment and deletion; it is not used by the active `SourceExtractionService` call path inspected here and will not be reused.
+
+### REC-01 outcome
+
+The configured ATS retrieval and onboarding boundaries are identified. The smallest REC-02 change is to add a separate insertion-only repository operation, preserve the existing upsert method for the direct onboarding path, correct the shared INSERT parameter mismatch, and add focused persistence tests. No tests, builds, migrations or database operations were run.
 
 ## Implementation checkpoints
 
-### REC-01 — Current-state verification and execution boundary
+### REC-01 — Current-state audit
 
-- Re-read repository instructions and this milestone.
-- Inspect the current `dev` working tree, active extraction call graph, adapters, persistence SQL/schema, run finalisation and progress contracts.
-- Confirm the exact safe reuse path for configured ATS sources.
-- Identify any onboarding-shared function that cannot safely be reused without separating responsibilities.
-- Record the smallest file-level change plan before editing.
+**Status:** Audit completed; findings recorded above.
 
-### REC-02 — Insertion-only persistence
+- Verify the remote `dev` execution path, source lookup, adapter selection, retrieval, normalization, persistence and finalization.
+- Identify safe onboarding reuse and operations that recurring extraction must bypass.
+- Record verified schema/persistence defects and generic career-page limitations.
+- Produce the smallest file-level plan before code changes.
 
-- Add a persistence operation that inserts new source/job identities without updating existing records on conflict.
-- Preserve the database uniqueness constraint as the final duplicate guard.
-- Resolve any verified schema/INSERT mismatch, including `source_url`, with focused tests.
-- Ensure chunk retries and concurrent source work remain idempotent.
+**Acceptance:** Verified execution flow and file-level implementation plan; no code changes in this checkpoint.
 
-### REC-03 — Recurring extraction execution
+### REC-02 — Persistence correction
 
-- Route the recurring batch path through known registered source configuration and the existing adapter retrieval implementation.
-- Reuse normalisation, validation and freshness components.
-- Avoid onboarding discovery and platform re-identification for known configured ATS sources.
-- Keep generic career-page behaviour unchanged unless a separate, explicitly reviewed decision is made.
+**Status:** Implemented; verification pending.
 
-### REC-04 — Extraction finalisation and reporting
+- Add a separate insertion-only persistence operation using `(source_id, external_job_id)`.
+- Preserve the database uniqueness constraint and use `ON CONFLICT DO NOTHING`; never update an existing vacancy.
+- Correct the verified `source_url` INSERT parameter mismatch.
+- Keep the existing upsert operation available for the direct onboarding/initial-extraction path.
+- Add focused tests for insert, duplicate conflict and source URL parameter mapping.
 
-- Separate extraction outcome finalisation from vacancy lifecycle reconciliation.
-- Ensure recurring extraction cannot update, expire, archive or delete existing vacancies.
-- Report inserted, skipped-existing, rejected-by-freshness and source/run failure outcomes accurately using the existing contracts where possible.
-- Keep source failures isolated and progress durable.
+**Acceptance:** Repeated insertion attempts cannot mutate an existing vacancy; inserts include the required source URL; focused tests are added. Execution of tests remains subject to authorization.
 
-### REC-05 — Review and acceptance
+### REC-03 — Freshness and duplicate handling
 
-- Review the complete diff for scope creep and onboarding regressions.
-- Run focused tests for insertion-only behavior, freshness boundaries, duplicate conflicts, source failures, partial runs and finalisation.
-- Run required repository quality gates.
-- Record exact commands and observed results.
-- Leave the milestone In review until the user explicitly accepts it.
+- Verify and test the existing 35-day admission policy.
+- Prefer valid `published_at`, then valid `source_updated_at`.
+- Admit exactly 35 days old; reject older dates.
+- Admit and classify unknown dates.
+- Skip existing source/job identities and distinguish inserted from skipped records.
+
+**Acceptance:** Freshness boundaries, fallback dates, unknown dates and duplicate handling behave exactly as specified.
+
+### REC-04 — Recurring execution path
+
+- Load registered employers and their persisted source configuration.
+- Use the saved adapter identity and existing adapter factory/retrieval implementation.
+- Reuse normalization and extraction contracts.
+- Avoid URL discovery, platform detection and source registration for known ATS sources.
+- Connect the recurring ATS path to insertion-only persistence in bounded batches.
+- Keep the generic career-page path unchanged; document any unsupported or unsafe recurring behavior rather than silently changing its onboarding/crawling flow.
+
+**Acceptance:** Configured ATS recurring extraction uses saved configuration without restarting onboarding.
+
+### REC-05 — Run finalisation and progress
+
+- Separate extraction outcome finalisation from `possibly_expired` lifecycle reconciliation.
+- Preserve source-level and batch-level progress.
+- Report successful, empty, partial and failed outcomes accurately.
+- Report inserted, skipped-existing and freshness-rejected counts where supported.
+- Ensure finalisation cannot expire, archive or delete existing vacancies.
+
+**Acceptance:** Completing recurring extraction cannot mutate existing vacancies through finalisation or lifecycle reconciliation.
+
+### REC-06 — Failure handling and performance
+
+- Review request timeouts and bounded retries.
+- Review global and adapter-specific concurrency.
+- Keep pagination and persistence batches bounded.
+- Isolate independent source failures.
+- Preserve committed batches after interruption and ensure retries do not duplicate inserts.
+
+**Acceptance:** A slow or failing source does not unnecessarily prevent independent sources from completing.
+
+### REC-07 — Regression testing and acceptance
+
+- Test insertion-only persistence and duplicate conflicts.
+- Test freshness boundaries, unknown dates and changed content for existing identities.
+- Test successful empty, partial, failed and interrupted runs.
+- Test finalisation and source-level progress.
+- Verify onboarding and initial extraction remain unchanged.
+- Run required repository quality gates and record exact commands/results.
+- Review the complete Git diff for scope creep.
+
+**Acceptance:** Agreed behaviors are verified, limitations are documented, and the milestone remains In review until explicit user acceptance.
 
 ## Working constraints
 

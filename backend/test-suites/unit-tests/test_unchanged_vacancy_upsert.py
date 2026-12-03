@@ -34,13 +34,19 @@ def test_unchanged_conflict_only_refreshes_seen_metadata():
         source_updated_at=None,
         raw_payload={"id": "same"},
     )
+    source_url = "https://example.com"
     VacancyRepository(connection).upsert_batch(
-        uuid4(), uuid4(), "https://example.com", [vacancy]
+        uuid4(), uuid4(), source_url, [vacancy]
     )
     insert = next(
         query for query, _ in connection.calls if "INSERT INTO vacancies" in query
     )
     assert "IS DISTINCT FROM" in insert
+    parameters = next(
+        values for query, values in connection.calls if "INSERT INTO vacancies" in query
+    )
+    assert "%(source_url)s" in insert
+    assert parameters["source_url"] == source_url
     assert any(
         "UPDATE vacancies SET raw_payload" in query for query, _ in connection.calls
     )
