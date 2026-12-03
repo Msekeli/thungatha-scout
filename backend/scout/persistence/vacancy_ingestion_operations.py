@@ -18,7 +18,6 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
         source_id: UUID,
         source_url: str,
         vacancies: list[NormalizedVacancy],
-        cleanup_expired: bool = True,
         now: datetime | None = None,
     ) -> tuple[int, int]:
         inserted = updated = 0
@@ -45,9 +44,8 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
                 VALUES (
                     %(employer_id)s, %(source_id)s, %(external_job_id)s,
                     %(title)s, %(description)s, %(location_text)s, %(department)s,
-                    %(office)s, %(source_url)s, %(application_url)s,
-                    %(published_at)s,%(source_updated_at)s,%(raw_payload)s,
-                    %(fingerprint)s
+                    %(office)s, %(application_url)s, %(published_at)s,
+                    %(source_updated_at)s, %(raw_payload)s, %(fingerprint)s
                 )
                 ON CONFLICT (source_id, external_job_id) DO UPDATE SET
                     title = EXCLUDED.title, description = EXCLUDED.description,
@@ -91,6 +89,4 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
                 inserted += 1
             else:
                 updated += 1
-        if cleanup_expired:
-            self.delete_expired_vacancies(source_id)
         return inserted, updated
