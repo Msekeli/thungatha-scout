@@ -6,12 +6,12 @@ from uuid import UUID
 from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
 from scout.persistence.vacancy_persistence_mapper import map_normalized_vacancy
 from scout.persistence.vacancy_retention_operations import VacancyRetentionOperations
-from scout.persistence.vacancy_description_persistence_operations import VacancyDescriptionPersistenceOperations
+from scout.persistence.vacancy_description_operations import VacancyDescriptionOperations
 from scout.vacancies.geography import is_south_african_location
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 
-class VacancyIngestionOperations(VacancyRetentionOperations, VacancyDescriptionPersistenceOperations):
+class VacancyIngestionOperations(VacancyRetentionOperations, VacancyDescriptionOperations):
     def upsert_batch(
         self,
         employer_id: UUID,
