@@ -98,7 +98,8 @@ export function IngestionOperationsPanel(props: Props) {
             </Button>
           </div>
           <ExtractionBatchControls
-            batch={batch}
+            batch={activeBatch}
+            sourceCount={sources.length}
             actionPending={batchActionPending}
             onPause={onPauseBatch}
             onResume={onResumeBatch}
@@ -143,12 +144,13 @@ export function IngestionOperationsPanel(props: Props) {
             <div className="min-h-0 flex-1 overflow-y-auto">
               {detail === "sources" && (
                 <ExtractionBatchSourceProgress
-                  sources={batch?.source_progress ?? []}
+                  sources={activeBatch?.source_progress ?? []}
                   search={search}
                   status={status}
                 />
               )}
-              {detail === "sources" && !activeBatch && <div className="flex h-full min-h-40 flex-col items-center justify-center px-6 text-center"><p className="font-medium">No active extraction</p><p className="mt-1 text-sm text-muted-foreground">Company activity will appear here when you start a run. Previous runs are available in Run History.</p></div>}\n              {detail === "log" && (
+              {detail === "sources" && !activeBatch && <div className="flex h-full min-h-40 flex-col items-center justify-center px-6 text-center"><p className="font-medium">No active extraction</p><p className="mt-1 text-sm text-muted-foreground">Company activity will appear here when you start a run. Previous runs are available in Run History.</p></div>}
+              {detail === "log" && (
                 <RecentRetrievalsPanel employers={employers} sources={sources} runs={runs} />
               )}
               {detail === "summary" && (
