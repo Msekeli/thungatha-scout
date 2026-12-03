@@ -78,10 +78,11 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
             ).fetchone()
             if row is None:
                 self._connection.execute(
-                    "UPDATE vacancies SET last_seen_at = NOW(), last_checked_at = NOW(), "
-                    "status = 'active', archived_at = NULL, archived_reason = NULL "
+                    "UPDATE vacancies SET raw_payload = %s, content_fingerprint = %s, "
+                    "last_seen_at = NOW(), last_checked_at = NOW(), status = 'active', "
+                    "archived_at = NULL, archived_reason = NULL "
                     "WHERE source_id = %s AND external_job_id = %s",
-                    (source_id, vacancy.external_job_id),
+                    (values["raw_payload"], fingerprint, source_id, vacancy.external_job_id),
                 )
             elif row["inserted"]:
                 inserted += 1
