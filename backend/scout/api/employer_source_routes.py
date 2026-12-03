@@ -13,6 +13,7 @@ from scout.employer_sources.employer_source_update_service import (
     EmployerSourceUpdateService,
 )
 from scout.employers.employer_contracts import EmployerSourceCreate
+from scout.employers.employer_source_activation_contract import EmployerSourceActivation
 from scout.employers.employer_service import EmployerService
 from scout.vacancy_ingestion.adapter_registry import (
     RegistryValidationError,
@@ -65,6 +66,23 @@ def update_employer_source(
         raise HTTPException(
             status_code=409, detail="That source URL is already registered."
         ) from exception
+    if source is None:
+        raise HTTPException(status_code=404, detail="Employer source not found.")
+    return source
+
+
+@router.post("/{employer_id}/sources/{source_id}/activate")
+def activate_employer_source(
+    employer_id: UUID,
+    source_id: UUID,
+    payload: EmployerSourceActivation,
+    service: EmployerService = Depends(get_employer_service),
+) -> dict[str, Any]:
+    try:
+        evidence_note = payload.require_all_confirmations()
+        source = service.activate_source(employer_id, source_id, evidence_note)
+    except ValueError as exception:
+        raise HTTPException(status_code=422, detail=str(exception)) from exception
     if source is None:
         raise HTTPException(status_code=404, detail="Employer source not found.")
     return source
