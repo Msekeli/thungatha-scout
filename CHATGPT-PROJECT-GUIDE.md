@@ -36,7 +36,7 @@ V1 scope: Cape Town initial vacancy relevance; Greenhouse reference adapter; exi
 6. Deterministic code normalises, fingerprints, deduplicates and evaluates vacancies.
 7. Gate-passing vacancies publish automatically and idempotently to Thungatha.
 8. Hard failures are suppressed with a reason. Uncertain/incomplete cases enter an exception queue.
-9. Admin can inspect exceptions, reject/unpublish, correct permitted fields, retry, pause/resume sources and archive records.
+9. Admin can inspect exceptions, correct permitted vacancy fields, retry extraction and delete a company.
 
 An official ATS is provenance, not a guarantee of vacancy quality. A vacancy must have a meaningful title/description, credible South African location or explicit South Africa remote eligibility, usable application destination, stable identity, valid content and no unresolved high-confidence duplicate. Unknown location is not automatically Cape Town. Failed/partial extraction never expires jobs.
 
