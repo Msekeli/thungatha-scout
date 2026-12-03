@@ -41,7 +41,7 @@ export function CompanyRetrievalRow({ employer, sources, runs }: Props) {
   const received = latest.reduce((sum, run) => sum + run.jobs_received, 0);
   const added = latest.reduce((sum, run) => sum + run.jobs_inserted, 0);
   const updated = latest.reduce((sum, run) => sum + run.jobs_updated, 0);
-  const unchanged = Math.max(0, received - added - updated);
+  const unchanged = latest.reduce((sum, run) => sum + (run.jobs_unchanged ?? 0), 0);
   const failed = latest.some((run) => failedOutcomes.includes(run.outcome));
   const blocked = !failed && latest.some((run) => blockedOutcomes.includes(run.outcome));
   const partial = !failed && !blocked && latest.some((run) => !goodRun(run));
