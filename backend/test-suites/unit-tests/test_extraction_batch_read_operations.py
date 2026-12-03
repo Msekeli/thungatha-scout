@@ -75,6 +75,7 @@ def test_batch_includes_all_registered_sources_without_review_gates():
     assert "permission_status" not in connection.query
     assert "ORDER BY e.name" in connection.query
 
+
 def test_recent_batches_are_ordered_by_creation_time_and_limited():
     rows = [{"id": uuid4(), "state": "succeeded"}]
     connection = ProgressConnection(rows)

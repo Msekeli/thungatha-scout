@@ -91,7 +91,9 @@ export function IngestionOperationsPanel(props: Props) {
         <Badge variant="outline">History</Badge> Historical totals are separate from the live run
         above and use the loaded run history.
       </div>
-      <ExtractionBatchReportHistory refreshKey={`${batch?.id ?? "none"}:${batch?.state ?? "none"}`} />
+      <ExtractionBatchReportHistory
+        refreshKey={`${batch?.id ?? "none"}:${batch?.state ?? "none"}`}
+      />
       <SourceStatusPanel employers={employers} sources={sources} runs={runs} />
     </section>
   );
