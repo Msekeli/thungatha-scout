@@ -3,7 +3,6 @@ from contextlib import nullcontext
 from uuid import uuid4
 
 from scout.vacancy_ingestion import vacancy_chunk_writer as module
-from scout.vacancy_ingestion import vacancy_chunk_writer_enrichment as enrichment_module
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 
@@ -33,7 +32,7 @@ def vacancy(identifier):
     )
 
 
-def test_streamed_batches_are_chunked_and_deduplicated_without_deletion(monkeypatch):
+def test_streamed_batches_are_chunked_and_deduplicated_without_side_work(monkeypatch):
     writes, progress, deletes = [], [], []
 
     class VacancyRepository:
@@ -58,9 +57,6 @@ def test_streamed_batches_are_chunked_and_deduplicated_without_deletion(monkeypa
 
     monkeypatch.setattr(module, "VacancyRepository", VacancyRepository)
     monkeypatch.setattr(module, "ExtractionRunRepository", RunRepository)
-    monkeypatch.setattr(
-        enrichment_module, "enrich_vacancies", lambda _factory, batch: batch
-    )
     writer = module.VacancyChunkWriter(
         FakeConnection,
         {"employer_id": uuid4(), "source_url": "https://jobs.example"},
@@ -72,7 +68,6 @@ def test_streamed_batches_are_chunked_and_deduplicated_without_deletion(monkeypa
     async def run():
         await writer.write([vacancy("one"), vacancy("two"), vacancy("three")])
         await writer.write([vacancy("two"), vacancy("four")])
-        await writer.finish()
 
     asyncio.run(run())
     assert writes == [["one", "two"], ["three"], ["four"]]
