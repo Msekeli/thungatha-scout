@@ -22,7 +22,7 @@ def vacancy(identifier, location="Cape Town"):
     return NormalizedVacancy(
         external_job_id=identifier, title="Engineer", description="Role",
         location_text=location, department=None, office=None,
-        application_url="https://example.com/apply", published_at=None,
+        application_url="https://example.com/apply", published_at=identifier,
         source_updated_at=None, raw_payload={"id": identifier},
     )
 
@@ -44,7 +44,7 @@ def test_writer_separates_unchanged_and_excluded_outcomes(monkeypatch):
 
     monkeypatch.setattr(writer_module, "VacancyRepository", Vacancies)
     monkeypatch.setattr(writer_module, "ExtractionRunRepository", Runs)
-    monkeypatch.setattr(writer_module, "is_vacancy_fresh", lambda item, *_: item != "old")
+    monkeypatch.setattr(writer_module, "is_vacancy_fresh", lambda published, *_: published != "old")
     monkeypatch.setattr(writer_module, "is_south_african_location", lambda value: value != "Outside")
     monkeypatch.setattr(enrichment_module, "enrich_vacancies", lambda _factory, items: items)
     writer = writer_module.VacancyChunkWriter(
