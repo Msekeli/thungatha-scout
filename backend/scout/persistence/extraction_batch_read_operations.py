@@ -55,7 +55,5 @@ class ExtractionBatchReadOperations:
         return self._connection.execute(
             "SELECT s.id, s.adapter_key FROM employer_sources s "
             "JOIN employers e ON e.id = s.employer_id "
-            "WHERE e.status = 'approved' AND s.status = 'verified' "
-            "AND s.permission_status = 'allowed' "
             "ORDER BY e.name, s.created_at, s.id"
         ).fetchall()
