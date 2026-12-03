@@ -46,15 +46,13 @@ Never copy raw ATS payloads, rejected records, unresolved records or full extrac
 
 ## 4. Employer onboarding
 
-1. Admin pastes an official careers/ATS URL.
-2. Backend normalises and validates the URL and detects one of the configured registry adapters (Greenhouse, Workday, Lever, Breezy HR or Ashby).
-3. If detection is uncertain, admin can choose/override a platform whose adapter has passed verification.
-4. Adapter inspects the source and returns metadata, identifiers, test outcome and sample vacancies.
-5. Admin confirms employer identity, Cape Town evidence and the official source relationship; uncertain metadata requires manual confirmation.
-6. Backend registers employer/source idempotently.
-7. Source is activated only after required verification and a meaningful retrieval test.
+1. Admin manually adds a company and supplies its official careers/ATS URL.
+2. Backend normalises the URL and detects a configured registry adapter.
+3. If detection is uncertain, admin can choose or override the platform.
+4. Adapter inspection returns metadata, identifiers, test outcome and sample vacancies.
+5. Backend registers the company and source directly. Both are immediately included in extraction batches.
 
-One employer can have multiple sources. Adding another source must not create a duplicate employer. Employer-specific board tokens, Workday tenant/site values and evidence live in source configuration, not adapter code.
+One employer can have multiple sources. Adding another source must not create a duplicate employer. Employer-specific board tokens and Workday tenant/site values live in source configuration, not adapter code.
 
 ## 5. Adapter contract
 
