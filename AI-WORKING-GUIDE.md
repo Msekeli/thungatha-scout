@@ -115,4 +115,4 @@ Explicit user review is required before:
 - Do not replace existing implementations before auditing them.
 - Do not create abstractions, agents, queues or services without a concrete requirement.
 - Do not leave the user with a large unverified diff and claim completion.
-\n\n## 12. Company registration rule\n\nThe administrator manually adds only companies already chosen for inclusion. Registration immediately makes the company and its sources available for extraction. Do not implement employer approval, source verification, permission or activation states, endpoints, UI controls or eligibility gates. The only company-management action is deletion. Operational source health is diagnostic only.\n
+  \n\n## 12. Company registration rule\n\nThe administrator manually adds only companies already chosen for inclusion. Registration immediately makes the company and its sources available for extraction. Do not implement employer approval, source verification, permission or activation states, endpoints, UI controls or eligibility gates. The only company-management action is deletion. Operational source health is diagnostic only.\n
