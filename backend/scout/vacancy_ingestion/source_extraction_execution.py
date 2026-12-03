@@ -69,8 +69,6 @@ async def execute_source_extraction(
                 complete=False,
                 detail=f"{result.detail} {detail}".strip(),
             )
-        if result.complete and result.outcome in {"success", "empty"}:
-            writer.cleanup_after_complete_inventory()
         with factory() as connection, connection.transaction():
             return finish_source_extraction(connection, run_id, result, writer)
     except Exception as error:  # noqa: BLE001
