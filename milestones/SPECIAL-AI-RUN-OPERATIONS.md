@@ -478,4 +478,9 @@ The 3 December company-inclusion decision in `THUNGATHA-SCOUT-SOURCE-OF-TRUTH.md
 
 The implementation review found that `source_extraction_execution.py` still called `get_eligible_by_id()` for batch runs, although `EmployerSourceRepository` exposes only `get_by_id()`. This caused every source in an extraction batch to fail with `AttributeError` before adapter retrieval. The obsolete eligibility layer is removed, batch and direct extraction now use the same registered-source lookup, and migration 0027 removes the review/permission columns reintroduced by migration 0026 without rewriting historical migrations.
 
-Automated verification and live extraction evidence for this correction remain pending. Do not mark the special milestone Accepted based on this code change alone.
+Automated verification completed through GitHub Actions for code commit `ab34bb3fb90ee40783d9a913d2b30713e5830160`:
+
+- Architecture & Quality Gates (run 2436): backend suite **427 passed, 3 skipped, 1 warning**; file line-limit check passed; naming-convention check passed; employer-branding regression tests passed; frontend TypeScript typecheck passed; frontend production build passed.
+- Format repository (run 2371): Prettier and Ruff formatting completed successfully. The workflow created formatting commit `c6a0e874775ce9f05dfb3e4550aefa9f7d77f25c`.
+
+The current `dev` branch includes the fix and formatting commit. No local Scout Supabase migration was applied and no live ATS extraction batch was started. Live source retrieval and post-migration database verification remain outstanding. The correction remains in review; do not mark the special milestone Accepted based on CI alone.
