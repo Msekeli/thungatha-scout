@@ -3,7 +3,7 @@ from uuid import UUID
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 
-class VacancyDescriptionOperations:
+class DescriptionOperations:
     def update_descriptions(
         self, source_id: UUID, vacancies: list[NormalizedVacancy]
     ) -> None:
