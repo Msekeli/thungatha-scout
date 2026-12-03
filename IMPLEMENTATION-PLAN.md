@@ -14,7 +14,7 @@
 
 ## 2. Product outcome
 
-Scout is an unattended employer-sourced vacancy ingestion and publishing system for Thungatha. The administrator mainly adds employers by pasting official careers/ATS URLs and confirming employer/source identity. Scout then retrieves, validates, normalises, deduplicates, tracks and publishes qualifying vacancies automatically.
+Scout is an unattended employer-sourced vacancy ingestion and publishing system for Thungatha. The administrator manually adds companies already chosen for inclusion and supplies their official careers/ATS URLs. Scout then retrieves, validates, normalises, deduplicates, tracks and publishes qualifying vacancies automatically.
 
 Human review is exception-based, not a mandatory approval step for every vacancy. Only records that pass deterministic publication gates are published. Uncertain or incomplete records are held for review.
 
@@ -128,13 +128,13 @@ Deliver the private React admin incrementally:
 
 - Admin app foundation, Supabase Auth sign-in and protected routes.
 - Companies and sources list/detail workflows.
-- URL-first Add Company flow: paste URL, detect supported ATS, preview metadata/configuration, allow manual fallback, confirm employer/source relationship.
+- URL-first Add Company flow: paste URL, detect supported ATS, preview metadata/configuration, allow manual fallback, inspect employer/source details.
 - Source connection test, operational status and useful error feedback.
 - Progressive Greenhouse integration and adapter workflows as each API contract stabilises. Workable is first, followed by Workday.
 - Dashboard, vacancies and exception/review views when their backend capabilities are ready.
 - Vacancy detail, review, and archive/restore controls integrated against the management API.
 
-Acceptance: the admin uses authenticated backend APIs; backend independently enforces the administrator allowlist; source add/edit/test/pause/resume/archive works; no service-role key or privileged credential reaches the browser. Each delivered vertical slice has an end-to-end test.
+Acceptance: the admin uses authenticated backend APIs; backend independently enforces the administrator allowlist; source add/edit/test works; no service-role key or privileged credential reaches the browser. Each delivered vertical slice has an end-to-end test.
 
 ### M6 — Fourth-employer compatibility test
 
@@ -265,3 +265,4 @@ The user selected this sequence: **Workable → Workday → SAP SuccessFactors i
 ## Immediate priority scope expansion — 2 December 2026
 
 The immediate `SPECIAL-AI-RUN-OPERATIONS` milestone also owns a complete inventory of current and planned AI usage (including local employer discovery, careers/ATS discovery, employer/source assistance, vacancy enrichment/classification and logo assessment) and a reviewed target repository structure with a staged file-move plan. This is not a licence to add AI indiscriminately or perform a cosmetic mass rename. Evidence, deterministic authority, compatibility and regression checks are required. See the milestone for details.
+\n\n## Company inclusion decision — 3 December 2026\n\nOnly companies deliberately added by the administrator are registered. Adding a company is the sole inclusion decision. Every registered source is included in extraction batches automatically. Employer approval, source verification, permission and activation states, endpoints, UI controls and batch eligibility checks are removed. The only company-management action is deletion. Operational source health and extraction outcomes remain diagnostics only.\n
