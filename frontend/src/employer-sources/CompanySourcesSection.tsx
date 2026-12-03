@@ -30,7 +30,8 @@ export function CompanySourcesSection(props: Props) {
         <div>
           <h4 className="text-sm font-semibold text-foreground">Recruitment sources</h4>
           <p className="mt-1 text-xs text-muted-foreground">
-            Register or edit a source. After its first complete successful retrieval, activate it to include it in batch runs.
+            Register or edit a source. After its first complete successful retrieval, activate it to
+            include it in batch runs.
           </p>
         </div>
         {!formVisible && (
