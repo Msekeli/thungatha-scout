@@ -1,15 +1,15 @@
 # Thungatha Scout — Source of Truth
 
 **Status:** Proposed baseline for review  
-**Updated:** 8 November 2026
+**Updated:** 3 December 2026
 
 ## Purpose
 
-Thungatha Scout discovers companies operating in Cape Town, verifies their official recruitment sources, collects and tracks vacancies, and publishes approved company/job data to Thungatha. A minimal private admin UI lets the administrator resolve uncertain records.
+Thungatha Scout manages companies deliberately added by the administrator, retrieves and tracks vacancies from their registered recruitment sources, and publishes qualifying vacancy data to Thungatha. A minimal private admin UI supports company and source management and operational exception handling.
 
 ## Scope
 
-In scope: company discovery across industries and sizes; careers-page/ATS verification; classification; multiple sources per company; vacancy extraction, normalization, deduplication and lifecycle tracking; human review; approved publication; operational monitoring.
+In scope: manual company registration; official careers-page/ATS URL inspection and configuration; classification; multiple sources per company; vacancy extraction, normalization, deduplication and lifecycle tracking; exception handling; quality-gated publication; operational monitoring.
 
 Out of scope for the initial release: a public job-search frontend duplicating Thungatha, recruiter self-service, complex multi-user administration, and autonomous AI agents.
 
@@ -20,7 +20,7 @@ Out of scope for the initial release: a public job-search frontend duplicating T
 - Register employers across industries and sizes when there is a credible basis to expect them to recruit for Cape Town roles, including historical Cape Town vacancy activity. Do not require a currently open Cape Town vacancy at registration time.
 - Do not filter employer discovery by industry, company size, or job title.
 - Company registration and source management are broad; vacancy-location relevance is evaluated per vacancy. Scout admin provides three vacancy location views: Cape Town, Western Cape and South Africa. Backend matching recognizes common location abbreviations and verified Cape Town suburbs; abbreviations are not shown in the UI. These admin filters do not independently change publication eligibility, which remains restricted to the separately configured publication geography.
-- Approval requires evidence of employer identity, organization type, and an official recruitment page/source relationship. Cape Town headquarters or physical presence is not required.
+- Only companies deliberately added by the administrator are registered. Adding a company is the complete inclusion decision; no separate employer approval, identity verification, Cape Town presence confirmation, source verification, permission approval or activation is required.
 - A careers page may redirect to an ATS if the relationship to the company is evidenced.
 - ATS board discovery alone does not prove employer identity.
 - Employer discovery uses two complementary channels: broad careers-page discovery and a separately measured ATS-footprint discovery process. ATS discovery improves coverage but does not replace employer-first verification.
@@ -52,7 +52,7 @@ Human approval is an explicit backend state, not just a UI button. Publish appro
 
 ## Scheduling
 
-Company discovery: weekly while coverage is growing; reduce to monthly/on-demand when yield becomes low. Company/source verification: weekly. Vacancy extraction: twice daily at 06:00 and 18:00 in the `Africa/Johannesburg` timezone. Each run starts at its scheduled time and may finish earlier when its work is complete; it must not be kept running merely to fill the time window. One hour is the maximum execution duration, not a target. A run that completes in 15 or 30 minutes exits normally. Enforce a hard one-hour timeout, prevent overlapping runs, and use bounded retries. Publish qualifying records after successful batches and run recovery for failed publication attempts. Reconcile lifecycle only from sufficiently complete successful extraction results; a failed/partial run must not expire vacancies. Schedules and execution limits must remain configurable.
+Company discovery: weekly while coverage is growing; reduce to monthly/on-demand when yield becomes low. Vacancy extraction: twice daily at 06:00 and 18:00 in the `Africa/Johannesburg` timezone. Each run starts at its scheduled time and may finish earlier when its work is complete; it must not be kept running merely to fill the time window. One hour is the maximum execution duration, not a target. A run that completes in 15 or 30 minutes exits normally. Enforce a hard one-hour timeout, prevent overlapping runs, and use bounded retries. Publish qualifying records after successful batches and run recovery for failed publication attempts. Reconcile lifecycle only from sufficiently complete successful extraction results; a failed/partial run must not expire vacancies. Schedules and execution limits must remain configurable.
 
 ## AI principles
 
@@ -124,12 +124,12 @@ V1 covers the ATS/career-platform catalogue recorded in the adapter registry: Gr
 
 ### Product workflow
 
-- The employer is the primary management entity. An employer can have multiple independent recruitment sources; vacancies retain employer and source provenance.
-- Add Company is URL-first. The administrator pastes a careers/ATS URL; the backend detects the ATS, inspects the source and extracts employer metadata where reliable. The administrator confirms the employer identity and source relationship before registration.
+- The employer is the primary management entity. An employer can have multiple independent recruitment sources; vacancies retain employer and source provenance. Only deliberately registered employers exist in Scout.
+- Add Company is URL-first. The administrator pastes a careers/ATS URL; the backend detects the ATS, inspects the source and extracts employer metadata where reliable. The administrator adds the company directly. This act is the inclusion decision; no further approval is required.
 - Manual ATS selection is a fallback and override. V1 target support includes Greenhouse, Workday, Lever, Breezy HR and Ashby, subject to verified public retrieval methods, source restrictions and representative live tests.
 - Adding an employer to an existing adapter is configuration-driven and must not require employer-specific adapter code. A new ATS may require one new adapter implementation.
 - Adding a source to an existing employer must not create a duplicate employer. Archiving a source must not remove its employer or other sources.
-- Employer/source approval and vacancy approval are separate. Only approved, validated vacancy versions may publish.
+- There is no employer/source approval workflow. Vacancy publication is controlled only by deterministic vacancy-quality and geographic rules.
 
 ### Technical ownership — historical proposal superseded by the implementation stack lock
 
@@ -160,13 +160,13 @@ V1 covers the ATS/career-platform catalogue recorded in the adapter registry: Gr
 - Enforce source-scoped external identity with a unique constraint on (source_id, external_job_id). Use normalised SHA-256 fingerprints to detect meaningful content changes.
 - Keep vacancy lifecycle separate from review/publication state. Preserve the latest extracted version separately from the approved/published version. Changed content creates a version and may require review; it must not silently overwrite an approved version.
 - Extraction runs record start/end, outcome (success/partial/failed), duration, jobs found/added/updated/expired, pagination/completeness and sanitised diagnostics.
-- Source operational status (pending_verification, active, paused, archived) is separate from computed health (unknown, healthy, warning, failed).
+- Source extraction outcome and computed health (unknown, healthy, warning, failed) are operational diagnostics only. They do not determine whether a registered source is included in extraction.
 - Failed or incomplete runs must not expire vacancies. Expiry requires a sufficiently complete successful inventory comparison.
 - Archive employers and sources rather than physically cascading deletion through vacancy and extraction history. Preserve audit records.
 
 ### Admin v1
 
-Navigation: Dashboard, Companies, Vacancies and Review Queue. Source health, tests and extraction history are embedded in Company Details. Add Company is URL-first, detects the ATS, supports manual override, previews metadata and requires confirmation. Company name is not routinely typed; manual entry is a fallback. Company operations include edit, add source, test, pause/resume and archive.
+Navigation: Dashboard, Companies, Vacancies and Review Queue. Source health, tests and extraction history are embedded in Company Details. Add Company is URL-first, detects the ATS, supports manual override, previews metadata and requires confirmation. Company name is not routinely typed; manual entry is a fallback. Company operations include edit, add source and delete. The user has specified deletion as the only company-management action beyond editing company details.
 
 ### Initial acceptance target
 
@@ -179,12 +179,12 @@ This decision supersedes conflicting v1 implementation statements above and in o
 ### Product operating model
 
 - Scout is designed to operate unattended after an administrator registers and verifies an employer/source.
-- The administrator's normal responsibility is to paste an official careers/ATS URL, inspect the source preview, confirm employer identity and official source relationship, and activate the source.
+- The administrator's normal responsibility is to add a company and its official careers/ATS URL. Manual addition is the inclusion decision; there is no separate confirmation or activation.
 - Scheduled extraction, normalisation, deterministic quality validation, deduplication, lifecycle reconciliation and publication run automatically.
 - Routine vacancy-by-vacancy human approval is removed. It is not a release prerequisite for every vacancy.
 - Vacancies that pass the configured deterministic publication gates are automatically eligible for idempotent publication to Thungatha.
 - Exceptions are placed in an exception-review queue. Examples include missing or malformed application URLs, insufficient job details, ambiguous employer/source attribution, uncertain Cape Town relevance, possible duplicates, suspicious or malformed content, and materially changed content that cannot safely be assessed automatically.
-- Admins can reject or unpublish a record, correct permitted fields, pause a source, deactivate/archive an employer or source, and inspect the decision history.
+- Admins can inspect exceptions and operational diagnostics, correct permitted vacancy fields, and delete a company. There is no employer/source approval, rejection, activation, deactivation or permission workflow.
 - AI may assist with extraction or classification, but cannot override hard validation gates or invent evidence. Low-confidence AI output is an exception, not an automatic approval.
 - Every automatic publish, rejection, suppression and exception decision must persist a reason, rule/version, evidence references and timestamps.
 
@@ -520,3 +520,4 @@ The immediate special milestone `SPECIAL-AI-RUN-OPERATIONS` is expanded to inclu
 - AI may assist local employer discovery by surfacing candidates and evidence, but must not invent employer identity, local recruitment history, official source relationships or geographic relevance. Existing geography and evidence rules remain authoritative. AI cannot approve sources, bypass gates or publish.
 - Define a clear target repository folder/file structure with ownership rules and a migration map. Reorganise the existing backend, frontend, tests, registries, migrations, diagnostics, scripts and documentation in small verified batches. Preserve historical reports and useful investigations; update all imports, configuration, test discovery and CI references.
 - This work remains part of the immediate special milestone and does not activate scheduling or approve paid infrastructure. See `milestones/SPECIAL-AI-RUN-OPERATIONS.md` for scope and acceptance criteria.
+\n\n## Operating-model decision — remove employer/source approval entirely (3 December 2026)\n\nThe administrator adds only companies they have already researched and chosen to include. Company registration is therefore the sole inclusion decision. Every registered company and every registered recruitment source is immediately included in extraction batches. Remove employer approval, source verification, source permission, activation and all eligibility checks based on those concepts from code, database schema, API contracts, frontend, tests and current documentation. Company management has no approve/reject/archive/deactivate action; the only company-management action is deletion. Source operational health and extraction outcomes may still be recorded for diagnostics, but must never gate batch inclusion. Historical migrations remain immutable; do not restore removed approval columns.\n
