@@ -1,6 +1,5 @@
 from datetime import UTC, datetime
 from uuid import uuid4
-
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
 
 
