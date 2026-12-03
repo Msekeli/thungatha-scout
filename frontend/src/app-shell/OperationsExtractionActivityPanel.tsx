@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import type { Employer, EmployerSource, ExtractionRun, ExtractionBatch } from "../api";
 import { ExtractionBatchSourceProgress } from "./ExtractionBatchSourceProgress";
 import { RecentRetrievalsPanel } from "./RecentRetrievalsPanel";
-import { OperationsReportsPanel } from "./OperationsReportsPanel";
 
 type Props = {
   active: ExtractionBatch | null;
@@ -10,8 +9,8 @@ type Props = {
   sources: EmployerSource[];
   runs: Record<string, ExtractionRun[]>;
   loading: boolean;
-  detail: "sources" | "log" | "summary";
-  onDetailChange: (value: "sources" | "log" | "summary") => void;
+  detail: "sources" | "log";
+  onDetailChange: (value: "sources" | "log") => void;
   search: string;
   onSearchChange: (value: string) => void;
   status: string;
@@ -35,14 +34,14 @@ export function OperationsExtractionActivityPanel(props: Props) {
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-card">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
         <div className="flex gap-1">
-          {(["sources", "log", "summary"] as const).map((item) => (
+          {(["sources", "log"] as const).map((item) => (
             <Button
               key={item}
               size="sm"
               variant={detail === item ? "secondary" : "ghost"}
               onClick={() => onDetailChange(item)}
             >
-              {item === "sources" ? "Live Sources" : item === "log" ? "Run Log" : "Summary"}
+              {item === "sources" ? "Live Sources" : "Run Log"}
             </Button>
           ))}
         </div>
@@ -90,9 +89,6 @@ export function OperationsExtractionActivityPanel(props: Props) {
         )}
         {detail === "log" && (
           <RecentRetrievalsPanel employers={employers} sources={sources} runs={runs} />
-        )}
-        {detail === "summary" && (
-          <OperationsReportsPanel runs={runs} employers={employers} sources={sources} />
         )}
       </div>
     </div>
