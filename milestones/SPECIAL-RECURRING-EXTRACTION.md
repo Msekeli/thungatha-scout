@@ -222,13 +222,22 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 
 ### REC-06 — Failure handling and performance
 
-- Review request timeouts and bounded retries.
-- Review global and adapter-specific concurrency.
-- Keep pagination and persistence batches bounded.
-- Isolate independent source failures.
-- Preserve committed batches after interruption and ensure retries do not duplicate inserts.
+**Status:** Implemented; verification pending.
 
-**Acceptance:** A slow or failing source does not unnecessarily prevent independent sources from completing.
+- Added a configurable per-source ATS request timeout (60 seconds by default, bounded to 5–300 seconds).
+- Added bounded recurring-only retries for transient and rate-limited adapter outcomes (one retry by default, maximum two) with a bounded linear backoff.
+- Retries create a fresh adapter instance. Previously committed chunks remain safe because recurring persistence is insertion-only and duplicate identities are ignored.
+- Preserved the existing global source concurrency, per-adapter concurrency and persistence chunk-size limits. Pagination remains governed by each existing adapter's pagination implementation; no new global page cap was introduced.
+- Independent source exceptions remain isolated by the batch worker.
+- A batch cancel request now stops scheduling pending sources and cancels active source tasks rather than waiting indefinitely for all active retrievals to return.
+- Cancelled ATS source tasks finalise their run as incomplete with a sanitised cancellation detail; committed inserts remain committed and existing vacancies are not mutated.
+- Adapter cleanup is attempted on cancellation with a five-second bound.
+- Direct onboarding extraction does not use the recurring timeout/retry wrapper and retains its existing behavior.
+- Added focused tests for bounded retry behavior and stopping active tasks after a cancellation request. Tests have not been executed.
+
+**Verification:** Tests, builds and quality checks have not been run. No live source requests or database operations were performed.
+
+**Acceptance limitation:** Cancellation is cooperative at the async task/network boundary. A synchronous or non-cooperative adapter operation cannot be guaranteed to stop immediately. Generic career-page extraction remains outside the safe recurring ATS path. Adapter-level pagination bounds have not been independently verified in this checkpoint.
 
 ### REC-07 — Regression testing and acceptance
 
@@ -241,6 +250,21 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 - Review the complete Git diff for scope creep.
 
 **Acceptance:** Agreed behaviors are verified, limitations are documented, and the milestone remains In review until explicit user acceptance.
+
+### REC-08 — Live extraction monitoring UI
+
+**Status:** Not started; deliberately separate from REC-06.
+
+- Replace the confusing operations-dashboard presentation of a running batch with a clear live extraction experience.
+- Show overall batch state, elapsed time, source totals and honest progress without inventing percentages when totals are unknown.
+- Show each employer/source as queued, running, succeeded, partially completed, failed, cancelled or interrupted, with its current stage and meaningful counters.
+- Surface source-specific error category, readable diagnostic, retryability and timestamps.
+- Provide clear pause, resume and cancel actions with truthful transition states. A cancel request must visibly progress to a terminal state rather than remaining indefinitely on "Cancelling...".
+- Refresh live state automatically and distinguish live batch counts from historical source statistics.
+- Preserve the existing onboarding UI and initial extraction flow.
+- Reuse the existing batch and source-progress APIs where adequate; add only the smallest backend/API progress contract changes required for useful live detail.
+
+**Acceptance:** An operator can tell what the worker is doing now, which sources are waiting/running/finished/failed, why a source failed, and whether cancellation has completed. The screen must not present stale or historical counts as live progress.
 
 ## Working constraints
 
