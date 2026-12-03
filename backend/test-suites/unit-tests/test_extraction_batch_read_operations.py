@@ -48,3 +48,16 @@ def test_batch_read_includes_per_source_progress():
 def test_missing_batch_has_no_source_progress():
     repository = ExtractionBatchReadOperations()
     assert repository.with_source_progress(None) is None
+
+
+def test_eligible_sources_requires_explicit_employer_and_source_approval():
+    rows = [{"id": uuid4(), "adapter_key": "greenhouse"}]
+    connection = ProgressConnection(rows)
+    repository = ExtractionBatchReadOperations()
+    repository._connection = connection
+
+    assert repository.eligible_sources() == rows
+    assert "e.status = 'approved'" in connection.query
+    assert "s.status = 'verified'" in connection.query
+    assert "s.permission_status = 'allowed'" in connection.query
+    assert "ORDER BY e.name" in connection.query
