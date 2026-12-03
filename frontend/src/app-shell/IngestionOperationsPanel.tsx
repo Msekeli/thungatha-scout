@@ -17,6 +17,7 @@ type Props = {
   running: boolean;
   onRunNow: () => void;
   batch: ExtractionBatch | null;
+  batchLoading: boolean;
   batchActionPending: string | null;
   onPauseBatch: () => void;
   onResumeBatch: () => void;
@@ -42,6 +43,7 @@ export function IngestionOperationsPanel(props: Props) {
     running,
     onRunNow,
     batch,
+    batchLoading,
     batchActionPending,
     onPauseBatch,
     onResumeBatch,
@@ -92,7 +94,7 @@ export function IngestionOperationsPanel(props: Props) {
             <p className="text-sm text-muted-foreground">
               Live extraction activity across registered companies
             </p>
-            <Button onClick={onRunNow} disabled={running || !sources.length}>
+            <Button onClick={onRunNow} disabled={running || batchLoading || !sources.length}>
               <Play className="mr-2 h-4 w-4" />
               {running ? "Extraction running…" : "Start extraction"}
             </Button>
@@ -100,6 +102,7 @@ export function IngestionOperationsPanel(props: Props) {
           <ExtractionBatchControls
             batch={activeBatch}
             sourceCount={sources.length}
+            loading={batchLoading}
             actionPending={batchActionPending}
             onPause={onPauseBatch}
             onResume={onResumeBatch}
@@ -149,7 +152,7 @@ export function IngestionOperationsPanel(props: Props) {
                   status={status}
                 />
               )}
-              {detail === "sources" && !activeBatch && <div className="flex h-full min-h-40 flex-col items-center justify-center px-6 text-center"><p className="font-medium">No active extraction</p><p className="mt-1 text-sm text-muted-foreground">Company activity will appear here when you start a run. Previous runs are available in Run History.</p></div>}
+              {detail === "sources" && !activeBatch && <div className="flex h-full min-h-40 flex-col items-center justify-center px-6 text-center"><p className="font-medium">{batchLoading ? "Restoring extraction status…" : "No active extraction"}</p><p className="mt-1 text-sm text-muted-foreground">{batchLoading ? "Checking whether a run is already in progress." : "Company activity will appear here when you start a run. Previous runs are available in Run History."}</p></div>}
               {detail === "log" && (
                 <RecentRetrievalsPanel employers={employers} sources={sources} runs={runs} />
               )}
