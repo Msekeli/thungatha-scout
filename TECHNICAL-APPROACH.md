@@ -155,17 +155,15 @@ Record destination result and audit event
 
 A vacancy is eligible only if:
 
-1. Employer and source are active and verified.
-2. Source relationship is official and use complies with applicable access restrictions/terms.
-3. Stable source-scoped external identity exists.
-4. Title, meaningful description, employer, credible location/remote arrangement and usable application destination are present.
-5. Cape Town scope is supported; unknown is not assumed eligible.
-6. It is not a confirmed or unresolved high-confidence duplicate.
-7. Freshness and lifecycle checks pass.
-8. Schema, URL and content validation pass.
-9. The destination payload and stable idempotency key are valid.
+1. Stable source-scoped external identity exists.
+2. Title, meaningful description, employer, credible location or remote arrangement and usable application destination are present.
+3. Vacancy location satisfies the configured publication geography; unknown location is not assumed eligible.
+4. It is not a confirmed or unresolved high-confidence duplicate.
+5. Freshness and lifecycle checks pass.
+6. Schema, URL and content validation pass.
+7. The destination payload and stable idempotency key are valid.
 
-Missing application URL, poor/incomplete content, ambiguous location, possible duplicates, malformed/suspicious content and low-confidence classification are exceptions. Hard failures are suppressed with a reason; uncertainty is held for review.
+Missing application URLs, poor or incomplete content, ambiguous location, possible duplicates, malformed or suspicious content and low-confidence classification are handled as exceptions. Hard failures are suppressed with a reason; uncertainty is held for review. These are vacancy-quality decisions, not employer/source approval checks.
 
 AI may help extract or classify ambiguous content, but it cannot bypass hard gates, invent evidence or directly publish. Deterministic code owns URL validation, identity, deduplication, freshness, state transitions and publishing.
 
