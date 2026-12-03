@@ -33,19 +33,19 @@ def vacancy(identifier):
     )
 
 
-def test_streamed_batches_are_chunked_and_deduplicated(monkeypatch):
-    writes, progress, cleanup = [], [], []
+def test_streamed_batches_are_chunked_and_deduplicated_without_deletion(monkeypatch):
+    writes, progress, deletes = [], [], []
 
     class VacancyRepository:
         def __init__(self, connection):
             pass
 
-        def upsert_batch(self, employer, source, url, batch, cleanup_expired, now):
+        def upsert_batch(self, employer, source, url, batch, now):
             writes.append([item.external_job_id for item in batch])
             return len(batch), 0
 
-        def delete_expired_vacancies(self, deleted_source_id):
-            cleanup.append(deleted_source_id)
+        def delete_expired_vacancies(self, source_id):
+            deletes.append(source_id)
 
     class RunRepository:
         def __init__(self, connection):
@@ -61,11 +61,10 @@ def test_streamed_batches_are_chunked_and_deduplicated(monkeypatch):
     monkeypatch.setattr(
         enrichment_module, "enrich_vacancies", lambda _factory, batch: batch
     )
-    source_id = uuid4()
     writer = module.VacancyChunkWriter(
         FakeConnection,
         {"employer_id": uuid4(), "source_url": "https://jobs.example"},
-        source_id,
+        uuid4(),
         uuid4(),
         2,
     )
@@ -79,6 +78,4 @@ def test_streamed_batches_are_chunked_and_deduplicated(monkeypatch):
     assert writes == [["one", "two"], ["three"], ["four"]]
     assert progress == [(2, 2, 0, 0, 0), (3, 3, 0, 0, 0), (4, 4, 0, 0, 0)]
     assert writer.received == 4 and writer.duplicates == 1
-    assert cleanup == []
-    writer.cleanup_after_complete_inventory()
-    assert cleanup == [source_id]
+    assert deletes == []
