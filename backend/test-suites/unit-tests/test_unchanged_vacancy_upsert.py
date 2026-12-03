@@ -1,0 +1,40 @@
+from uuid import uuid4
+
+from scout.persistence.vacancy_repository import VacancyRepository
+
+
+class Cursor:
+    def fetchone(self):
+        return None
+
+
+class UnchangedConnection:
+    def __init__(self):
+        self.calls = []
+
+    def execute(self, query, parameters=None):
+        self.calls.append((query, parameters))
+        return Cursor()
+
+
+def test_unchanged_conflict_only_refreshes_seen_metadata():
+    connection = UnchangedConnection()
+    vacancy = {
+        "external_job_id": "same",
+        "title": "Engineer",
+        "description": "Description",
+        "location_text": "Cape Town, South Africa",
+        "department": None,
+        "office": None,
+        "application_url": "https://example.com/apply",
+        "published_at": None,
+        "source_updated_at": None,
+        "raw_payload": {"id": "same"},
+    }
+    from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
+    VacancyRepository(connection).upsert_batch(
+        uuid4(), uuid4(), "https://example.com", [NormalizedVacancy(**vacancy)]
+    )
+    insert = next(query for query, _ in connection.calls if "INSERT INTO vacancies" in query)
+    assert "IS DISTINCT FROM" in insert
+    assert any("UPDATE vacancies SET raw_payload" in query for query, _ in connection.calls)
