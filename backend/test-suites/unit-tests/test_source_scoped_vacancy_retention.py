@@ -84,16 +84,23 @@ def test_unchanged_conflict_only_refreshes_seen_metadata() -> None:
     class UnchangedConnection(RecordingConnection):
         def execute(self, query, parameters=None):
             self.calls.append((query, parameters))
-            return FakeCursor(row=None) if "INSERT INTO vacancies" in query else FakeCursor()
+            return (
+                FakeCursor(row=None)
+                if "INSERT INTO vacancies" in query
+                else FakeCursor()
+            )
 
     connection = UnchangedConnection()
     VacancyRepository(connection).upsert_batch(
         uuid4(), uuid4(), "https://example.com", [_vacancy("same", None, None)]
     )
-    insert_query = next(query for query, _ in connection.calls if "INSERT INTO vacancies" in query)
+    insert_query = next(
+        query for query, _ in connection.calls if "INSERT INTO vacancies" in query
+    )
     assert "IS DISTINCT FROM" in insert_query
     metadata_updates = [
-        query for query, _ in connection.calls
+        query
+        for query, _ in connection.calls
         if query.startswith("UPDATE vacancies SET last_seen_at")
     ]
     assert len(metadata_updates) == 1
