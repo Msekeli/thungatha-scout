@@ -1,9 +1,12 @@
 import asyncio
 import logging
+from datetime import UTC, datetime
 from uuid import UUID
 
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
+from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
 from scout.persistence.vacancy_repository import VacancyRepository
+from scout.vacancies.geography import is_south_african_location
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.vacancy_ingestion.vacancy_ai_enrichment import enrich_vacancies
 
@@ -18,6 +21,7 @@ class VacancyChunkWriter:
         self.source_id, self.run_id, self.chunk_size = source_id, run_id, chunk_size
         self.seen_ids: set[str] = set()
         self.received = self.inserted = self.updated = self.duplicates = 0
+        self.unchanged = self.excluded_freshness = self.excluded_location = 0
         self._enrichment_queue = asyncio.Queue(maxsize=2)
         self._enrichment_worker = None
 
@@ -38,19 +42,30 @@ class VacancyChunkWriter:
             await self._queue_enrichment(chunk)
 
     async def _persist(self, chunk: list[NormalizedVacancy]) -> None:
+        now = datetime.now(UTC)
+        freshness_excluded = sum(
+            not is_vacancy_fresh(item.published_at, item.source_updated_at, now)
+            for item in chunk
+        )
+        location_excluded = sum(
+            is_vacancy_fresh(item.published_at, item.source_updated_at, now)
+            and not is_south_african_location(item.location_text)
+            for item in chunk
+        )
         with self.factory() as connection, connection.transaction():
             inserted, updated = VacancyRepository(connection).upsert_batch(
-                self.source["employer_id"],
-                self.source_id,
-                self.source["source_url"],
-                chunk,
-                cleanup_expired=False,
+                self.source["employer_id"], self.source_id, self.source["source_url"],
+                chunk, cleanup_expired=False,
             )
             self.received += len(chunk)
             self.inserted += inserted
             self.updated += updated
+            self.excluded_freshness += freshness_excluded
+            self.excluded_location += location_excluded
+            self.unchanged += len(chunk) - freshness_excluded - location_excluded - inserted - updated
             ExtractionRunRepository(connection).update_progress(
-                self.run_id, self.received, self.inserted, self.updated
+                self.run_id, self.received, self.inserted, self.updated,
+                self.unchanged, self.excluded_freshness, self.excluded_location,
             )
 
     async def _queue_enrichment(self, chunk):
@@ -72,15 +87,12 @@ class VacancyChunkWriter:
         try:
             enriched = await asyncio.to_thread(enrich_vacancies, self.factory, chunk)
             changed = [
-                item
-                for original, item in zip(chunk, enriched)
+                item for original, item in zip(chunk, enriched)
                 if item.description != original.description
             ]
             if changed:
                 with self.factory() as connection, connection.transaction():
-                    VacancyRepository(connection).update_descriptions(
-                        self.source_id, changed
-                    )
+                    VacancyRepository(connection).update_descriptions(self.source_id, changed)
         except Exception:
             logger.exception("Vacancy enrichment failed; persisted source text remains")
 
