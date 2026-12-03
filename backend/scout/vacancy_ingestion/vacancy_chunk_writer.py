@@ -54,18 +54,28 @@ class VacancyChunkWriter:
         )
         with self.factory() as connection, connection.transaction():
             inserted, updated = VacancyRepository(connection).upsert_batch(
-                self.source["employer_id"], self.source_id, self.source["source_url"],
-                chunk, cleanup_expired=False,
+                self.source["employer_id"],
+                self.source_id,
+                self.source["source_url"],
+                chunk,
+                cleanup_expired=False,
             )
             self.received += len(chunk)
             self.inserted += inserted
             self.updated += updated
             self.excluded_freshness += freshness_excluded
             self.excluded_location += location_excluded
-            self.unchanged += len(chunk) - freshness_excluded - location_excluded - inserted - updated
+            self.unchanged += (
+                len(chunk) - freshness_excluded - location_excluded - inserted - updated
+            )
             ExtractionRunRepository(connection).update_progress(
-                self.run_id, self.received, self.inserted, self.updated,
-                self.unchanged, self.excluded_freshness, self.excluded_location,
+                self.run_id,
+                self.received,
+                self.inserted,
+                self.updated,
+                self.unchanged,
+                self.excluded_freshness,
+                self.excluded_location,
             )
 
     async def _queue_enrichment(self, chunk):
@@ -87,12 +97,15 @@ class VacancyChunkWriter:
         try:
             enriched = await asyncio.to_thread(enrich_vacancies, self.factory, chunk)
             changed = [
-                item for original, item in zip(chunk, enriched)
+                item
+                for original, item in zip(chunk, enriched)
                 if item.description != original.description
             ]
             if changed:
                 with self.factory() as connection, connection.transaction():
-                    VacancyRepository(connection).update_descriptions(self.source_id, changed)
+                    VacancyRepository(connection).update_descriptions(
+                        self.source_id, changed
+                    )
         except Exception:
             logger.exception("Vacancy enrichment failed; persisted source text remains")
 
