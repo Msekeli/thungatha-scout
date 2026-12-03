@@ -55,7 +55,9 @@ def test_first_complete_run_is_baseline_not_crawler_growth():
     run = ExtractionRunRepository(connection).finish(
         uuid4(), "success", 7, 7, 0, True, None
     )
-    assert run == {"jobs_added": 0, "jobs_missing": 0, "is_baseline": True}
+    assert run["jobs_added"] == 0
+    assert run["jobs_missing"] == 0
+    assert run["is_baseline"] is True
     assert not connection.missing_query
     assert run["jobs_unchanged"] == 0
 
@@ -65,7 +67,9 @@ def test_later_complete_run_counts_additions_and_marks_missing_without_deleting(
     run = ExtractionRunRepository(connection).finish(
         uuid4(), "success", 5, 3, 2, True, None
     )
-    assert run == {"jobs_added": 3, "jobs_missing": 2, "is_baseline": False}
+    assert run["jobs_added"] == 3
+    assert run["jobs_missing"] == 2
+    assert run["is_baseline"] is False
     assert "status = 'possibly_expired'" in connection.missing_query
     assert "archived_at IS NULL" in connection.missing_query
     assert "DELETE" not in connection.missing_query
