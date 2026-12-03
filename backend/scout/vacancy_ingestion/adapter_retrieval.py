@@ -66,7 +66,9 @@ async def _close_cancelled_adapter(adapter) -> None:
     try:
         await asyncio.wait_for(adapter.close(), timeout=5)
     except Exception as error:  # noqa: BLE001
-        logger.warning("Adapter close failed during cancellation (%s).", type(error).__name__)
+        logger.warning(
+            "Adapter close failed during cancellation (%s).", type(error).__name__
+        )
 
 
 async def _close_adapter(adapter, result):
