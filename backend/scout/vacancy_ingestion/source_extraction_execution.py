@@ -25,7 +25,9 @@ async def execute_source_extraction(
     batch_source_id: UUID | None,
 ) -> dict[str, Any]:
     with factory() as connection:
-        source = get_source_for_extraction(EmployerSourceRepository(connection), source_id)
+        source = get_source_for_extraction(
+            EmployerSourceRepository(connection), source_id
+        )
     if source["adapter_key"] == "career_page":
         from scout.vacancy_ingestion.career_page_extraction_service import (
             CareerPageExtractionService,

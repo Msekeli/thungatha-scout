@@ -4,4 +4,3 @@ class SourceNotFoundError(LookupError):
 
 class UnsupportedAdapterError(ValueError):
     """Raised when a source references an unavailable adapter."""
-
