@@ -81,6 +81,9 @@ async def execute_source_extraction(
                 writer.updated,
                 False,
                 f"Extraction persistence failed ({type(error).__name__}).",
+                writer.unchanged,
+                writer.excluded_freshness,
+                writer.excluded_location,
             )
 
 
@@ -93,4 +96,7 @@ def _finish(connection, run_id, result, writer):
         writer.updated,
         result.complete,
         result.detail,
+        writer.unchanged,
+        writer.excluded_freshness,
+        writer.excluded_location,
     )
