@@ -29,7 +29,7 @@ const views: { id: View; label: string; icon: typeof Play }[] = [
 ];
 export function IngestionOperationsPanel(props: Props) {
   const [view, setView] = useState<View>("extraction");
-  const [detail, setDetail] = useState<"sources" | "log" | "summary">("sources");
+  const [detail, setDetail] = useState<"sources" | "log">("sources");
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
   const { employers, sources, runs, batch } = props;
