@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
@@ -7,10 +8,14 @@ from psycopg.connection import Connection
 
 from scout.persistence.employer_source_repository import EmployerSourceRepository
 from scout.vacancy_ingestion.source_extraction_finalization import (
+    finish_cancelled_source_extraction,
     finish_failed_source_extraction,
     finish_source_extraction,
 )
 from scout.settings import get_settings
+from scout.vacancy_ingestion.recurring_adapter_retrieval import (
+    retrieve_recurring_adapter,
+)
 from scout.vacancy_ingestion.adapter_retrieval import retrieve_adapter_stream
 from scout.vacancy_ingestion.source_extraction_lookup import (
     get_source_for_extraction,
@@ -54,9 +59,14 @@ async def execute_source_extraction(
         insert_only=batch_id is not None,
     )
     try:
-        result = await retrieve_adapter_stream(
-            adapter_factory(), source["adapter_config"], writer.write
-        )
+        if batch_id is not None:
+            result = await retrieve_recurring_adapter(
+                adapter_factory, source["adapter_config"], writer.write, get_settings()
+            )
+        else:
+            result = await retrieve_adapter_stream(
+                adapter_factory(), source["adapter_config"], writer.write
+            )
         if writer.duplicates:
             detail = (
                 f"{writer.duplicates} duplicate or invalid vacancy IDs were skipped."
@@ -71,5 +81,8 @@ async def execute_source_extraction(
             )
         with factory() as connection, connection.transaction():
             return finish_source_extraction(connection, run_id, result, writer)
+    except asyncio.CancelledError:
+        finish_cancelled_source_extraction(factory, run_id, writer)
+        raise
     except Exception as error:  # noqa: BLE001
         return finish_failed_source_extraction(factory, run_id, error, writer)
