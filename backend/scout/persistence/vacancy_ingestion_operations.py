@@ -6,11 +6,14 @@ from uuid import UUID
 from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
 from scout.persistence.vacancy_persistence_mapper import map_normalized_vacancy
 from scout.persistence.vacancy_retention_operations import VacancyRetentionOperations
+from scout.persistence.vacancy_description_persistence_operations import VacancyDescriptionPersistenceOperations
 from scout.vacancies.geography import is_south_african_location
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 
-class VacancyIngestionOperations(VacancyRetentionOperations):
+class VacancyIngestionOperations(
+    VacancyRetentionOperations, VacancyDescriptionPersistenceOperations
+):
     def upsert_batch(
         self,
         employer_id: UUID,
@@ -96,13 +99,3 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
         if cleanup_expired:
             self.delete_expired_vacancies(source_id)
         return inserted, updated
-
-    def update_descriptions(
-        self, source_id: UUID, vacancies: list[NormalizedVacancy]
-    ) -> None:
-        for vacancy in vacancies:
-            self._connection.execute(
-                "UPDATE vacancies SET description = %s, updated_at = NOW() "
-                "WHERE source_id = %s AND external_job_id = %s",
-                (vacancy.description, source_id, vacancy.external_job_id),
-            )
