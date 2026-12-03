@@ -17,6 +17,7 @@ type Options = {
 export function useExtractionBatchPolling(options: Options) {
   const { setExtracting, loadWorkspace, onError, onNotice } = options;
   const [batch, setBatch] = useState<ExtractionBatch | null>(null);
+  const [loading, setLoading] = useState(true);
   const completedId = useRef<string | null>(null);
 
   const applyBatch = useCallback(
@@ -42,13 +43,16 @@ export function useExtractionBatchPolling(options: Options) {
     scoutApi
       .getCurrentExtractionBatch()
       .then((current) => {
-        if (!mounted || !current) return;
+        if (!mounted) return;
+        setLoading(false);
+        if (!current) { setBatch(null); return; }
         setBatch(current);
         setExtracting(isExtractionBatchActive(current) && current.state !== "paused");
       })
-      .catch((error) =>
-        onError(error instanceof Error ? error.message : "Could not load run status."),
-      );
+      .catch((error) => {
+        if (mounted) setLoading(false);
+        onError(error instanceof Error ? error.message : "Could not load run status.");
+      });
     return () => {
       mounted = false;
     };
@@ -67,5 +71,5 @@ export function useExtractionBatchPolling(options: Options) {
     return () => window.clearInterval(timer);
   }, [batch?.id, batch?.state, applyBatch, onError]);
 
-  return { batch, applyBatch };
+  return { batch, applyBatch, loading };
 }
