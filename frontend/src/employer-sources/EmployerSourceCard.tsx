@@ -51,12 +51,7 @@ export function EmployerSourceCard({ source, saving, onEdit, onActivate }: Props
       </div>
       <div className="flex shrink-0 gap-2">
         {source.status !== "verified" && (
-          <Button
-            type="button"
-            size="sm"
-            disabled={saving}
-            onClick={() => onActivate(source)}
-          >
+          <Button type="button" size="sm" disabled={saving} onClick={() => onActivate(source)}>
             Activate
           </Button>
         )}

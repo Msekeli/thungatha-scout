@@ -25,11 +25,17 @@ class EmployerSourceActivationOperations:
             (source_id,),
         ).fetchone()["validated"]
         if not validated:
-            raise ValueError("Run a complete successful source validation before activation.")
-        evidence = Jsonb([{
-            "type": "administrator_confirmation",
-            "note": evidence_note,
-        }])
+            raise ValueError(
+                "Run a complete successful source validation before activation."
+            )
+        evidence = Jsonb(
+            [
+                {
+                    "type": "administrator_confirmation",
+                    "note": evidence_note,
+                }
+            ]
+        )
         self._connection.execute(
             "UPDATE employers SET status = 'approved', "
             "identity_evidence = identity_evidence || %s, "

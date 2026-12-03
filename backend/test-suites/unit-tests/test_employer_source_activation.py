@@ -31,19 +31,23 @@ def test_activation_requires_a_complete_successful_validation():
     operations._connection = connection
 
     with pytest.raises(ValueError, match="complete successful source validation"):
-        operations.activate_after_validation(uuid4(), uuid4(), "Admin confirmed source.")
+        operations.activate_after_validation(
+            uuid4(), uuid4(), "Admin confirmed source."
+        )
 
     assert len(connection.calls) == 2
 
 
 def test_activation_updates_review_states_only_after_validation():
     employer_id, source_id = uuid4(), uuid4()
-    connection = ActivationConnection([
-        {"id": source_id},
-        {"validated": True},
-        {"id": employer_id},
-        {"id": source_id, "status": "verified", "permission_status": "allowed"},
-    ])
+    connection = ActivationConnection(
+        [
+            {"id": source_id},
+            {"validated": True},
+            {"id": employer_id},
+            {"id": source_id, "status": "verified", "permission_status": "allowed"},
+        ]
+    )
     operations = EmployerSourceActivationOperations()
     operations._connection = connection
 

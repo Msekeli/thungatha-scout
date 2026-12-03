@@ -63,7 +63,14 @@ export type EmployerSource = {
   employer_careers_url?: string | null;
   normalized_url: string;
   discovery_preview?: SourceDiscoveryPreview | null;
-  status?: "discovered" | "pending_verification" | "verified" | "temporarily_unavailable" | "invalid" | "needs_review" | "inactive";
+  status?:
+    | "discovered"
+    | "pending_verification"
+    | "verified"
+    | "temporarily_unavailable"
+    | "invalid"
+    | "needs_review"
+    | "inactive";
   permission_status?: "unknown" | "allowed" | "restricted" | "needs_review";
 };
 import type { SupportedAdapter } from "./adapter-contracts";
