@@ -50,8 +50,8 @@ def test_streamed_batches_are_chunked_and_deduplicated(monkeypatch):
         def __init__(self, connection):
             pass
 
-        def update_progress(self, run, received, inserted, updated):
-            progress.append((received, inserted, updated))
+        def update_progress(self, run, received, inserted, updated, unchanged, freshness, location):
+            progress.append((received, inserted, updated, unchanged, freshness, location))
 
     monkeypatch.setattr(module, "VacancyRepository", VacancyRepository)
     monkeypatch.setattr(module, "ExtractionRunRepository", RunRepository)
@@ -72,7 +72,7 @@ def test_streamed_batches_are_chunked_and_deduplicated(monkeypatch):
 
     asyncio.run(run())
     assert writes == [["one", "two"], ["three"], ["four"]]
-    assert progress == [(2, 2, 0), (3, 3, 0), (4, 4, 0)]
+    assert progress == [(2, 2, 0, 0, 0, 0), (3, 3, 0, 0, 0, 0), (4, 4, 0, 0, 0, 0)]
     assert writer.received == 4 and writer.duplicates == 1
     assert cleanup == []
     writer.cleanup_after_complete_inventory()
