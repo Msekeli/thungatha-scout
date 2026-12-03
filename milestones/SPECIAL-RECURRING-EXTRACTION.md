@@ -206,13 +206,20 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 
 ### REC-05 — Run finalisation and progress
 
-- Separate extraction outcome finalisation from `possibly_expired` lifecycle reconciliation.
-- Preserve source-level and batch-level progress.
-- Report successful, empty, partial and failed outcomes accurately.
-- Report inserted, skipped-existing and freshness-rejected counts where supported.
-- Ensure finalisation cannot expire, archive or delete existing vacancies.
+**Status:** Implemented; verification pending.
 
-**Acceptance:** Completing recurring extraction cannot mutate existing vacancies through finalisation or lifecycle reconciliation.
+- Extraction-run finalisation now accepts an explicit `reconcile_missing` policy, defaulting to the existing behavior for non-recurring extraction.
+- Recurring ATS runs pass `reconcile_missing=False`; successful recurring runs therefore do not execute the `UPDATE vacancies ... status = 'possibly_expired'` reconciliation.
+- Existing onboarding/direct extraction retains the default reconciliation behavior.
+- Run outcome, completeness, baseline, inserted, unchanged and freshness-excluded counters continue to be finalised through the existing run contract.
+- Recurring skipped-existing records are counted separately in the writer, then included in the existing `jobs_unchanged` field because no dedicated database/API field exists. Unknown-date insert counts remain writer-local for the same reason.
+- Batch aggregation continues to derive successful/failed source counts and vacancy totals from each source's latest run. No batch schema change was introduced.
+- Added a focused repository test asserting recurring finalisation records zero missing vacancies and does not issue the vacancy lifecycle UPDATE. Existing non-recurring reconciliation behavior remains covered.
+
+**Verification:** Tests and repository quality checks have not been run.
+
+**Acceptance limitation:** The configured ATS recurring path is protected from lifecycle reconciliation. Generic career-page recurring extraction remains outside this implementation and must not be treated as supported.
+
 
 ### REC-06 — Failure handling and performance
 
