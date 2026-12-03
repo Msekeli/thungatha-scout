@@ -42,6 +42,9 @@ export type ExtractionRun = {
   jobs_received: number;
   jobs_inserted: number;
   jobs_updated: number;
+  jobs_unchanged?: number;
+  jobs_excluded_freshness?: number;
+  jobs_excluded_location?: number;
   jobs_added?: number;
   jobs_missing?: number;
   is_baseline?: boolean;
