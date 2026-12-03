@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from collections.abc import Mapping
 from dataclasses import replace
@@ -48,20 +49,24 @@ async def retrieve_adapter_stream(
             if result.vacancies:
                 await emit(result.vacancies)
             result = replace(result, vacancies=[])
+    except asyncio.CancelledError:
+        await _close_cancelled_adapter(adapter)
+        raise
     except BatchPersistenceError:
-        try:
-            await adapter.close()
-        except Exception as error:  # noqa: BLE001
-            logger.warning(
-                "Adapter close failed while preserving a persistence error (%s).",
-                type(error).__name__,
-            )
+        await _close_cancelled_adapter(adapter)
         raise
     except ValueError as exception:
         result = _failure("malformed", "Invalid adapter configuration", exception)
     except Exception as exception:  # noqa: BLE001
         result = _failure("transient_failure", "Adapter retrieval failed", exception)
     return await _close_adapter(adapter, result)
+
+
+async def _close_cancelled_adapter(adapter) -> None:
+    try:
+        await asyncio.wait_for(adapter.close(), timeout=5)
+    except Exception as error:  # noqa: BLE001
+        logger.warning("Adapter close failed during cancellation (%s).", type(error).__name__)
 
 
 async def _close_adapter(adapter, result):
