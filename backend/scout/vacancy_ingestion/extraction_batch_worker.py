@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import traceback
 from uuid import UUID
 
 from scout.persistence.database_connection import get_database_connection
@@ -55,12 +56,12 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
             detail = safe_exception_detail(error)
             logger.error(
                 "Batch source extraction failed: batch_id=%s source_id=%s "
-                "adapter_key=%s error=%s",
+                "adapter_key=%s error=%s\n%s",
                 batch_id,
                 source_id,
                 source.get("adapter_key", "unknown"),
                 detail,
-                exc_info=(type(error), RuntimeError(detail), error.__traceback__),
+                traceback="".join(traceback.format_tb(error.__traceback__)),
             )
             with get_database_connection() as connection, connection.transaction():
                 runs = ExtractionRunRepository(connection)
