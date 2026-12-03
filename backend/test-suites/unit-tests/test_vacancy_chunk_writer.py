@@ -60,7 +60,9 @@ def test_streamed_batches_are_chunked_and_deduplicated(monkeypatch):
 
     monkeypatch.setattr(module, "VacancyRepository", VacancyRepository)
     monkeypatch.setattr(module, "ExtractionRunRepository", RunRepository)
-    monkeypatch.setattr(enrichment_module, "enrich_vacancies", lambda _factory, batch: batch)
+    monkeypatch.setattr(
+        enrichment_module, "enrich_vacancies", lambda _factory, batch: batch
+    )
     source_id = uuid4()
     writer = module.VacancyChunkWriter(
         FakeConnection,
