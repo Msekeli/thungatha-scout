@@ -30,6 +30,13 @@ class ExtractionBatchReadOperations:
         ).fetchone()
         return _without_legacy_location_counter(batch)
 
+    def list_recent(self, limit: int = 20) -> list[dict]:
+        batches = self._connection.execute(
+            "SELECT * FROM extraction_batches ORDER BY created_at DESC LIMIT %s",
+            (limit,),
+        ).fetchall()
+        return [_without_legacy_location_counter(batch) for batch in batches]
+
     def with_source_progress(self, batch: dict | None) -> dict | None:
         if batch is None:
             return None
