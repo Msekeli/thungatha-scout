@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { ExtractionBatch } from "../api";
 
-type Props = { batch: ExtractionBatch | null; sourceCount: number; actionPending: string | null;
+type Props = { batch: ExtractionBatch | null; sourceCount: number; loading: boolean; actionPending: string | null;
   onPause: () => void; onResume: () => void; onCancel: () => void };
 const labels: Record<string, string> = { queued: "Queued", running: "Running",
   pause_requested: "Pausing", paused: "Paused", cancel_requested: "Cancelling",
@@ -33,7 +33,7 @@ function ProgressRing({ value }: { value: number }) {
     </div>
   </div>;
 }
-export function ExtractionBatchControls({ batch, sourceCount, actionPending, onPause, onResume, onCancel }: Props) {
+export function ExtractionBatchControls({ batch, sourceCount, loading, actionPending, onPause, onResume, onCancel }: Props) {
   const current = batch && active.includes(batch.state) ? batch : null;
   if (!current) return <section className="flex shrink-0 items-center gap-5 rounded-xl border bg-card p-4">
     <ProgressRing value={0} />
