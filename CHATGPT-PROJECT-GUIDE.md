@@ -4,7 +4,7 @@ Use this document as the operating brief for ChatGPT conversations and implement
 
 ## Product objective
 
-Build Thungatha Scout as an unattended employer-sourced vacancy ingestion and publishing system. The administrator's main routine action is to paste official employer careers/ATS URLs, confirm employer identity and source relationship, and activate sources. Scout should then run without routine vacancy-by-vacancy approval.
+Build Thungatha Scout as an unattended employer-sourced vacancy ingestion and publishing system. The administrator manually adds companies they have already researched and chosen to include. Adding a company is the complete inclusion decision; registered sources are immediately included in extraction. Scout should then run without routine vacancy-by-vacancy approval.
 
 V1 scope: Cape Town initial vacancy relevance; Greenhouse reference adapter; existing Lever and Teamtailor work preserved; next adapter sequence is Workable then Workday, followed by employer-specific SuccessFactors investigation; private admin UI; automated extraction, validation, deduplication, exception handling and publishing. Greenhouse is the reference flow already exercised through Thungatha publication. No public job-search frontend and no recruiter self-service.
 
@@ -40,7 +40,7 @@ V1 scope: Cape Town initial vacancy relevance; Greenhouse reference adapter; exi
 
 An official ATS is provenance, not a guarantee of vacancy quality. A vacancy must have a meaningful title/description, credible South African location or explicit South Africa remote eligibility, usable application destination, stable identity, valid content and no unresolved high-confidence duplicate. Unknown location is not automatically Cape Town. Failed/partial extraction never expires jobs.
 
-AI may assist with extraction/classification but cannot invent evidence or bypass hard gates. Deterministic code owns identity, URLs, deduplication, freshness, state transitions and publishing. Record the reason/evidence/rule version for every automated decision.
+AI may assist with extraction/classification but cannot invent evidence or bypass deterministic vacancy-quality and geographic rules. Deterministic code owns identity, URLs, deduplication, freshness, state transitions and publishing. Record the reason/evidence/rule version for every automated decision.
 
 ## Data boundary
 
@@ -117,3 +117,4 @@ The next implementation priority on `dev` is the dedicated special milestone `SP
 ## Special milestone scope update — 2 December 2026
 
 For `SPECIAL-AI-RUN-OPERATIONS`, do not limit the AI audit to vacancy enrichment. Map every current, experimental, scaffolded and planned AI use, including local employer discovery, careers-page/ATS discovery, employer/source classification assistance, vacancy extraction and normalisation, and logo candidate assessment/verification. Record actual invocation status and deterministic fallback. Also define a reviewed target repository structure and staged file-move map before reorganising code; preserve useful diagnostics and historical evidence.
+\n\n## Company inclusion rule — 3 December 2026\n\nOnly companies deliberately added by the administrator are registered. Adding a company is the sole inclusion decision. There are no employer approval, source verification, permission or activation states, UI controls, API endpoints or batch eligibility checks. Every registered source is included in extraction batches automatically. The only company-management action is deletion. Operational source health and extraction outcomes remain diagnostic and never gate inclusion.\n
