@@ -9,7 +9,7 @@ from scout.persistence.employer_source_repository import EmployerSourceRepositor
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.settings import get_settings
 from scout.vacancy_ingestion.adapter_retrieval import retrieve_adapter_stream
-from scout.vacancy_ingestion.extraction_source_eligibility import get_extraction_source
+from scout.vacancy_ingestion.source_extraction_lookup import get_source_for_extraction
 from scout.vacancy_ingestion.source_extraction_errors import UnsupportedAdapterError
 from scout.vacancy_ingestion.source_extraction_run_start import (
     start_source_extraction_run,
@@ -25,9 +25,7 @@ async def execute_source_extraction(
     batch_source_id: UUID | None,
 ) -> dict[str, Any]:
     with factory() as connection:
-        source = get_extraction_source(
-            EmployerSourceRepository(connection), source_id, batch_id
-        )
+        source = get_source_for_extraction(EmployerSourceRepository(connection), source_id)
     if source["adapter_key"] == "career_page":
         from scout.vacancy_ingestion.career_page_extraction_service import (
             CareerPageExtractionService,
