@@ -33,12 +33,9 @@ Out of scope for the initial release: a public job-search frontend duplicating T
 
 Use `direct_employer`, `recruitment_agency`, `staffing_company`, `hybrid`, `other`, or `unresolved`. Keep agencies/staffing firms separate from the direct-employer dataset. Do not automatically reject hybrid organizations; record evidence and review ambiguous cases.
 
-## Review states
+## Company and source management
 
-Company: `discovered`, `pending_review`, `approved`, `rejected`, `needs_review`, `inactive`.  
-Source: `discovered`, `pending_verification`, `verified`, `temporarily_unavailable`, `invalid`, `needs_review`, `inactive`.
-
-Preserve evidence and decision reasons. Do not silently delete unresolved or rejected records.
+A company is registered only when the administrator deliberately adds it. Adding a company is the complete inclusion decision, and all registered sources are included in extraction batches automatically. Companies have no approval, review, verification, permission or activation states. The only company-management action is deletion. Sources may be added or edited as configuration; operational extraction outcomes and computed source health are diagnostics only and never gate extraction inclusion.
 
 ## Vacancy rules
 
@@ -46,9 +43,9 @@ Retain, where available: stable ID, company/source IDs, source job ID, title, de
 
 Statuses: `active`, `possibly_expired`, `expired`, `removed`, `unavailable`, `needs_review`. A timeout, rate limit, or source outage must not immediately expire vacancies. Do not deduplicate on title alone. Preserve source evidence.
 
-## Human review and publishing
+## Quality and publishing
 
-Human approval is an explicit backend state, not just a UI button. Publish approved companies even if they have no jobs. Publish only approved/validated records to Thungatha’s Supabase project. Scout’s internal state stays separate. Publishing must be idempotent and send only new/changed records where possible.
+Company registration does not require a review state. Vacancy publication is governed by deterministic vacancy-quality and geographic rules, not employer/source approval. Publish qualifying records to Thungatha’s Supabase project. Scout’s internal state stays separate. Publishing must be idempotent and send only new/changed records where possible.
 
 ## Scheduling
 
@@ -99,18 +96,16 @@ The initial registry is split into two files because adapter definitions and emp
 
 The adapter registry must not contain employer-specific board identifiers or employer verification evidence. The employer/source registry must not become a copy of generic adapter capabilities. Adapter code should consume employer-specific configuration from the registry rather than hardcoding board slugs, tenants or site identifiers.
 
-### Verification boundaries
+### Technical evidence boundaries
 
 Keep these claims independent:
 
-1. Employer identity and organization classification.
-2. Evidence that the employer is a relevant recruitment source for Cape Town roles (for example, a history of Cape Town vacancies); this is not evidence of headquarters or physical presence.
-3. Relationship between the employer's official website/careers page and the external source or ATS board.
-4. Technical retrieval method and adapter capabilities.
-5. Source terms, permission and operational constraints.
-6. Human approval to use/publish the source or resulting records.
+1. Employer identity and organization classification are company details supplied or confirmed during manual registration.
+2. Vacancy relevance is evaluated from each vacancy's location evidence, not the employer's headquarters or physical presence.
+3. Source URL and adapter configuration identify the retrieval endpoint.
+4. Technical retrieval method, adapter capabilities and operational constraints are recorded for engineering and diagnostics.
 
-Evidence supporting one claim does not automatically verify another. In particular, a verified ATS board mapping does not establish employer identity, historical Cape Town recruitment relevance, source permission, adapter implementation readiness or approval.
+A source inspection or successful retrieval is technical information, not an additional company-registration or activation step.
 
 Unknown capabilities and unverified claims must remain explicitly unknown or pending. Do not infer a capability because an endpoint appears plausible or because one request succeeded. The current registry entries are an initial working dataset; their presence does not mean M1 persistence, schema validation, production readiness is complete.
 
@@ -178,7 +173,7 @@ This decision supersedes conflicting v1 implementation statements above and in o
 
 ### Product operating model
 
-- Scout is designed to operate unattended after an administrator registers and verifies an employer/source.
+- Scout is designed to operate unattended after an administrator manually registers a company and its source.
 - The administrator's normal responsibility is to add a company and its official careers/ATS URL. Manual addition is the inclusion decision; there is no separate confirmation or activation.
 - Scheduled extraction, normalisation, deterministic quality validation, deduplication, lifecycle reconciliation and publication run automatically.
 - Routine vacancy-by-vacancy human approval is removed. It is not a release prerequisite for every vacancy.
@@ -192,15 +187,13 @@ This decision supersedes conflicting v1 implementation statements above and in o
 
 A vacancy may auto-publish only when:
 
-1. Its employer and source are active and verified to the required level.
-2. The source is an employer-authorised official careers/ATS source and its use complies with applicable access restrictions and terms.
-3. A stable source-scoped vacancy identity exists.
-4. Required fields are present: meaningful title, employer identity, useful description, credible location or explicit remote arrangement, and a working/recognised application destination.
-5. Location and initial Cape Town scope are supported by evidence; unknown location is not silently treated as Cape Town.
-6. It is not a confirmed or unresolved high-confidence duplicate.
-7. Freshness and lifecycle checks pass without treating a failed/partial extraction as evidence of removal.
-8. The record passes content safety, URL and schema validation.
-9. The publishing payload matches the Thungatha contract and the idempotency key is stable.
+1. A stable source-scoped vacancy identity exists.
+2. Required fields are present: meaningful title, employer identity, useful description, credible location or explicit remote arrangement, and a working/recognised application destination.
+3. Location and initial Cape Town scope are supported by evidence; unknown location is not silently treated as Cape Town.
+4. It is not a confirmed or unresolved high-confidence duplicate.
+5. Freshness and lifecycle checks pass without treating a failed/partial extraction as evidence of removal.
+6. The record passes content safety, URL and schema validation.
+7. The publishing payload matches the Thungatha contract and the idempotency key is stable.
 
 Records failing a hard gate are suppressed/rejected with a reason. Records with uncertainty that cannot be resolved deterministically go to exception review. A successful ATS retrieval is not, by itself, proof that a vacancy should be published.
 
