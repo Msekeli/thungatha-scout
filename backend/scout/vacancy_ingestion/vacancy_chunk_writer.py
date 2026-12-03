@@ -8,14 +8,19 @@ from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVac
 
 
 class VacancyChunkWriter:
-    def __init__(self, factory, source, source_id: UUID, run_id: UUID, chunk_size: int):
+    def __init__(
+        self, factory, source, source_id: UUID, run_id: UUID, chunk_size: int,
+        insert_only: bool = False,
+    ):
         if chunk_size < 1:
             raise ValueError("Vacancy persistence chunk size must be positive.")
         self.factory, self.source = factory, source
         self.source_id, self.run_id, self.chunk_size = source_id, run_id, chunk_size
+        self.insert_only = insert_only
         self.seen_ids: set[str] = set()
         self.received = self.inserted = self.updated = self.duplicates = 0
         self.unchanged = self.excluded_freshness = 0
+        self.skipped_existing = self.unknown_dates = 0
 
     async def write(self, vacancies: list[NormalizedVacancy]) -> None:
         unique = []
@@ -33,28 +38,36 @@ class VacancyChunkWriter:
 
     async def _persist(self, chunk: list[NormalizedVacancy]) -> None:
         now = datetime.now(UTC)
-        freshness_excluded = sum(
-            not is_vacancy_fresh(item.published_at, item.source_updated_at, now)
-            for item in chunk
-        )
         with self.factory() as connection, connection.transaction():
-            inserted, updated = VacancyRepository(connection).upsert_batch(
-                self.source["employer_id"],
-                self.source_id,
-                self.source["source_url"],
-                chunk,
-                now=now,
-            )
+            repository = VacancyRepository(connection)
+            if self.insert_only:
+                result = repository.insert_new_batch(
+                    self.source["employer_id"], self.source_id,
+                    self.source["source_url"], chunk, now=now,
+                )
+                inserted, updated = result.inserted, 0
+                freshness_excluded = result.excluded_freshness
+                unchanged = result.skipped_existing
+                self.skipped_existing += result.skipped_existing
+                self.unknown_dates += result.unknown_dates
+            else:
+                freshness_excluded = sum(
+                    not is_vacancy_fresh(
+                        item.published_at, item.source_updated_at, now
+                    )
+                    for item in chunk
+                )
+                inserted, updated = repository.upsert_batch(
+                    self.source["employer_id"], self.source_id,
+                    self.source["source_url"], chunk, now=now,
+                )
+                unchanged = len(chunk) - freshness_excluded - inserted - updated
             self.received += len(chunk)
             self.inserted += inserted
             self.updated += updated
             self.excluded_freshness += freshness_excluded
-            self.unchanged += len(chunk) - freshness_excluded - inserted - updated
+            self.unchanged += unchanged
             ExtractionRunRepository(connection).update_progress(
-                self.run_id,
-                self.received,
-                self.inserted,
-                self.updated,
-                self.unchanged,
-                self.excluded_freshness,
+                self.run_id, self.received, self.inserted, self.updated,
+                self.unchanged, self.excluded_freshness,
             )
