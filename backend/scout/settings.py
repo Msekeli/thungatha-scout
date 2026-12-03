@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     extraction_adapter_concurrency: int = Field(default=1, ge=1, le=5)
     extraction_persistence_chunk_size: int = Field(default=50, ge=1, le=500)
     extraction_heartbeat_seconds: int = Field(default=15, ge=5, le=60)
+    extraction_request_timeout_seconds: int = Field(default=60, ge=5, le=300)
+    extraction_retry_attempts: int = Field(default=1, ge=0, le=2)
+    extraction_retry_backoff_seconds: float = Field(default=1.0, ge=0.1, le=10)
     extraction_stale_after_seconds: int = Field(default=90, ge=30, le=600)
     extraction_shutdown_grace_seconds: int = Field(default=90, ge=10, le=300)
 
