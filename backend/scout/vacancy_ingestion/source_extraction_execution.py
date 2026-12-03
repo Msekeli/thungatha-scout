@@ -56,7 +56,6 @@ async def execute_source_extraction(
         result = await retrieve_adapter_stream(
             adapter_factory(), source["adapter_config"], writer.write
         )
-        await writer.finish()
         if writer.duplicates:
             detail = (
                 f"{writer.duplicates} duplicate or invalid vacancy IDs were skipped."
@@ -72,5 +71,4 @@ async def execute_source_extraction(
         with factory() as connection, connection.transaction():
             return finish_source_extraction(connection, run_id, result, writer)
     except Exception as error:  # noqa: BLE001
-        await writer.finish()
         return finish_failed_source_extraction(factory, run_id, error, writer)
