@@ -35,6 +35,10 @@ def test_unchanged_conflict_only_refreshes_seen_metadata():
     VacancyRepository(connection).upsert_batch(
         uuid4(), uuid4(), "https://example.com", [vacancy]
     )
-    insert = next(query for query, _ in connection.calls if "INSERT INTO vacancies" in query)
+    insert = next(
+        query for query, _ in connection.calls if "INSERT INTO vacancies" in query
+    )
     assert "IS DISTINCT FROM" in insert
-    assert any("UPDATE vacancies SET raw_payload" in query for query, _ in connection.calls)
+    assert any(
+        "UPDATE vacancies SET raw_payload" in query for query, _ in connection.calls
+    )

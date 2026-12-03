@@ -9,6 +9,7 @@ from scout.persistence.vacancy_retention_operations import VacancyRetentionOpera
 from scout.vacancies.geography import is_south_african_location
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
+
 class VacancyIngestionOperations(VacancyRetentionOperations):
     def upsert_batch(
         self,
@@ -81,7 +82,12 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
                     "last_seen_at = NOW(), last_checked_at = NOW(), status = 'active', "
                     "archived_at = NULL, archived_reason = NULL "
                     "WHERE source_id = %s AND external_job_id = %s",
-                    (values["raw_payload"], fingerprint, source_id, vacancy.external_job_id),
+                    (
+                        values["raw_payload"],
+                        fingerprint,
+                        source_id,
+                        vacancy.external_job_id,
+                    ),
                 )
             elif row["inserted"]:
                 inserted += 1
@@ -90,8 +96,10 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
         if cleanup_expired:
             self.delete_expired_vacancies(source_id)
         return inserted, updated
-    def update_descriptions(self, source_id: UUID,
-                            vacancies: list[NormalizedVacancy]) -> None:
+
+    def update_descriptions(
+        self, source_id: UUID, vacancies: list[NormalizedVacancy]
+    ) -> None:
         for vacancy in vacancies:
             self._connection.execute(
                 "UPDATE vacancies SET description = %s, updated_at = NOW() "
