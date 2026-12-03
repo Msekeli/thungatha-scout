@@ -9,7 +9,9 @@ from scout.persistence.employer_source_repository import EmployerSourceRepositor
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.settings import get_settings
 from scout.vacancy_ingestion.adapter_retrieval import retrieve_adapter_stream
-from scout.vacancy_ingestion.source_extraction_lookup import get_source_for_extraction
+from scout.vacancy_ingestion.source_extraction_lookup import (
+    get_source_for_extraction,
+)
 from scout.vacancy_ingestion.source_extraction_errors import UnsupportedAdapterError
 from scout.vacancy_ingestion.source_extraction_run_start import (
     start_source_extraction_run,
