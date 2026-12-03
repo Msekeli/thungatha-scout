@@ -62,5 +62,23 @@ export function useEmployerSourceOperations({
       setSaving(false);
     }
   }
-  return { saveSource };
+  async function activateSource(source: EmployerSource) {
+    if (!employer) return;
+    const confirmed = window.confirm(
+      "Activate this source? Confirm that the employer identity and Cape Town presence are correct, this is the employer's official recruitment source, and you have verified that retrieval is permitted. A complete successful source validation is also required.",
+    );
+    if (!confirmed) return;
+    setSaving(true);
+    onError("");
+    try {
+      await scoutApi.activateSource(employer.id, source.id);
+      setSources(await scoutApi.listSources(employer.id));
+      onNotice("Source activated. It is now eligible for batch retrieval.");
+    } catch (reason) {
+      onError(reason instanceof Error ? reason.message : "Could not activate source.");
+    } finally {
+      setSaving(false);
+    }
+  }
+  return { saveSource, activateSource };
 }
