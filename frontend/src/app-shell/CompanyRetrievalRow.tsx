@@ -38,7 +38,6 @@ export function CompanyRetrievalRow({ employer, sources, runs }: Props) {
       hasComparison = true;
     }
   });
-  const received = latest.reduce((sum, run) => sum + run.jobs_received, 0);
   const added = latest.reduce((sum, run) => sum + run.jobs_inserted, 0);
   const updated = latest.reduce((sum, run) => sum + run.jobs_updated, 0);
   const unchanged = latest.reduce((sum, run) => sum + (run.jobs_unchanged ?? 0), 0);
