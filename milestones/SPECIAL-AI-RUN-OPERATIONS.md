@@ -472,7 +472,6 @@ No implementation, schema migration, live ATS benchmark, database integration te
 
 **Acceptance boundary:** The implementation and automated quality gates are complete. This milestone is marked **In review**, not Accepted, because the repository instructions require explicit user acceptance. Review the completed implementation and decide whether to accept the milestone; live provider/database smoke tests can remain a separately approved operational verification step.
 
-
 ## Operating-model correction — 3 December 2026
 
 The 3 December company-inclusion decision in `THUNGATHA-SCOUT-SOURCE-OF-TRUTH.md` supersedes the earlier source-eligibility design recorded in this milestone. Only companies deliberately added by the administrator are registered. Every registered source is immediately included in extraction batches. Employer approval, source verification, permission, activation and batch eligibility checks are not part of the current product. Operational source health and extraction outcomes are diagnostic only.
