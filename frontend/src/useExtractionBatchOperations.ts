@@ -11,7 +11,7 @@ type Options = {
 
 export function useExtractionBatchOperations(options: Options) {
   const { onError } = options;
-  const { batch, applyBatch } = useExtractionBatchPolling(options);
+  const { batch, applyBatch, loading } = useExtractionBatchPolling(options);
   const [actionPending, setActionPending] = useState<string | null>(null);
 
   const startBatch = useCallback(async () => {
@@ -49,6 +49,7 @@ export function useExtractionBatchOperations(options: Options) {
 
   return {
     batch,
+    batchLoading: loading,
     batchActive: Boolean(batch && isExtractionBatchActive(batch)),
     actionPending,
     startBatch,
