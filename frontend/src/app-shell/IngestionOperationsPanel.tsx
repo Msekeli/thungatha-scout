@@ -36,12 +36,13 @@ export function IngestionOperationsPanel(props: Props) {
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden py-3">
       <nav className="flex shrink-0 justify-center" aria-label="Operations views">
-        <div className="inline-flex flex-wrap rounded-xl border bg-card p-1">
+        <div className="inline-flex flex-wrap items-center gap-1 border-b border-border">
           {views.map(({ id, label, icon: Icon }) => (
             <Button
               key={id}
               size="sm"
-              variant={view === id ? "default" : "ghost"}
+              variant="ghost"
+              className={`rounded-none border-b-2 px-4 ${view === id ? "border-primary text-foreground font-semibold" : "border-transparent text-muted-foreground hover:text-foreground"}`}
               onClick={() => setView(id)}
               aria-pressed={view === id}
             >
