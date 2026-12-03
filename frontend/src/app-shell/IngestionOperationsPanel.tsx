@@ -89,7 +89,7 @@ export function IngestionOperationsPanel(props: Props) {
           </div>
         </div>
       )}
-      {view === "history" && <ExtractionBatchReportHistory refreshKey={`${batch?.id ?? "none"}:${batch?.state ?? "none"}`} />}
+      {view === "history" && <div className="min-h-0 flex-1 overflow-y-auto"><ExtractionBatchReportHistory refreshKey={`${batch?.id ?? "none"}:${batch?.state ?? "none"}`} /></div>}
       {view === "reports" && <OperationsReportsPanel runs={runs} employers={employers} sources={sources} />}
       {view === "health" && <div className="min-h-0 flex-1 overflow-y-auto"><SourceStatusPanel employers={employers} sources={sources} runs={runs} /></div>}
     </section>
