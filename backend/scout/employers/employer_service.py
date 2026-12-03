@@ -84,14 +84,6 @@ class EmployerService:
         with self._connection_factory() as connection, connection.transaction():
             return EmployerSourceRepository(connection).create(values)
 
-    def activate_source(
-        self, employer_id: UUID, source_id: UUID, evidence_note: str
-    ) -> dict[str, Any] | None:
-        with self._connection_factory() as connection, connection.transaction():
-            return EmployerSourceRepository(connection).activate_after_validation(
-                employer_id, source_id, evidence_note
-            )
-
     def list_sources(self, employer_id: UUID) -> list[dict[str, Any]]:
         with self._connection_factory() as connection:
             return EmployerSourceRepository(connection).list_for_employer(employer_id)
