@@ -83,3 +83,13 @@ def test_partial_run_never_marks_vacancies_missing():
     assert run["jobs_added"] == 0
     assert run["jobs_missing"] == 0
     assert not connection.missing_query
+
+
+def test_finish_persists_explicit_unchanged_and_exclusion_counts():
+    connection = FakeConnection(previous=True)
+    run = ExtractionRunRepository(connection).finish(
+        uuid4(), "success", 7, 2, 1, True, None, 1, 2, 1
+    )
+    assert run["jobs_unchanged"] == 1
+    assert run["jobs_excluded_freshness"] == 2
+    assert run["jobs_excluded_location"] == 1
