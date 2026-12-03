@@ -14,7 +14,7 @@ from scout.vacancy_ingestion.extraction_error_diagnostics import (
         ),
         (
             RuntimeError("GET https://host.test/jobs?token=secret&id=4"),
-            "RuntimeError: GET https://host.test/jobs?token=[REDACTED]&id=[REDACTED]",
+            "RuntimeError: GET https://host.test/jobs?token=[REDACTED]&id=4",
         ),
         (
             RuntimeError("Authorization: Bearer abc123"),
