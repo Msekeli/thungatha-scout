@@ -41,6 +41,7 @@ export default function App({ onSignOut, administratorEmail }: AppProps) {
           running={jobs.batchActive}
           onRunNow={() => void jobs.fetchJobs()}
           batch={jobs.batch}
+          batchLoading={jobs.batchLoading}
           batchActionPending={jobs.actionPending}
           onPauseBatch={() => void jobs.pauseBatch()}
           onResumeBatch={() => void jobs.resumeBatch()}
