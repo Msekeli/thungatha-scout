@@ -29,7 +29,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
                 continue
             if not is_south_african_location(vacancy.location_text):
                 self._connection.execute(
-                    "DELETE FROM vacancies WHERE source_id = %s AND external_job_id = %s",
+                    "DELETE FROM vacancies WHERE source_id=%s AND external_job_id=%s",
                     (source_id, vacancy.external_job_id),
                 )
                 continue
@@ -49,7 +49,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
                     %(employer_id)s, %(source_id)s, %(external_job_id)s,
                     %(title)s, %(description)s, %(location_text)s, %(department)s,
                     %(office)s, %(source_url)s, %(application_url)s,
-                    %(published_at)s, %(source_updated_at)s, %(raw_payload)s, %(fingerprint)s
+                    %(published_at)s,%(source_updated_at)s,%(raw_payload)s,%(fingerprint)s
                 )
                 ON CONFLICT (source_id, external_job_id) DO UPDATE SET
                     title = EXCLUDED.title, description = EXCLUDED.description,
