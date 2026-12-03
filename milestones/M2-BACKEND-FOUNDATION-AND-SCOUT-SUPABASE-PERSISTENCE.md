@@ -255,7 +255,7 @@ The implementation sequence has been adjusted following the user's direction: bu
 - API routes reuse the existing employer/source application service and persistence repositories; no new ORM or database layer was introduced.
 - Added local Vite development CORS for localhost ports 5173.
 - Request validation and existing Problem Details error responses remain active.
-- Source creation still forces `status=discovered` and `permission_status=unknown`; API callers cannot approve their own sources.
+- Source creation stores configuration only. Companies and sources are immediately available for extraction; no approval or permission fields exist.
 
 **Frontend delivered**
 
