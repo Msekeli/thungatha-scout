@@ -41,7 +41,7 @@ async def persist_vacancy_chunks(
         await _enrich_persisted_chunk(factory, source_id, chunk)
     if vacancies:
         with factory() as connection, connection.transaction():
-            VacancyRepository(connection).delete_expired_vacancies()
+            VacancyRepository(connection).delete_expired_vacancies(source_id)
     return received, inserted, updated
 
 

@@ -11,7 +11,7 @@ AGE_FILTERS = {
     "8_14": "GREATEST(v.published_at, v.source_updated_at) < NOW() - INTERVAL '8 days' AND GREATEST(v.published_at, v.source_updated_at) >= NOW() - INTERVAL '15 days'",
     "15_30": "GREATEST(v.published_at, v.source_updated_at) < NOW() - INTERVAL '15 days' AND GREATEST(v.published_at, v.source_updated_at) >= NOW() - INTERVAL '31 days'",
     "over_30": "GREATEST(v.published_at, v.source_updated_at) < NOW() - INTERVAL '31 days'",
-    "undated": "v.source_updated_at IS NULL OR v.published_at IS NULL",
+    "undated": "v.published_at IS NULL AND v.source_updated_at IS NULL",
 }
 
 
@@ -68,7 +68,7 @@ class VacancyPageReadOperations:
             FROM vacancies v JOIN employer_sources s ON s.id = v.source_id
             JOIN employers e ON e.id = v.employer_id
             WHERE {where}
-            ORDER BY GREATEST(v.published_at, v.source_updated_at) DESC, v.created_at DESC
+            ORDER BY GREATEST(v.published_at, v.source_updated_at) DESC NULLS LAST, v.created_at DESC
             LIMIT %s OFFSET %s
             """,
             [*values, limit, offset],

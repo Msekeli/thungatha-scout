@@ -27,7 +27,7 @@ class VacancyExportReadOperations:
                    v.application_url, v.published_at, v.source_updated_at,
                    v.first_seen_at
             {joins} WHERE {where}
-            ORDER BY GREATEST(v.published_at, v.source_updated_at) DESC,
+            ORDER BY GREATEST(v.published_at, v.source_updated_at) DESC NULLS LAST,
                      v.created_at DESC, v.id ASC
             LIMIT %s OFFSET %s
             """,

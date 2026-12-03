@@ -43,8 +43,8 @@ def test_streamed_batches_are_chunked_and_deduplicated(monkeypatch):
             writes.append([item.external_job_id for item in batch])
             return len(batch), 0
 
-        def delete_expired_vacancies(self):
-            cleanup.append(True)
+        def delete_expired_vacancies(self, deleted_source_id):
+            cleanup.append(deleted_source_id)
 
     class RunRepository:
         def __init__(self, connection):
@@ -56,10 +56,11 @@ def test_streamed_batches_are_chunked_and_deduplicated(monkeypatch):
     monkeypatch.setattr(module, "VacancyRepository", VacancyRepository)
     monkeypatch.setattr(module, "ExtractionRunRepository", RunRepository)
     monkeypatch.setattr(module, "enrich_vacancies", lambda _factory, batch: batch)
+    source_id = uuid4()
     writer = module.VacancyChunkWriter(
         FakeConnection,
         {"employer_id": uuid4(), "source_url": "https://jobs.example"},
-        uuid4(),
+        source_id,
         uuid4(),
         2,
     )
@@ -75,4 +76,4 @@ def test_streamed_batches_are_chunked_and_deduplicated(monkeypatch):
     assert writer.received == 4 and writer.duplicates == 1
     assert cleanup == []
     writer.cleanup_after_complete_inventory()
-    assert cleanup == [True]
+    assert cleanup == [source_id]

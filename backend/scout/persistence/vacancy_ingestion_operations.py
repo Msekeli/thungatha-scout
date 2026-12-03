@@ -72,7 +72,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations):
             else:
                 updated += 1
         if cleanup_expired:
-            self.delete_expired_vacancies()
+            self.delete_expired_vacancies(source_id)
         return inserted, updated
 
     def update_descriptions(

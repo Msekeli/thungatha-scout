@@ -2,6 +2,7 @@ from uuid import UUID
 
 from psycopg.types.json import Jsonb
 
+from scout.persistence.vacancy_freshness_policy import parse_source_date
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 
@@ -23,8 +24,8 @@ def map_normalized_vacancy(
         "office": vacancy.office,
         "source_url": source_url,
         "application_url": vacancy.application_url,
-        "published_at": vacancy.published_at,
-        "source_updated_at": vacancy.source_updated_at,
+        "published_at": parse_source_date(vacancy.published_at),
+        "source_updated_at": parse_source_date(vacancy.source_updated_at),
         "raw_payload": Jsonb(dict(vacancy.raw_payload)),
         "fingerprint": fingerprint,
     }

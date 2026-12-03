@@ -93,4 +93,4 @@ class VacancyChunkWriter:
 
     def cleanup_after_complete_inventory(self) -> None:
         with self.factory() as connection, connection.transaction():
-            VacancyRepository(connection).delete_expired_vacancies()
+            VacancyRepository(connection).delete_expired_vacancies(self.source_id)
