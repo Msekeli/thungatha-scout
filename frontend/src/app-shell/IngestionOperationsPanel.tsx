@@ -51,7 +51,7 @@ export function IngestionOperationsPanel(props: Props) {
             <DashboardMetricCard label="Total sources" value={sources.length} icon={Layers} />
             <DashboardMetricCard label="Completed" value={completed} icon={Activity} />
             <DashboardMetricCard label="Running" value={batch?.source_progress.filter(x => x.status === "running").length ?? 0} icon={Play} />
-            <DashboardMetricCard label="Waiting" value={batch?.source_progress.filter(x => x.status === "pending").length ?? sources.length} icon={History} />
+            <DashboardMetricCard label="Waiting" value={batch ? batch.source_progress.filter(x => x.status === "pending").length : 0} icon={History} />
             <DashboardMetricCard label="Failed" value={batch?.failed_sources ?? 0} icon={HeartPulse} />
           </div>
           <div className="flex shrink-0 items-center justify-between gap-3">
