@@ -41,7 +41,7 @@ def _vacancy(external_id, published_at, source_updated_at):
     )
 
 
-def test_upsert_retains_undated_but_uses_valid_publication_date_first() -> None:
+def test_upsert_applies_freshness_admission_without_deleting_existing_rows() -> None:
     now = datetime.now(UTC)
     source_id, employer_id = uuid4(), uuid4()
     connection = RecordingConnection()
@@ -51,7 +51,7 @@ def test_upsert_retains_undated_but_uses_valid_publication_date_first() -> None:
         _vacancy("expired", now - timedelta(days=50), now - timedelta(days=40)),
     ]
     inserted, updated = VacancyRepository(connection).upsert_batch(
-        employer_id, source_id, "https://example.com", batch, cleanup_expired=True
+        employer_id, source_id, "https://example.com", batch
     )
     assert (inserted, updated) == (1, 0)
     insert_ids = [
@@ -60,21 +60,15 @@ def test_upsert_retains_undated_but_uses_valid_publication_date_first() -> None:
         if "INSERT INTO vacancies" in query
     ]
     assert insert_ids == ["undated"]
-    deletes = [c for c in connection.calls if "DELETE FROM vacancies" in c[0]]
-    assert deletes == [
-        (
-            f"DELETE FROM vacancies v WHERE v.source_id = %s AND NOT ({FRESHNESS_SQL})",
-            (source_id,),
-        )
-    ]
+    assert not any("DELETE FROM vacancies" in query for query, _ in connection.calls)
 
 
-def test_delete_expired_vacancies_is_strictly_scoped_to_one_source() -> None:
-    source_a = uuid4()
+def test_separate_retention_operation_is_strictly_scoped_to_one_source() -> None:
+    source_id = uuid4()
     connection = RecordingConnection()
-    deleted = VacancyRepository(connection).delete_expired_vacancies(source_a)
+    deleted = VacancyRepository(connection).delete_expired_vacancies(source_id)
     assert deleted == 1
     query, params = connection.calls[0]
     assert "v.source_id = %s" in query
     assert f"NOT ({FRESHNESS_SQL})" in query
-    assert params == (source_a,)
+    assert params == (source_id,)
