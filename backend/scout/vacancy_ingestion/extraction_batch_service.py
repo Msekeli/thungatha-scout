@@ -43,14 +43,6 @@ class ExtractionBatchService:
         self._tasks.launch(batch, token)
         return self.get(batch["id"])
 
-    def list_recent(self, limit: int = 20) -> list[dict]:
-        with get_database_connection() as connection, connection.transaction():
-            repository = ExtractionBatchRepository(connection)
-            return [
-                repository.with_source_progress(batch)
-                for batch in repository.list_recent(limit)
-            ]
-
     def get(self, batch_id: UUID) -> dict | None:
         with get_database_connection() as connection, connection.transaction():
             repository = ExtractionBatchRepository(connection)
