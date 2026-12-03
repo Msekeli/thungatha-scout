@@ -5,7 +5,7 @@
 
 ## 1. Product model
 
-Scout is an unattended employer-sourced vacancy ingestion and publishing system supporting Thungatha. The administrator's main recurring action is adding an employer by pasting an official careers/ATS URL and confirming the employer/source identity. Once a source is verified and activated, Scout operates automatically.
+Scout is an unattended employer-sourced vacancy ingestion and publishing system supporting Thungatha. The administrator manually adds companies they have already researched and chosen to include, together with their official careers/ATS URLs. Registration immediately makes the company and its sources available for extraction.
 
 Routine human approval of every vacancy is not part of the operating model. Human attention is reserved for exceptions and administrative control.
 
@@ -29,7 +29,7 @@ The backend owns business rules and all privileged database writes. The React cl
 
 **Scout project owns:**
 
-- Employers and verification evidence.
+- Employers and their manually registered company details.
 - Employer sources and adapter configuration.
 - Retrieved vacancy observations and normalised vacancies.
 - Meaningful vacancy versions and content hashes.
@@ -350,3 +350,4 @@ AI features are exposed as explicit user-facing workflows: job-fit analysis agai
 ### Implementation status and next work
 
 The current Scout backend declares optional Gemini/Groq SDK dependencies and AI-related environment settings, but the example environment sets `AI_ENABLED=false`; these declarations are not evidence of a working feature. Audit the current code and tests before implementation. Deliver the provider foundation, local Ollama/Qwen validation, Scout enrichment use cases, Thungatha user-facing AI use cases and Camber feasibility as separate reviewable checkpoints. No paid plan or recurring cloud workload is authorized by this design.
+\n\n## Company inclusion rule — 3 December 2026\n\nOnly companies deliberately added by the administrator are registered. Adding a company is the complete inclusion decision. All registered sources are automatically included in extraction batches. Remove employer approval, source verification, permission and activation states and checks from the application. The only company-management action is deletion. Source health and extraction outcomes are operational diagnostics only and never gate extraction inclusion.\n
