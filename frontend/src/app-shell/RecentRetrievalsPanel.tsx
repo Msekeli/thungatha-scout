@@ -35,7 +35,6 @@ export function RecentRetrievalsPanel({ employers, sources, runs }: Props) {
           const blocked = blockedOutcomes.includes(run.outcome);
           const partial =
             !failed && !blocked && (!run.complete || !["success", "empty"].includes(run.outcome));
-          const unchanged = Math.max(0, run.jobs_received - run.jobs_inserted - run.jobs_updated);
           const variant = failed ? "destructive" : blocked || partial ? "outline" : "secondary";
 
           return (
@@ -55,7 +54,9 @@ export function RecentRetrievalsPanel({ employers, sources, runs }: Props) {
                 <span>{run.jobs_received} received</span>
                 <span>{run.jobs_inserted} new</span>
                 <span>{run.jobs_updated} updated</span>
-                <span>{unchanged} unchanged</span>
+                <span>{run.jobs_unchanged ?? 0} unchanged</span>
+                <span>{run.jobs_excluded_freshness ?? 0} freshness excluded</span>
+                <span>{run.jobs_excluded_location ?? 0} location excluded</span>
               </div>
               {run.detail && <p className="text-xs text-muted-foreground">{run.detail}</p>}
             </div>
