@@ -61,7 +61,7 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
                 source_id,
                 source.get("adapter_key", "unknown"),
                 detail,
-                traceback="".join(traceback.format_tb(error.__traceback__)),
+                "".join(traceback.format_tb(error.__traceback__)),
             )
             with get_database_connection() as connection, connection.transaction():
                 runs = ExtractionRunRepository(connection)
