@@ -20,10 +20,16 @@ class Connection:
 
 def vacancy(identifier, location="Cape Town"):
     return NormalizedVacancy(
-        external_job_id=identifier, title="Engineer", description="Role",
-        location_text=location, department=None, office=None,
-        application_url="https://example.com/apply", published_at=identifier,
-        source_updated_at=None, raw_payload={"id": identifier},
+        external_job_id=identifier,
+        title="Engineer",
+        description="Role",
+        location_text=location,
+        department=None,
+        office=None,
+        application_url="https://example.com/apply",
+        published_at=identifier,
+        source_updated_at=None,
+        raw_payload={"id": identifier},
     )
 
 
@@ -44,18 +50,31 @@ def test_writer_separates_unchanged_and_excluded_outcomes(monkeypatch):
 
     monkeypatch.setattr(writer_module, "VacancyRepository", Vacancies)
     monkeypatch.setattr(writer_module, "ExtractionRunRepository", Runs)
-    monkeypatch.setattr(writer_module, "is_vacancy_fresh", lambda published, *_: published != "old")
-    monkeypatch.setattr(writer_module, "is_south_african_location", lambda value: value != "Outside")
-    monkeypatch.setattr(enrichment_module, "enrich_vacancies", lambda _factory, items: items)
+    monkeypatch.setattr(
+        writer_module, "is_vacancy_fresh", lambda published, *_: published != "old"
+    )
+    monkeypatch.setattr(
+        writer_module, "is_south_african_location", lambda value: value != "Outside"
+    )
+    monkeypatch.setattr(
+        enrichment_module, "enrich_vacancies", lambda _factory, items: items
+    )
     writer = writer_module.VacancyChunkWriter(
-        Connection, {"employer_id": uuid4(), "source_url": "https://example.com"},
-        uuid4(), uuid4(), 10,
+        Connection,
+        {"employer_id": uuid4(), "source_url": "https://example.com"},
+        uuid4(),
+        uuid4(),
+        10,
     )
 
     async def run():
-        await writer.write([
-            vacancy("old"), vacancy("outside", "Outside"), vacancy("same"),
-        ])
+        await writer.write(
+            [
+                vacancy("old"),
+                vacancy("outside", "Outside"),
+                vacancy("same"),
+            ]
+        )
         await writer.finish()
 
     asyncio.run(run())
