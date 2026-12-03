@@ -162,8 +162,8 @@ A vacancy is eligible only if:
 3. Stable source-scoped external identity exists.
 4. Title, meaningful description, employer, credible location/remote arrangement and usable application destination are present.
 5. Cape Town scope is supported; unknown is not assumed eligible.
-6. It is not a confirmed or unresolved high-confidence duplicate.
-7. Freshness and lifecycle checks pass.
+4. It is not a confirmed or unresolved high-confidence duplicate.
+5. Freshness and lifecycle checks pass.
 8. Schema, URL and content validation pass.
 9. The destination payload and stable idempotency key are valid.
 
@@ -286,7 +286,7 @@ Ollama is the default local inference runtime during development and testing. Qw
 
 Configure one primary provider and optional fallback. Do not call both providers for every record. Cache validated results by input/content hash and prompt/schema version. Bound input characters, output tokens, timeouts and retries. Validate structured responses; preserve source content and send unresolved/low-confidence cases to existing exception handling.
 
-Camber is a separate cloud coding agent/workspace for development assistance, PostgreSQL/crawler-result analysis, extraction experiments and long-running development jobs. It is not an inference provider or Scout runtime dependency. Verify its MCP/tool interfaces and data handling before connecting development databases. AI is not authoritative for source permission, employer approval, vacancy identity, lifecycle, quality-gate overrides or publishing. API keys are server-side secrets. AI and crawler remain disabled by default until local configuration and smoke tests are completed. Student/free access does not imply unlimited API quota or free production usage; verify Gemini API tier, model limits and data terms.
+Camber is a separate cloud coding agent/workspace for development assistance, PostgreSQL/crawler-result analysis, extraction experiments and long-running development jobs. It is not an inference provider or Scout runtime dependency. Verify its MCP/tool interfaces and data handling before connecting development databases. AI is not authoritative for vacancy identity, lifecycle, quality-gate overrides or publishing. API keys are server-side secrets. AI and crawler remain disabled by default until local configuration and smoke tests are completed. Student/free access does not imply unlimited API quota or free production usage; verify Gemini API tier, model limits and data terms.
 
 ### Dependencies and configuration
 
@@ -344,7 +344,7 @@ AI features are exposed as explicit user-facing workflows: job-fit analysis agai
 - Cache deterministic enrichment using content hash plus prompt/schema version. Bound prompt size, output tokens, timeouts, concurrency and retries.
 - Validate every structured response. Preserve original source content and evidence references; log provider/model and validation outcome, not secrets.
 - Deterministic code owns identity, URLs, deduplication, timestamps, state transitions, hard quality gates, authorization, persistence and publishing.
-- AI cannot approve sources, grant permission, override hard gates, infer removal from failed/partial extraction, or publish records directly.
+- AI cannot override hard gates, infer removal from failed/partial extraction, or publish records directly.
 - Keep a safe no-AI path: provider outage, malformed output, quota exhaustion or disabled configuration must not corrupt records or prevent deterministic workflows from operating.
 
 ### Implementation status and next work
