@@ -5,37 +5,12 @@ import { Badge } from "@/components/ui/badge";
 import type { Employer, EmployerSource, ExtractionBatch } from "../api";
 import { ExtractionBatchSourceProgress } from "./ExtractionBatchSourceProgress";
 import { downloadExtractionBatchCsv } from "./extraction-batch-csv";
+import { activeExtractionReportStates, extractionReportLabels, extractionReportStatusStyles } from "./extraction-batch-report-status";
 
 type Props = { batch: ExtractionBatch; employers: Employer[]; sources: EmployerSource[] };
-const activeStates = ["queued", "running", "pause_requested", "paused", "cancel_requested"];
-const labels: Record<string, string> = {
-  queued: "Queued",
-  running: "In progress",
-  pause_requested: "Pausing",
-  paused: "Paused",
-  cancel_requested: "Cancelling",
-  cancelled: "Cancelled",
-  succeeded: "Completed",
-  partial: "Completed with issues",
-  failed: "Failed",
-  interrupted: "Interrupted",
-};
-const statusStyle: Record<string, string> = {
-  running: "border-sky-500/40 text-sky-400",
-  queued: "border-slate-500/40 text-slate-300",
-  paused: "border-amber-500/40 text-amber-400",
-  pause_requested: "border-amber-500/40 text-amber-400",
-  cancel_requested: "border-amber-500/40 text-amber-400",
-  succeeded: "border-emerald-500/40 text-emerald-400",
-  partial: "border-amber-500/40 text-amber-400",
-  failed: "border-red-500/40 text-red-400",
-  interrupted: "border-red-500/40 text-red-400",
-  cancelled: "border-slate-500/40 text-slate-300",
-};
-
 export function ExtractionBatchHistoryEntry({ batch, employers, sources }: Props) {
   const [expanded, setExpanded] = useState(false);
-  const active = activeStates.includes(batch.state);
+  const active = activeExtractionReportStates.includes(batch.state);
   const reportDate = batch.started_at ?? batch.created_at;
   const title = reportDate ? new Date(reportDate).toLocaleString() : "Start time unavailable";
   return (
@@ -43,8 +18,8 @@ export function ExtractionBatchHistoryEntry({ batch, employers, sources }: Props
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className={statusStyle[batch.state] ?? ""}>
-              {labels[batch.state] ?? batch.state}
+            <Badge variant="outline" className={extractionReportStatusStyles[batch.state] ?? ""}>
+              {extractionReportLabels[batch.state] ?? batch.state}
             </Badge>
             {active && <span className="text-xs text-sky-400">Live</span>}
             <span className="text-sm font-medium">{title}</span>
