@@ -58,7 +58,7 @@ class ExtractionBatchReadOperations:
             "run.detail, run.started_at, run.finished_at "
             "FROM jsonb_to_recordset((SELECT source_snapshot "
             "FROM extraction_batches WHERE id = %s)) "
-            "AS snapshot(id UUID, adapter_key TEXT) "
+            "AS snapshot(id UUID, adapter_key TEXT, source_url TEXT, employer_name TEXT) "
             "LEFT JOIN employer_sources source ON source.id = snapshot.id "
             "LEFT JOIN employers employer ON employer.id = source.employer_id "
             "LEFT JOIN LATERAL (SELECT id, outcome, complete, jobs_received, "
