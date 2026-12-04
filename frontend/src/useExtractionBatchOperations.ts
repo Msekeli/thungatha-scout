@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { scoutApi } from "./api";
 import { isExtractionBatchActive, useExtractionBatchPolling } from "./useExtractionBatchPolling";
 
@@ -13,8 +13,11 @@ export function useExtractionBatchOperations(options: Options) {
   const { onError } = options;
   const { batch, applyBatch, loading } = useExtractionBatchPolling(options);
   const [actionPending, setActionPending] = useState<string | null>(null);
+  const startInFlight = useRef(false);
 
   const startBatch = useCallback(async () => {
+    if (startInFlight.current || (batch && isExtractionBatchActive(batch))) return;
+    startInFlight.current = true;
     setActionPending("start");
     try {
       if (batch && isExtractionBatchActive(batch)) return;
@@ -22,6 +25,7 @@ export function useExtractionBatchOperations(options: Options) {
     } catch (error) {
       onError(error instanceof Error ? error.message : "Could not start extraction.");
     } finally {
+      startInFlight.current = false;
       setActionPending(null);
     }
   }, [applyBatch, batch, onError]);
