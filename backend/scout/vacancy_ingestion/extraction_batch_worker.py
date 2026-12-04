@@ -5,7 +5,10 @@ from scout.persistence.database_connection import get_database_connection
 from scout.persistence.extraction_batch_repository import ExtractionBatchRepository
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.settings import Settings, get_settings
-from scout.vacancy_ingestion.extraction_batch_scheduler import BatchSourceScheduler
+from scout.vacancy_ingestion.extraction_batch_scheduler import (
+    BatchCancellationTimeout,
+    BatchSourceScheduler,
+)
 from scout.vacancy_ingestion.extraction_batch_worker_persistence import (
     ExtractionBatchWorkerPersistence,
 )
@@ -36,14 +39,32 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
         scheduler = BatchSourceScheduler(
             self._settings.extraction_batch_concurrency,
             self._settings.extraction_adapter_concurrency,
+            self._settings.extraction_cancel_grace_seconds,
         )
-        await scheduler.execute(
-            pending,
-            stopping,
-            lambda: self._get(batch_id)["state"],
-            lambda source: self._extract(batch_id, source),
-        )
+        try:
+            await scheduler.execute(
+                pending,
+                stopping,
+                lambda: self._get(batch_id)["state"],
+                lambda source: self._extract(batch_id, source),
+            )
+        except BatchCancellationTimeout as error:
+            self._finalize_cancellation_timeout(batch_id, str(error))
+            return
         self._finish_boundary(batch_id, stopping.is_set())
+
+    def _finalize_cancellation_timeout(self, batch_id: UUID, detail: str) -> None:
+        with get_database_connection() as connection, connection.transaction():
+            repository = ExtractionBatchRepository(connection)
+            ExtractionRunRepository(connection).delete_incomplete_batch_runs(
+                batch_id
+            )
+            repository.record_source(batch_id)
+            repository.interrupt(
+                batch_id,
+                "Cancellation timed out; active source tasks did not stop cleanly. "
+                + detail,
+            )
 
     async def _extract(self, batch_id: UUID, source: dict) -> None:
         source_id = UUID(source["id"])
