@@ -43,8 +43,10 @@ def test_retry_replay_skips_vacancies_already_committed(monkeypatch):
         def insert_new_batch(self, _employer, _source, _url, items, **_kwargs):
             writes.extend(item.external_job_id for item in items)
             return SimpleNamespace(
-                inserted=len(items), skipped_existing=0,
-                excluded_freshness=0, unknown_dates=0,
+                inserted=len(items),
+                skipped_existing=0,
+                excluded_freshness=0,
+                unknown_dates=0,
             )
 
     class Runs:
@@ -59,7 +61,10 @@ def test_retry_replay_skips_vacancies_already_committed(monkeypatch):
     writer = module.VacancyChunkWriter(
         Connection,
         {"employer_id": uuid4(), "source_url": "https://example.com"},
-        uuid4(), uuid4(), 10, insert_only=True,
+        uuid4(),
+        uuid4(),
+        10,
+        insert_only=True,
     )
 
     asyncio.run(writer.write([vacancy("committed"), vacancy("new")]))

@@ -78,4 +78,3 @@ def test_recurring_writer_uses_insert_only_and_tracks_duplicate_outcomes(monkeyp
     assert writer.skipped_existing == 1 and writer.unchanged == 1
     assert writer.excluded_freshness == 1 and writer.unknown_dates == 1
     assert progress == [(3, 1, 0, 1, 1)]
-

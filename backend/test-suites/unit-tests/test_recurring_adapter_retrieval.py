@@ -52,4 +52,3 @@ async def test_recurring_retries_are_bounded(monkeypatch):
 
     assert result.outcome == "rate_limited"
     assert calls == 2
-
