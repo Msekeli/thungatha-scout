@@ -71,9 +71,10 @@ Known configured ATS sources should not be crawled or platform-detected again on
 
 - A vacancy dated exactly 35 days before the extraction reference time is eligible.
 - A vacancy older than 35 days is not admitted as a new vacancy.
-- Use a valid `source_updated_at` value first because it represents the employer/source's latest recorded activity.
-- If `source_updated_at` is missing or unusable, fall back to a valid `published_at`.
-- If neither date is usable, admit the vacancy and record its date as unknown/unclassified.
+- Evaluate a valid `published_at` value first. If it is within the inclusive 35-day window, it determines freshness; do not replace a recent publication date with an update timestamp.
+- If `published_at` is older than 35 days, inspect a valid `source_updated_at`. A recent update makes the vacancy eligible; an old or missing update leaves the vacancy stale.
+- If `published_at` is missing or unusable, use a valid `source_updated_at` as the fallback.
+- If neither date is usable, admit the vacancy and record its date as unknown/unclassified. Some sources expose only a publication date; that date remains usable without an update field.
 - This is an admission rule for vacancies returned by the current extraction only. It is not a retention, cleanup or deletion rule for records already stored in Scout.
 - Existing vacancies are not re-admitted or rejected by this check when an extraction encounters the same identity; recurring extraction skips the existing identity without changing it.
 - Post-extraction applies its own 35-day cleanup classification to the stored vacancy population, including records created before the current extraction and records not returned by the current source response. That classification is a cleanup-queue decision, not an extraction action.
@@ -133,7 +134,7 @@ The previous code investigation identified the following issues. Re-check them a
 - `VacancyIngestionOperations.upsert_batch` updates existing content and metadata on conflict; when the conflict produces no returned row, it also executes a follow-up UPDATE. It is not safe for recurring insertion-only use.
 - The INSERT column list includes `source_url`, but the VALUES list omits `%(source_url)s`. The mapper already supplies the value, and migration `0002-create-vacancies-and-extraction-runs.sql` defines `vacancies.source_url` as NOT NULL. This is a verified static SQL mismatch; no database operation was run.
 - Migration 0002 enforces UNIQUE `(source_id, external_job_id)`, which is the required final duplicate guard.
-- The approved freshness policy prefers a valid `source_updated_at`, falls back to `published_at`, admits unknown dates, and uses an inclusive 35-day boundary. The implementation and tests must match the source-of-truth decision record.
+- The approved freshness policy evaluates `published_at` first, consults `source_updated_at` only when publication is older than 35 days (or missing/invalid), admits unknown dates, and uses an inclusive 35-day boundary. The implementation and tests must match the 4 December 2026 source-of-truth decision.
 - `ExtractionRunFinishOperations.finish` performs `possibly_expired` reconciliation after a complete successful run. This remains a REC-05 blocker and is not changed in REC-02.
 
 ### Generic career-page boundary and limitations
@@ -177,15 +178,15 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 **Status:** Implemented; focused tests expanded on 4 December 2026; verification pending.
 
 - Verify and test the existing 35-day admission policy.
-- Prefer valid `source_updated_at`, then valid `published_at`.
-- Admit exactly 35 days old; reject older dates.
+- Prefer a recent `published_at`; consult `source_updated_at` only when publication is old or unavailable.
+- Admit exactly 35 days old; reject older dates unless a valid recent update rescues an old publication.
 - Admit and classify unknown dates.
 - Skip existing source/job identities and distinguish inserted from skipped records.
 - Added explicit insertion result counts for inserted, skipped-existing, freshness-excluded and unknown-date inserts.
 
-**Implementation evidence:** The policy now exposes the effective parsed date and falls back from an unusable publication date to the source update date. The insert-only operation counts database conflicts as skipped-existing and never updates them. Unknown dates are counted only for newly inserted records. Added focused tests for the inclusive boundary, stale dates, publication-date precedence, invalid-date fallback, unknown dates, UTC normalization, freshness exclusion before SQL, and duplicate conflict accounting. No schema change was required.
+**Implementation evidence:** The policy evaluates publication date first, uses a recent publication date unchanged, and consults the source update date only when publication is old or unavailable. Sources without an update field continue to use their publication date. The insert-only operation counts database conflicts as skipped-existing and never updates them. Unknown dates are counted only for newly inserted records. Focused tests cover the inclusive boundary, recent publication with an older update, old publication with a recent update, old publication without an update, missing/invalid dates, unknown dates and UTC normalization. No schema change was required.
 
-**Verification:** Tests and repository quality checks have not been run. Test expectations were updated to the approved source-update-first priority.
+**Verification:** Tests and repository quality checks have not been run. The prior source-update-first implementation and test expectation were superseded by the 4 December 2026 conditional rule.
 
 **Acceptance:** Freshness boundaries, fallback dates, unknown dates and duplicate handling behave exactly as specified.
 
