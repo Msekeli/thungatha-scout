@@ -253,6 +253,24 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 
 **Acceptance limitation:** Cancellation is cooperative at the async task/network boundary. A synchronous or non-cooperative adapter operation cannot be guaranteed to stop immediately. Generic career-page extraction remains outside the safe recurring ATS path. Adapter-level pagination bounds have not been independently verified in this checkpoint.
 
+### REC-06 diagnostics — next-run failure evidence
+
+**Status:** Instrumentation implemented on 4 December 2026; verification and live extraction pending.
+
+Recurring ATS extraction now records structured per-source diagnostics in `extraction_runs.diagnostics`:
+
+- Adapter outcome, completeness, pages fetched and provider-reported total when available.
+- Retry attempts, retry outcomes, timeout count and configured request timeout.
+- Normalized vacancy count; missing publication/update/both dates; missing and short descriptions; average description length.
+- Whether raw payloads contain recognizable requirements/qualification or responsibilities/duties keys.
+- Inserted, skipped-existing, freshness-excluded, unknown-date and duplicate/invalid-ID counts.
+
+Diagnostics record field presence and measurable content signals only. They do not claim to determine whether a description is genuinely job-specific or whether its requirements are complete. No vacancy admission, mapping, persistence, onboarding or post-extraction behavior is changed by this instrumentation.
+
+**Database prerequisite:** Apply migration `0029-add-extraction-run-diagnostics.sql` to the Scout Supabase database before running recurring extraction with this code. The migration adds a non-null JSONB diagnostics column to `extraction_runs`; no existing vacancy rows are modified.
+
+**Verification:** Focused tests were added for quality counters and retry/timeout reporting. Test execution, repository quality checks and the next live recurring extraction remain pending. Do not claim extraction reliability is fixed until the resulting per-source evidence has been reviewed.
+
 ### REC-07 — Regression testing and acceptance
 
 - Test insertion-only persistence and duplicate conflicts.
