@@ -174,7 +174,7 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 
 ### REC-03 — Freshness and duplicate handling
 
-**Status:** Implemented; verification pending. Tests added but not executed.
+**Status:** Implemented; focused tests expanded on 4 December 2026; verification pending.
 
 - Verify and test the existing 35-day admission policy.
 - Prefer valid `source_updated_at`, then valid `published_at`.
@@ -185,7 +185,7 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 
 **Implementation evidence:** The policy now exposes the effective parsed date and falls back from an unusable publication date to the source update date. The insert-only operation counts database conflicts as skipped-existing and never updates them. Unknown dates are counted only for newly inserted records. Added focused tests for the inclusive boundary, stale dates, publication-date precedence, invalid-date fallback, unknown dates, UTC normalization, freshness exclusion before SQL, and duplicate conflict accounting. No schema change was required.
 
-**Verification:** Tests and repository quality checks have not been run.
+**Verification:** Tests and repository quality checks have not been run. Test expectations were updated to the approved source-update-first priority.
 
 **Acceptance:** Freshness boundaries, fallback dates, unknown dates and duplicate handling behave exactly as specified.
 
@@ -224,7 +224,7 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 
 ### REC-06 — Failure handling and performance
 
-**Status:** Implemented; verification pending.
+**Status:** Implemented; failure-injection tests added on 4 December 2026; verification pending.
 
 - Added a configurable per-source ATS request timeout (60 seconds by default, bounded to 5–300 seconds).
 - Added bounded recurring-only retries for transient and rate-limited adapter outcomes (one retry by default, maximum two) with a bounded linear backoff.
@@ -235,7 +235,7 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 - Cancelled ATS source tasks finalise their run as incomplete with a sanitised cancellation detail; committed inserts remain committed and existing vacancies are not mutated.
 - Adapter cleanup is attempted on cancellation with a five-second bound.
 - Direct onboarding extraction does not use the recurring timeout/retry wrapper and retains its existing behavior.
-- Added focused tests for transient retry, rate-limit retry bounds, timeout retry, retry exhaustion and fresh adapter instances. Existing scheduler coverage exercises stopping active tasks after a cancellation request. Tests have not been executed.
+- Added focused tests for transient retry, rate-limit retry bounds, timeout retry, timeout exhaustion and fresh adapter instances. Added a retry-replay test proving already committed vacancy IDs are not written again when an adapter attempt is replayed. Existing scheduler coverage exercises stopping active tasks after a cancellation request. Tests have not been executed.
 
 **Verification:** Tests, builds and quality checks have not been run. No live source requests or database operations were performed.
 
