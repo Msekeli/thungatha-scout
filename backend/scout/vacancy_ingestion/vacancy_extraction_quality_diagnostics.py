@@ -1,6 +1,7 @@
 from collections.abc import Mapping
 from typing import Any
 
+from scout.persistence.vacancy_freshness_policy import parse_source_date
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 
@@ -21,11 +22,17 @@ class VacancyExtractionQualityDiagnostics:
     def record(self, vacancy: NormalizedVacancy) -> None:
         stats = self.counts
         stats["normalized_received"] += 1
+        published = parse_source_date(vacancy.published_at)
+        updated = parse_source_date(vacancy.source_updated_at)
         stats["missing_published_at"] += vacancy.published_at is None
         stats["missing_source_updated_at"] += vacancy.source_updated_at is None
-        stats["missing_both_dates"] += (
-            vacancy.published_at is None and vacancy.source_updated_at is None
+        stats["invalid_published_at"] += (
+            vacancy.published_at is not None and published is None
         )
+        stats["invalid_source_updated_at"] += (
+            vacancy.source_updated_at is not None and updated is None
+        )
+        stats["missing_both_dates"] += published is None and updated is None
         description = (vacancy.description or "").strip()
         stats["missing_description"] += not bool(description)
         stats["description_under_200_chars"] += 0 < len(description) < 200
