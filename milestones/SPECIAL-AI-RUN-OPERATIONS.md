@@ -484,3 +484,15 @@ Automated verification completed through GitHub Actions for code commit `ab34bb3
 - Format repository (run 2371): Prettier and Ruff formatting completed successfully. The workflow created formatting commit `c6a0e874775ce9f05dfb3e4550aefa9f7d77f25c`.
 
 The current `dev` branch includes the fix and formatting commit. No local Scout Supabase migration was applied and no live ATS extraction batch was started. Live source retrieval and post-migration database verification remain outstanding. The correction remains in review; do not mark the special milestone Accepted based on CI alone.
+
+## Decision addendum — incremental post-extraction AI workload (4 December 2026)
+
+The separate SPECIAL-POST-EXTRACTION-CLEANING milestone owns the post-extraction cleaning contract. The shared AI runtime and cache are infrastructure; their existence does not mean every extraction must invoke AI or that every stored vacancy should be re-enriched.
+
+- The first post-extraction rollout performs deterministic classification over the existing Scout vacancy population. This backfill must not automatically send every eligible historical vacancy to AI if it already has a successful cleaning result for the same normalized content fingerprint and prompt/schema version.
+- After backfill, AI work is incremental and limited to eligible new or materially changed vacancy content without a matching successful result, plus explicitly requested retries/reprocessing.
+- Routine extraction frequency, run IDs, last_seen_at and last_checked_at do not invalidate a successful cleaning result.
+- AI failure is isolated to the affected vacancy. Retry only failed/invalid items; do not replay the entire extraction batch or full database.
+- Preserve deterministic extraction and persistence when AI is disabled, unavailable, rate-limited or over budget. Do not let post-extraction AI availability become a prerequisite for storing valid raw source records.
+
+This addendum defines the workload boundary; it does not claim that the post-extraction queue, its persisted state or its AI cleaning contract are implemented.
