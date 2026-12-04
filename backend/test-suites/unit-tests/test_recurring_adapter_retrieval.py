@@ -52,3 +52,33 @@ async def test_recurring_retries_are_bounded(monkeypatch):
 
     assert result.outcome == "rate_limited"
     assert calls == 2
+
+
+@pytest.mark.asyncio
+async def test_recurring_result_reports_retry_and_timeout_diagnostics(monkeypatch):
+    calls = 0
+
+    async def fake_retrieve(adapter, config, on_batch):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise TimeoutError()
+        return ATSAdapterResult("success", [], 2, True, total_vacancies=12)
+
+    monkeypatch.setattr(retrieval, "retrieve_adapter_stream", fake_retrieve)
+    settings = SimpleNamespace(
+        extraction_retry_attempts=1,
+        extraction_request_timeout_seconds=2,
+        extraction_retry_backoff_seconds=0,
+    )
+    result = await retrieval.retrieve_recurring_adapter(
+        object, {}, lambda _: None, settings
+    )
+
+    assert result.diagnostics == {
+        "attempt_count": 2,
+        "retry_count": 1,
+        "retry_outcomes": ["transient_failure"],
+        "timeout_count": 1,
+        "request_timeout_seconds": 2,
+    }
