@@ -85,3 +85,18 @@ def test_recent_batches_are_ordered_by_creation_time_and_limited():
     assert repository.list_recent(10) == rows
     assert "ORDER BY created_at DESC LIMIT %s" in connection.query
     assert connection.parameters == (10,)
+
+
+def test_current_batch_excludes_terminal_history():
+    connection = ProgressConnection([], row=None)
+    repository = ExtractionBatchReadOperations()
+    repository._connection = connection
+
+    assert repository.get_current() is None
+    assert "WHERE state IN" in connection.query
+    assert "'interrupted'" not in connection.query
+    assert "'succeeded'" not in connection.query
+    assert "'partial'" not in connection.query
+    assert "'failed'" not in connection.query
+    assert "'cancelled'" not in connection.query
+    assert "'paused'" in connection.query
