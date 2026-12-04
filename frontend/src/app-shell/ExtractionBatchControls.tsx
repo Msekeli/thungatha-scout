@@ -89,8 +89,9 @@ export function ExtractionBatchControls({
           </p>
         </div>
         <p className="text-xs text-muted-foreground">
-          {batch.completed_sources} of {batch.source_count} sources completed · {elapsed(batch)}{" "}
-          elapsed
+          {batch.started_at ? new Date(batch.started_at).toLocaleString() : "Start time unavailable"}
+          {" · "}{batch.completed_sources} of {batch.source_count} companies completed
+          {" · "}{elapsed(batch)} elapsed
         </p>
         {batch.current_stage && isActive && (
           <p className="text-xs text-muted-foreground">
