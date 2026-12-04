@@ -34,6 +34,16 @@ For each checkpoint:
 
 Do not combine multiple checkpoints just because an AI tool can implement them in one prompt. Keep changes reviewable and reversible.
 
+### Decision sanity check — mandatory
+
+Before implementing conditional business logic, especially date precedence, fallback, freshness, thresholds or state transitions:
+
+1. Convert the requirement into an explicit decision sequence or truth table.
+2. Test it against concrete examples, including missing optional fields and boundary dates.
+3. Check whether the result makes sense for the user's stated purpose. Do not turn a conditional rule into unconditional field precedence.
+4. Compare the interpretation with the latest source-of-truth decision and active milestone. If they conflict or the result is surprising, stop and ask the user rather than guessing.
+5. Add the agreed examples as tests and record the rule in the source of truth and active milestone.
+
 ## 4. Tool-specific use
 
 ### Google Antigravity
