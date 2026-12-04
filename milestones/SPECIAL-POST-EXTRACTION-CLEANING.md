@@ -39,10 +39,12 @@ Do not send a vacancy to AI before deterministic eligibility checks have complet
 
 ### Stage 2 — Freshness classification
 
-- Use valid `source_updated_at` first because it represents the employer/source's latest recorded activity on the advertisement.
-- If `source_updated_at` is missing or unusable, fall back to valid `published_at`.
+- Evaluate valid `published_at` first. If it is within the inclusive 35-day window, use it as the effective date; do not replace a recent publication date with an update timestamp.
+- If `published_at` is older than 35 days, inspect `source_updated_at`. Use the update date only when it is within the inclusive 35-day window. If the update is also old or missing, the vacancy remains stale and the publication date remains the effective date.
+- If `published_at` is missing or unusable, use a valid `source_updated_at` as the fallback.
+- Some sources provide a publication date but no update date. The publication date remains valid and must not be treated as unknown merely because there is no update field.
 - Never substitute `first_seen_at`, `last_seen_at`, `created_at` or other Scout observation timestamps.
-- Vacancies older than 35 days receive the **Expired** cleanup-queue category and are excluded from AI.
+- Vacancies whose effective date is older than 35 days receive the **Expired** cleanup-queue category and are excluded from AI.
 - Exactly 35 days old remains eligible.
 - This age-based **Expired** category is a cleanup classification only. It does not by itself change the vacancy lifecycle status to `expired`, prove that the employer closed the role, suppress publication, or delete the vacancy. The source-of-truth lifecycle rule still requires sufficient successful inventory evidence before a vacancy can be considered removed/expired.
 - If neither date is usable, classify as **Unknown date** and exclude from AI. Do not use Scout observation timestamps to make an unknown vacancy appear fresh.
