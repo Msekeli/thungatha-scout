@@ -304,13 +304,14 @@ The original source-update-first rule below was superseded because it treated th
 
 Decision examples (35-day window):
 
-| Publication date | Update date | Result |
-| --- | --- | --- |
-| Recent | Missing or old | Fresh; use publication date |
-| Old | Recent | Fresh; use update date |
-| Old | Missing or old | Stale; keep publication date as effective date |
-| Missing | Recent | Fresh; use update date as fallback |
-| Missing | Missing or invalid | Unknown; preserve unknown-date handling |
+| Publication date | Update date        | Result                                         |
+| ---------------- | ------------------ | ---------------------------------------------- |
+| Recent           | Missing or old     | Fresh; use publication date                    |
+| Old              | Recent             | Fresh; use update date                         |
+| Old              | Missing or old     | Stale; keep publication date as effective date |
+| Missing          | Recent             | Fresh; use update date as fallback             |
+| Missing          | Missing or invalid | Unknown; preserve unknown-date handling        |
+
 - Never substitute `first_seen_at`, `last_seen_at`, `last_checked_at` or other Scout observation timestamps. They describe Scout's observation activity, not the employer's advertisement date.
 - Preserve `published_at` and `source_updated_at` independently. Never overwrite the original publication timestamp with an update timestamp.
 - The same conditional selection rule must be used by recurring-extraction admission, admin freshness display, age filters and dashboard freshness metrics.
