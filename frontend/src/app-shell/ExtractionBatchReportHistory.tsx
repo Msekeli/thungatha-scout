@@ -2,24 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { scoutApi } from "../api";
-import type { Employer, EmployerSource } from "../api";
+import type { Employer, EmployerSource, ExtractionBatch } from "../api";
 import { ExtractionBatchHistoryEntry } from "./ExtractionBatchHistoryEntry";
+import { ExtractionBatchReportFilters } from "./ExtractionBatchReportFilters";
 
 const activeStates = ["queued", "running", "pause_requested", "paused", "cancel_requested"];
-const statusOptions = [
-  "all",
-  "queued",
-  "running",
-  "pause_requested",
-  "paused",
-  "cancel_requested",
-  "cancelled",
-  "succeeded",
-  "partial",
-  "failed",
-  "interrupted",
-];
-const dateOptions = ["all", "today", "yesterday", "7", "30"];
 type Props = { refreshKey: string; employers: Employer[]; sources: EmployerSource[] };
 
 function matchesDate(value: string | null, range: string): boolean {
@@ -34,9 +21,8 @@ function matchesDate(value: string | null, range: string): boolean {
     yesterday.setDate(start.getDate() - 1);
     return date >= yesterday && date < start;
   }
-  const days = Number(range);
   const cutoff = new Date(start);
-  cutoff.setDate(start.getDate() - days + 1);
+  cutoff.setDate(start.getDate() - Number(range) + 1);
   return date >= cutoff;
 }
 
@@ -50,47 +36,34 @@ export function ExtractionBatchReportHistory({ refreshKey, employers, sources }:
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    scoutApi
-      .listExtractionBatches()
-      .then((items) => {
-        if (mounted) {
-          setBatches(items);
-          setError("");
-        }
-      })
-      .catch(() => {
-        if (mounted) setError("Could not load extraction reports.");
-      })
-      .finally(() => {
-        if (mounted) setLoading(false);
-      });
-    return () => {
-      mounted = false;
-    };
+    scoutApi.listExtractionBatches().then((items) => {
+      if (mounted) {
+        setBatches(items);
+        setError("");
+      }
+    }).catch(() => {
+      if (mounted) setError("Could not load extraction reports.");
+    }).finally(() => {
+      if (mounted) setLoading(false);
+    });
+    return () => { mounted = false; };
   }, [refreshKey]);
 
   const hasActive = batches.some((batch) => activeStates.includes(batch.state));
   useEffect(() => {
     if (!hasActive) return;
     const timer = window.setInterval(() => {
-      scoutApi
-        .listExtractionBatches()
-        .then(setBatches)
-        .catch(() => setError("Report refresh failed. Retry by reopening Reports."));
+      scoutApi.listExtractionBatches().then(setBatches).catch(() => {
+        setError("Report refresh failed. Retry by reopening Reports.");
+      });
     }, 5000);
     return () => window.clearInterval(timer);
   }, [hasActive]);
 
-  const visible = useMemo(
-    () =>
-      batches.filter((batch) => {
-        const matchesStatus = status === "all" || batch.state === status;
-        return (
-          matchesStatus && matchesDate(batch.started_at ?? batch.created_at ?? null, dateRange)
-        );
-      }),
-    [batches, dateRange, status],
-  );
+  const visible = useMemo(() => batches.filter((batch) => {
+    const date = batch.started_at ?? batch.created_at ?? null;
+    return (status === "all" || batch.state === status) && matchesDate(date, dateRange);
+  }), [batches, dateRange, status]);
   const activeCount = batches.filter((batch) => activeStates.includes(batch.state)).length;
 
   return (
@@ -107,52 +80,18 @@ export function ExtractionBatchReportHistory({ refreshKey, employers, sources }:
           {activeCount > 0 && <Badge variant="secondary">{activeCount} active</Badge>}
         </div>
       </header>
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          value={dateRange}
-          onChange={(event) => setDateRange(event.target.value)}
-          aria-label="Filter reports by date"
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-        >
-          {dateOptions.map((item) => (
-            <option key={item} value={item}>
-              {item === "all"
-                ? "All dates"
-                : item === "today"
-                  ? "Today"
-                  : item === "yesterday"
-                    ? "Yesterday"
-                    : `Last ${item} days`}
-            </option>
-          ))}
-        </select>
-        <select
-          value={status}
-          onChange={(event) => setStatus(event.target.value)}
-          aria-label="Filter reports by status"
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-        >
-          {statusOptions.map((item) => (
-            <option key={item} value={item}>
-              {item === "all" ? "All statuses" : item.replaceAll("_", " ")}
-            </option>
-          ))}
-        </select>
-      </div>
-      {loading && (
-        <p className="py-6 text-center text-sm text-muted-foreground">Loading reports…</p>
-      )}
+      <ExtractionBatchReportFilters
+        dateRange={dateRange}
+        status={status}
+        onDateRangeChange={setDateRange}
+        onStatusChange={setStatus}
+      />
+      {loading && <p className="py-6 text-center text-sm text-muted-foreground">Loading reports…</p>}
       {error && <p className="text-sm text-destructive">{error}</p>}
-      {!loading &&
-        !error &&
-        visible.map((batch) => (
-          <ExtractionBatchHistoryEntry
-            key={batch.id}
-            batch={batch}
-            employers={employers}
-            sources={sources}
-          />
-        ))}
+      {!loading && !error && visible.map((batch) => (
+        <ExtractionBatchHistoryEntry key={batch.id} batch={batch}
+          employers={employers} sources={sources} />
+      ))}
       {!loading && !error && !visible.length && (
         <div className="py-10 text-center text-sm text-muted-foreground">
           <FileText className="mx-auto mb-2 h-6 w-6" />
