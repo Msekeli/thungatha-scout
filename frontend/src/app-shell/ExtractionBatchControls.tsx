@@ -1,4 +1,4 @@
-import { CircleDashed, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ExtractionBatch } from "../api";
 import { ExtractionBatchActionButtons } from "./ExtractionBatchActionButtons";
@@ -53,9 +53,6 @@ export function ExtractionBatchControls(props: Props) {
             onResume={onResume}
             onCancel={onCancel}
           />
-        )}
-        {!batch && loading && (
-          <CircleDashed className="h-4 w-4 animate-spin text-muted-foreground" />
         )}
       </div>
     </section>
