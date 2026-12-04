@@ -21,12 +21,24 @@ const dates = [
   ["30", "Last 30 days"],
 ];
 const statuses = [
-  "all", "queued", "running", "pause_requested", "paused",
-  "cancel_requested", "cancelled", "succeeded", "partial", "failed", "interrupted",
+  "all",
+  "queued",
+  "running",
+  "pause_requested",
+  "paused",
+  "cancel_requested",
+  "cancelled",
+  "succeeded",
+  "partial",
+  "failed",
+  "interrupted",
 ];
 
 export function ExtractionBatchReportFilters({
-  dateRange, status, onDateRangeChange, onStatusChange,
+  dateRange,
+  status,
+  onDateRangeChange,
+  onStatusChange,
 }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -36,7 +48,9 @@ export function ExtractionBatchReportFilters({
         </SelectTrigger>
         <SelectContent>
           {dates.map(([value, label]) => (
-            <SelectItem key={value} value={value}>{label}</SelectItem>
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
           ))}
         </SelectContent>
       </Select>

@@ -1,6 +1,14 @@
 export type ExtractionBatchState =
-  | "queued" | "running" | "pause_requested" | "paused" | "cancel_requested"
-  | "cancelled" | "succeeded" | "partial" | "failed" | "interrupted";
+  | "queued"
+  | "running"
+  | "pause_requested"
+  | "paused"
+  | "cancel_requested"
+  | "cancelled"
+  | "succeeded"
+  | "partial"
+  | "failed"
+  | "interrupted";
 
 export type ExtractionBatchSourceProgress = {
   source_id: string;

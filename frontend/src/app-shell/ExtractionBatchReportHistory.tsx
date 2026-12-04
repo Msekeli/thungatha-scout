@@ -20,35 +20,50 @@ export function ExtractionBatchReportHistory({ refreshKey, employers, sources }:
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    scoutApi.listExtractionBatches().then((items) => {
-      if (mounted) {
-        setBatches(items);
-        setError("");
-      }
-    }).catch(() => {
-      if (mounted) setError("Could not load extraction reports.");
-    }).finally(() => {
-      if (mounted) setLoading(false);
-    });
-    return () => { mounted = false; };
+    scoutApi
+      .listExtractionBatches()
+      .then((items) => {
+        if (mounted) {
+          setBatches(items);
+          setError("");
+        }
+      })
+      .catch(() => {
+        if (mounted) setError("Could not load extraction reports.");
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
   }, [refreshKey]);
 
   const hasActive = batches.some((batch) => activeExtractionReportStates.includes(batch.state));
   useEffect(() => {
     if (!hasActive) return;
     const timer = window.setInterval(() => {
-      scoutApi.listExtractionBatches().then(setBatches).catch(() => {
-        setError("Report refresh failed. Retry by reopening Reports.");
-      });
+      scoutApi
+        .listExtractionBatches()
+        .then(setBatches)
+        .catch(() => {
+          setError("Report refresh failed. Retry by reopening Reports.");
+        });
     }, 5000);
     return () => window.clearInterval(timer);
   }, [hasActive]);
 
-  const visible = useMemo(() => batches.filter((batch) => {
-    const date = batch.started_at ?? batch.created_at ?? null;
-    return (status === "all" || batch.state === status) && matchesReportDate(date, dateRange);
-  }), [batches, dateRange, status]);
-  const activeCount = batches.filter((batch) => activeExtractionReportStates.includes(batch.state)).length;
+  const visible = useMemo(
+    () =>
+      batches.filter((batch) => {
+        const date = batch.started_at ?? batch.created_at ?? null;
+        return (status === "all" || batch.state === status) && matchesReportDate(date, dateRange);
+      }),
+    [batches, dateRange, status],
+  );
+  const activeCount = batches.filter((batch) =>
+    activeExtractionReportStates.includes(batch.state),
+  ).length;
 
   return (
     <section className="min-h-0 space-y-4 rounded-xl border bg-card p-4">
@@ -70,12 +85,20 @@ export function ExtractionBatchReportHistory({ refreshKey, employers, sources }:
         onDateRangeChange={setDateRange}
         onStatusChange={setStatus}
       />
-      {loading && <p className="py-6 text-center text-sm text-muted-foreground">Loading reports…</p>}
+      {loading && (
+        <p className="py-6 text-center text-sm text-muted-foreground">Loading reports…</p>
+      )}
       {error && <p className="text-sm text-destructive">{error}</p>}
-      {!loading && !error && visible.map((batch) => (
-        <ExtractionBatchHistoryEntry key={batch.id} batch={batch}
-          employers={employers} sources={sources} />
-      ))}
+      {!loading &&
+        !error &&
+        visible.map((batch) => (
+          <ExtractionBatchHistoryEntry
+            key={batch.id}
+            batch={batch}
+            employers={employers}
+            sources={sources}
+          />
+        ))}
       {!loading && !error && !visible.length && (
         <div className="py-10 text-center text-sm text-muted-foreground">
           <FileText className="mx-auto mb-2 h-6 w-6" />

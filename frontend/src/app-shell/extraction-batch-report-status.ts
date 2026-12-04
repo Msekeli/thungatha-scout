@@ -1,5 +1,9 @@
 export const activeExtractionReportStates = [
-  "queued", "running", "pause_requested", "paused", "cancel_requested",
+  "queued",
+  "running",
+  "pause_requested",
+  "paused",
+  "cancel_requested",
 ];
 
 export const extractionReportLabels: Record<string, string> = {

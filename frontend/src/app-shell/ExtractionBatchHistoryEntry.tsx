@@ -5,7 +5,11 @@ import { Badge } from "@/components/ui/badge";
 import type { Employer, EmployerSource, ExtractionBatch } from "../api";
 import { ExtractionBatchSourceProgress } from "./ExtractionBatchSourceProgress";
 import { downloadExtractionBatchCsv } from "./extraction-batch-csv";
-import { activeExtractionReportStates, extractionReportLabels, extractionReportStatusStyles } from "./extraction-batch-report-status";
+import {
+  activeExtractionReportStates,
+  extractionReportLabels,
+  extractionReportStatusStyles,
+} from "./extraction-batch-report-status";
 
 type Props = { batch: ExtractionBatch; employers: Employer[]; sources: EmployerSource[] };
 export function ExtractionBatchHistoryEntry({ batch, employers, sources }: Props) {
