@@ -518,7 +518,6 @@ The immediate special milestone `SPECIAL-AI-RUN-OPERATIONS` is expanded to inclu
 
 The administrator adds only companies they have already researched and chosen to include. Company registration is therefore the sole inclusion decision. Every registered company and every registered recruitment source is immediately included in extraction batches. Remove employer approval, source verification, source permission, activation and all eligibility checks based on those concepts from code, database schema, API contracts, frontend, tests and current documentation. Company management has no approve/reject/archive/deactivate action; the only company-management action is deletion. Source operational health and extraction outcomes may still be recorded for diagnostics, but must never gate batch inclusion. Historical migrations remain immutable; do not restore removed approval columns.
 
-
 ## Decision record — incremental post-extraction cleaning and age classification (4 December 2026)
 
 - The 35-day recurring-extraction rule is an admission rule for incoming vacancies. It prevents stale records returned by a source from being newly inserted; it does not clean up or delete records already stored in Scout.
