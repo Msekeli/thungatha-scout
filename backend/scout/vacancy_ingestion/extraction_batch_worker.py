@@ -31,8 +31,8 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
             await asyncio.gather(heartbeat, return_exceptions=True)
 
     async def _execute(self, batch_id: UUID, stopping: asyncio.Event) -> None:
-        batch = self._get(batch_id)
-        completed = self._completed(batch_id)
+        batch = await asyncio.to_thread(self._get, batch_id)
+        completed = await asyncio.to_thread(self._completed, batch_id)
         pending = [
             s for s in batch["source_snapshot"] if UUID(s["id"]) not in completed
         ]
@@ -45,7 +45,7 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
             await scheduler.execute(
                 pending,
                 stopping,
-                lambda: self._get(batch_id)["state"],
+                lambda: self._get_state(batch_id),
                 lambda source: self._extract(batch_id, source),
             )
         except BatchCancellationTimeout as error:
@@ -55,6 +55,10 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
             self._finalize_cancelled(batch_id)
             return
         self._finish_boundary(batch_id, stopping.is_set())
+
+    async def _get_state(self, batch_id: UUID) -> str:
+        batch = await asyncio.to_thread(self._get, batch_id)
+        return batch["state"]
 
     def _finalize_cancelled(self, batch_id: UUID) -> None:
         with get_database_connection() as connection, connection.transaction():
@@ -80,7 +84,7 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
 
     async def _extract(self, batch_id: UUID, source: dict) -> None:
         source_id = UUID(source["id"])
-        self._write("set_current_source", batch_id, source_id)
+        await asyncio.to_thread(self._write, "set_current_source", batch_id, source_id)
         try:
             await SourceExtractionService().extract_source(source_id, batch_id)
         except Exception as error:  # noqa: BLE001
@@ -97,12 +101,12 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
                     False,
                     f"Batch source failed: {detail}",
                 )
-        self._write("record_source", batch_id)
+        await asyncio.to_thread(self._write, "record_source", batch_id)
 
     async def _heartbeat(self, batch_id: UUID, token: UUID) -> None:
         while True:
             await asyncio.sleep(self._settings.extraction_heartbeat_seconds)
-            self._write("heartbeat", batch_id, token)
+            await asyncio.to_thread(self._write, "heartbeat", batch_id, token)
 
     def _finish_boundary(self, batch_id: UUID, stopping: bool) -> None:
         with get_database_connection() as connection, connection.transaction():

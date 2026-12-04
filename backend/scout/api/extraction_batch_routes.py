@@ -90,7 +90,7 @@ async def cancel_batch(
     service: ExtractionBatchService = Depends(get_extraction_batch_service),
 ) -> dict[str, Any]:
     try:
-        batch = service.cancel(batch_id)
+        batch = await service.cancel(batch_id)
     except InvalidExtractionBatchTransition as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     if batch is None:

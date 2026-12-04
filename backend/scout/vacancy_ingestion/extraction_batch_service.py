@@ -1,3 +1,4 @@
+import asyncio
 from functools import lru_cache
 from uuid import UUID, uuid4
 
@@ -27,6 +28,14 @@ class ExtractionBatchService:
     async def start(self, idempotency_key: str) -> dict:
         if not idempotency_key.strip() or len(idempotency_key) > 200:
             raise ValueError("Idempotency-Key must contain 1 to 200 characters.")
+        batch, token, result = await asyncio.to_thread(
+            self._create_batch, idempotency_key
+        )
+        if batch:
+            self._tasks.launch(batch, token)
+        return result
+
+    def _create_batch(self, idempotency_key: str):
         try:
             with get_database_connection() as connection, connection.transaction():
                 repository = ExtractionBatchRepository(connection)
@@ -42,8 +51,7 @@ class ExtractionBatchService:
                 if existing:
                     return repository.with_source_progress(existing)
                 raise ActiveExtractionBatchError(repository.get_current())
-        self._tasks.launch(batch, token)
-        return result
+        return batch, token, result
 
     def get(self, batch_id: UUID) -> dict | None:
         with get_database_connection() as connection, connection.transaction():
@@ -72,7 +80,13 @@ class ExtractionBatchService:
             repository = ExtractionBatchRepository(connection)
             return repository.with_source_progress(pause_batch(repository, batch_id))
 
-    def cancel(self, batch_id: UUID) -> dict | None:
+    async def cancel(self, batch_id: UUID) -> dict | None:
+        batch = await asyncio.to_thread(self._persist_cancellation, batch_id)
+        if batch and batch["state"] == "cancel_requested":
+            self._tasks.stop(batch_id)
+        return batch
+
+    def _persist_cancellation(self, batch_id: UUID) -> dict | None:
         with get_database_connection() as connection, connection.transaction():
             repository = ExtractionBatchRepository(connection)
             current = repository.get(batch_id)
@@ -84,8 +98,6 @@ class ExtractionBatchService:
                 repository.record_source(batch_id)
                 batch = repository.get(batch_id)
             result = repository.with_source_progress(batch)
-        if batch and batch["state"] == "cancel_requested":
-            self._tasks.stop(batch_id)
         return result
 
     async def resume(self, batch_id: UUID) -> dict | None:

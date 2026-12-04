@@ -72,3 +72,29 @@ async def test_cancellation_timeout_is_bounded_when_source_ignores_cancel():
 
     release.set()
     await asyncio.sleep(0)
+
+
+@pytest.mark.asyncio
+async def test_stop_interrupts_scheduler_while_state_read_is_blocked():
+    stopping = asyncio.Event()
+    read_started = asyncio.Event()
+    scheduled = []
+
+    async def state():
+        read_started.set()
+        await asyncio.Event().wait()
+
+    async def extract(source):
+        scheduled.append(source["id"])
+
+    pending = [{"id": "not-started", "adapter_key": "greenhouse"}]
+    run = asyncio.create_task(
+        BatchSourceScheduler(1, 1).execute(pending, stopping, state, extract)
+    )
+    await read_started.wait()
+    stopping.set()
+    await asyncio.wait_for(run, timeout=0.1)
+
+    assert scheduled == []
+
+

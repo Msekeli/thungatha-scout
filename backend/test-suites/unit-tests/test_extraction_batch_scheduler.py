@@ -59,3 +59,25 @@ def test_scheduler_stops_scheduling_after_pause_request():
         assert len(sources) == 3
 
     asyncio.run(scenario())
+
+
+def test_scheduler_accepts_async_state_reader_and_schedules_sources():
+    async def scenario():
+        scheduled = []
+
+        async def state():
+            return "running"
+
+        async def extract(source):
+            scheduled.append(source["id"])
+
+        await BatchSourceScheduler(1, 1).execute(
+            [{"id": "first", "adapter_key": "greenhouse"}],
+            asyncio.Event(),
+            state,
+            extract,
+        )
+
+        assert scheduled == ["first"]
+
+    asyncio.run(scenario())

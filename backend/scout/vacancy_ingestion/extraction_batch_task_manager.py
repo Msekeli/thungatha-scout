@@ -25,9 +25,6 @@ class ExtractionBatchTaskManager:
         stopping = self._stopping.get(batch_id)
         if stopping:
             stopping.set()
-        task = self._tasks.get(batch_id)
-        if task and not task.done():
-            task.cancel()
 
     def _finished(self, batch_id: UUID, task: asyncio.Task) -> None:
         self._tasks.pop(batch_id, None)

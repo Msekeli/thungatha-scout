@@ -34,10 +34,7 @@ async def execute_source_extraction(
     batch_id: UUID | None,
     batch_source_id: UUID | None,
 ) -> dict[str, Any]:
-    with factory() as connection:
-        source = get_source_for_extraction(
-            EmployerSourceRepository(connection), source_id
-        )
+    source = await asyncio.to_thread(_load_source, factory, source_id)
     if source["adapter_key"] == "career_page":
         from scout.vacancy_ingestion.career_page_extraction_service import (
             CareerPageExtractionService,
@@ -49,7 +46,9 @@ async def execute_source_extraction(
     adapter_factory = adapter_factories.get(source["adapter_key"])
     if adapter_factory is None:
         raise UnsupportedAdapterError("No adapter is registered for this source.")
-    run_id = start_source_extraction_run(factory, source_id, batch_id, batch_source_id)
+    run_id = await asyncio.to_thread(
+        start_source_extraction_run, factory, source_id, batch_id, batch_source_id
+    )
     writer = VacancyChunkWriter(
         factory,
         source,
@@ -86,3 +85,10 @@ async def execute_source_extraction(
         raise
     except Exception as error:  # noqa: BLE001
         return finish_failed_source_extraction(factory, run_id, error, writer)
+
+
+def _load_source(factory, source_id):
+    with factory() as connection:
+        return get_source_for_extraction(
+            EmployerSourceRepository(connection), source_id
+        )

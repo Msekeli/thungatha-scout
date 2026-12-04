@@ -1,6 +1,8 @@
 import asyncio
 from collections.abc import Awaitable, Callable
 
+from scout.vacancy_ingestion.extraction_scheduler_state import state_or_stop
+
 
 class BatchCancellationTimeout(TimeoutError):
     """Raised when active sources do not stop within the cancellation grace period."""
@@ -51,7 +53,7 @@ class BatchSourceScheduler:
 
     async def _schedule(self, pending, active, counts, stopping, state, extract):
         while pending or active:
-            current = state()
+            current = await state_or_stop(state, stopping)
             if stopping.is_set() or current == "cancel_requested":
                 await self._cancel_active(active)
                 return
