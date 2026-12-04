@@ -17,16 +17,33 @@ type Props = {
 };
 const activeStates = ["queued", "running", "pause_requested", "paused", "cancel_requested"];
 export function ExtractionBatchControls(props: Props) {
-  const { batch, sourceCount, loading, running, actionPending, onStart, onPause, onResume, onCancel } = props;
+  const {
+    batch,
+    sourceCount,
+    loading,
+    running,
+    actionPending,
+    onStart,
+    onPause,
+    onResume,
+    onCancel,
+  } = props;
   const active = Boolean(batch && activeStates.includes(batch.state));
   return (
     <section className="flex shrink-0 flex-wrap items-center gap-5 rounded-xl border bg-card p-4">
       <ExtractionBatchRunSummary batch={batch} sourceCount={sourceCount} />
       <div className="flex shrink-0 items-center gap-2">
         {!active ? (
-          <Button onClick={onStart} disabled={running || loading || actionPending === "start" || !sourceCount}>
+          <Button
+            onClick={onStart}
+            disabled={running || loading || actionPending === "start" || !sourceCount}
+          >
             <Play className="mr-2 h-4 w-4" />
-            {actionPending === "start" ? "Starting…" : batch ? "Start new extraction" : "Start extraction"}
+            {actionPending === "start"
+              ? "Starting…"
+              : batch
+                ? "Start new extraction"
+                : "Start extraction"}
           </Button>
         ) : (
           <ExtractionBatchActionButtons
@@ -37,7 +54,9 @@ export function ExtractionBatchControls(props: Props) {
             onCancel={onCancel}
           />
         )}
-        {!batch && loading && <CircleDashed className="h-4 w-4 animate-spin text-muted-foreground" />}
+        {!batch && loading && (
+          <CircleDashed className="h-4 w-4 animate-spin text-muted-foreground" />
+        )}
       </div>
     </section>
   );

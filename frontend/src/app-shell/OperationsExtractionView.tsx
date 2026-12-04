@@ -20,9 +20,20 @@ type Props = {
 };
 export function OperationsExtractionView(props: Props) {
   const {
-    employers, sources, running, onRunNow, batch, batchLoading,
-    batchActionPending, onPauseBatch, onResumeBatch, onCancelBatch,
-    search, onSearchChange, status, onStatusChange,
+    employers,
+    sources,
+    running,
+    onRunNow,
+    batch,
+    batchLoading,
+    batchActionPending,
+    onPauseBatch,
+    onResumeBatch,
+    onCancelBatch,
+    search,
+    onSearchChange,
+    status,
+    onStatusChange,
   } = props;
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">

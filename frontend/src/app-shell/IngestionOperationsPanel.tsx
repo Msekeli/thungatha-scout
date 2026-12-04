@@ -28,17 +28,21 @@ export function IngestionOperationsPanel(props: Props) {
     <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden py-3">
       <nav className="flex shrink-0 justify-start" aria-label="Operations views">
         <div className="inline-flex items-center gap-1 rounded-lg border bg-card p-1">
-          {([
-            { id: "extraction", label: "Extraction", icon: Play },
-            { id: "reports", label: "Reports", icon: BarChart3 },
-          ] as const).map(({ id, label, icon: Icon }) => (
+          {(
+            [
+              { id: "extraction", label: "Extraction", icon: Play },
+              { id: "reports", label: "Reports", icon: BarChart3 },
+            ] as const
+          ).map(({ id, label, icon: Icon }) => (
             <Button
               key={id}
               size="sm"
               variant={view === id ? "secondary" : "ghost"}
-              className={view === id
-                ? "bg-primary/15 font-semibold text-primary shadow-sm"
-                : "text-muted-foreground"}
+              className={
+                view === id
+                  ? "bg-primary/15 font-semibold text-primary shadow-sm"
+                  : "text-muted-foreground"
+              }
               onClick={() => setView(id)}
               aria-pressed={view === id}
             >

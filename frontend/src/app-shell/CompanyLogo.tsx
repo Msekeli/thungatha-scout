@@ -2,8 +2,12 @@ import { useState } from "react";
 
 type Props = { name: string; logoUrl?: string | null };
 const initials = (name: string) =>
-  name.trim().split(/\s+/).slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "").join("");
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
 
 export function CompanyLogo({ name, logoUrl }: Props) {
   const [failed, setFailed] = useState(false);

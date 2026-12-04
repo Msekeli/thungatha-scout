@@ -12,7 +12,14 @@ type Props = {
   onStatusChange: (value: string) => void;
 };
 export function OperationsExtractionActivityPanel({
-  batch, employers, sources, loading, search, onSearchChange, status, onStatusChange,
+  batch,
+  employers,
+  sources,
+  loading,
+  search,
+  onSearchChange,
+  status,
+  onStatusChange,
 }: Props) {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-card">
