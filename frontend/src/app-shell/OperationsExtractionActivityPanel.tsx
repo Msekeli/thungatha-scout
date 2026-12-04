@@ -68,7 +68,7 @@ export function OperationsExtractionActivityPanel(props: Props) {
         )}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {detail === "sources" && active && (
+        {detail === "sources" && batch && (
           <ExtractionBatchSourceProgress
             sources={batch.source_progress}
             search={search}
