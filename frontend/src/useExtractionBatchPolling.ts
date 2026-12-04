@@ -40,6 +40,12 @@ export function useExtractionBatchPolling(options: Options) {
 
   useEffect(() => {
     let mounted = true;
+    const timeout = window.setTimeout(() => {
+      if (mounted) {
+        setLoading(false);
+        setExtracting(false);
+      }
+    }, 5000);
     scoutApi
       .getCurrentExtractionBatch()
       .then((current) => {
@@ -47,17 +53,23 @@ export function useExtractionBatchPolling(options: Options) {
         setLoading(false);
         if (!current) {
           setBatch(null);
+          setExtracting(false);
           return;
         }
         setBatch(current);
         setExtracting(isExtractionBatchActive(current) && current.state !== "paused");
       })
       .catch((error) => {
-        if (mounted) setLoading(false);
-        onError(error instanceof Error ? error.message : "Could not load run status.");
-      });
+        if (mounted) {
+          setLoading(false);
+          setExtracting(false);
+          onError(error instanceof Error ? error.message : "Could not load run status.");
+        }
+      })
+      .finally(() => window.clearTimeout(timeout));
     return () => {
       mounted = false;
+      window.clearTimeout(timeout);
     };
   }, [onError, setExtracting]);
 
