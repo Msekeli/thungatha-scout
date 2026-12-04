@@ -36,7 +36,9 @@ export function getVacancyFreshness(
     ? updatedAt
     : published.getTime() >= cutoff
       ? published
-      : (updatedAt ?? published);
+      : updatedAt && updatedAt.getTime() >= cutoff
+        ? updatedAt
+        : published;
   if (!effectiveDate) return null;
   const age = Math.max(0, now - effectiveDate.getTime());
   const days = Math.floor(age / 86_400_000);
