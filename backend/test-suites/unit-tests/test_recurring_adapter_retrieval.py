@@ -7,10 +7,6 @@ from scout.vacancy_ingestion import recurring_adapter_retrieval as retrieval
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
 
 
-async def _no_wait(_delay):
-    return None
-
-
 @pytest.mark.asyncio
 async def test_transient_recurring_failure_is_retried(monkeypatch):
     calls = 0
@@ -72,11 +68,10 @@ async def test_timeout_is_retried_and_a_fresh_adapter_is_created(monkeypatch):
         nonlocal calls
         calls += 1
         if calls == 1:
-            await asyncio.sleep(1)
+            await asyncio.Future()
         return ATSAdapterResult("success", [], 0, True)
 
     monkeypatch.setattr(retrieval, "retrieve_adapter_stream", fake_retrieve)
-    monkeypatch.setattr(retrieval.asyncio, "sleep", _no_wait)
     settings = SimpleNamespace(
         extraction_retry_attempts=1,
         extraction_request_timeout_seconds=0.01,
@@ -98,13 +93,9 @@ async def test_timeout_exhaustion_returns_transient_failure(monkeypatch):
     async def fake_retrieve(adapter, config, on_batch):
         nonlocal calls
         calls += 1
-        await asyncio.sleep(1)
-
-    async def no_wait(_delay):
-        return None
+        await asyncio.Future()
 
     monkeypatch.setattr(retrieval, "retrieve_adapter_stream", fake_retrieve)
-    monkeypatch.setattr(retrieval.asyncio, "sleep", no_wait)
     settings = SimpleNamespace(
         extraction_retry_attempts=1,
         extraction_request_timeout_seconds=0.01,
