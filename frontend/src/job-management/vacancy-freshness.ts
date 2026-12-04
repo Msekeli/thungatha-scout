@@ -25,8 +25,8 @@ function getAgeLabel(age: number): string {
 }
 
 export function getVacancyFreshness(
-  sourceUpdatedAt?: string | null,
   publishedAt?: string | null,
+  sourceUpdatedAt?: string | null,
   now = Date.now(),
 ): VacancyFreshness | null {
   const updatedAt = parseTimestamp(sourceUpdatedAt);
