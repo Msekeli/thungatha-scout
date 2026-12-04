@@ -31,7 +31,7 @@ export function VacancyRecordCard({
   onRestore,
 }: Props) {
   const archived = Boolean(vacancy.archived_at);
-  const freshness = getVacancyFreshness(vacancy.source_updated_at, vacancy.published_at);
+  const freshness = getVacancyFreshness(vacancy.published_at, vacancy.source_updated_at);
   const logoUrl = isApprovedEmployerBranding(
     vacancy.employer_logo_url,
     vacancy.employer_logo_type,
