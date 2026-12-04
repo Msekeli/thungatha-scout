@@ -7,7 +7,15 @@ import { ExtractionBatchHistoryEntry } from "./ExtractionBatchHistoryEntry";
 
 const activeStates = ["queued", "running", "pause_requested", "paused", "cancel_requested"];
 const statusOptions = [
-  "all", "queued", "running", "paused", "cancelled", "succeeded", "partial", "failed", "interrupted",
+  "all",
+  "queued",
+  "running",
+  "paused",
+  "cancelled",
+  "succeeded",
+  "partial",
+  "failed",
+  "interrupted",
 ];
 type Props = { refreshKey: string; employers: Employer[]; sources: EmployerSource[] };
 
@@ -21,34 +29,50 @@ export function ExtractionBatchReportHistory({ refreshKey, employers, sources }:
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    scoutApi.listExtractionBatches()
+    scoutApi
+      .listExtractionBatches()
       .then((items) => {
-        if (mounted) { setBatches(items); setError(""); }
+        if (mounted) {
+          setBatches(items);
+          setError("");
+        }
       })
       .catch(() => {
         if (mounted) setError("Could not load extraction reports.");
       })
-      .finally(() => { if (mounted) setLoading(false); });
-    return () => { mounted = false; };
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
   }, [refreshKey]);
 
   const hasActive = batches.some((batch) => activeStates.includes(batch.state));
   useEffect(() => {
     if (!hasActive) return;
     const timer = window.setInterval(() => {
-      scoutApi.listExtractionBatches()
+      scoutApi
+        .listExtractionBatches()
         .then(setBatches)
         .catch(() => setError("Report refresh failed. Retry by reopening Reports."));
     }, 5000);
     return () => window.clearInterval(timer);
   }, [hasActive]);
 
-  const visible = useMemo(() => batches.filter((batch) => {
-    const matchesStatus = status === "all" || batch.state === status ||
-      (status === "running" && ["queued", "pause_requested", "cancel_requested"].includes(batch.state));
-    const term = search.trim().toLowerCase();
-    return matchesStatus && (!term || batch.id.toLowerCase().includes(term));
-  }), [batches, search, status]);
+  const visible = useMemo(
+    () =>
+      batches.filter((batch) => {
+        const matchesStatus =
+          status === "all" ||
+          batch.state === status ||
+          (status === "running" &&
+            ["queued", "pause_requested", "cancel_requested"].includes(batch.state));
+        const term = search.trim().toLowerCase();
+        return matchesStatus && (!term || batch.id.toLowerCase().includes(term));
+      }),
+    [batches, search, status],
+  );
   const activeCount = batches.filter((batch) => activeStates.includes(batch.state)).length;
 
   return (
@@ -83,15 +107,26 @@ export function ExtractionBatchReportHistory({ refreshKey, employers, sources }:
           className="h-9 rounded-md border bg-background px-3 text-sm"
         >
           {statusOptions.map((item) => (
-            <option key={item} value={item}>{item === "all" ? "All statuses" : item.replaceAll("_", " ")}</option>
+            <option key={item} value={item}>
+              {item === "all" ? "All statuses" : item.replaceAll("_", " ")}
+            </option>
           ))}
         </select>
       </div>
-      {loading && <p className="py-6 text-center text-sm text-muted-foreground">Loading reports…</p>}
+      {loading && (
+        <p className="py-6 text-center text-sm text-muted-foreground">Loading reports…</p>
+      )}
       {error && <p className="text-sm text-destructive">{error}</p>}
-      {!loading && !error && visible.map((batch) => (
-        <ExtractionBatchHistoryEntry key={batch.id} batch={batch} employers={employers} sources={sources} />
-      ))}
+      {!loading &&
+        !error &&
+        visible.map((batch) => (
+          <ExtractionBatchHistoryEntry
+            key={batch.id}
+            batch={batch}
+            employers={employers}
+            sources={sources}
+          />
+        ))}
       {!loading && !error && !visible.length && (
         <div className="py-10 text-center text-sm text-muted-foreground">
           <FileText className="mx-auto mb-2 h-6 w-6" />

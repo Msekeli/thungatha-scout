@@ -9,10 +9,16 @@ import { downloadExtractionBatchCsv } from "./extraction-batch-csv";
 type Props = { batch: ExtractionBatch; employers: Employer[]; sources: EmployerSource[] };
 const activeStates = ["queued", "running", "pause_requested", "paused", "cancel_requested"];
 const labels: Record<string, string> = {
-  queued: "Queued", running: "In progress", pause_requested: "Pausing",
-  paused: "Paused", cancel_requested: "Cancelling", cancelled: "Cancelled",
-  succeeded: "Completed", partial: "Completed with issues",
-  failed: "Failed", interrupted: "Interrupted",
+  queued: "Queued",
+  running: "In progress",
+  pause_requested: "Pausing",
+  paused: "Paused",
+  cancel_requested: "Cancelling",
+  cancelled: "Cancelled",
+  succeeded: "Completed",
+  partial: "Completed with issues",
+  failed: "Failed",
+  interrupted: "Interrupted",
 };
 const statusStyle: Record<string, string> = {
   running: "border-sky-500/40 text-sky-400",
@@ -30,7 +36,9 @@ const statusStyle: Record<string, string> = {
 export function ExtractionBatchHistoryEntry({ batch, employers, sources }: Props) {
   const [expanded, setExpanded] = useState(false);
   const active = activeStates.includes(batch.state);
-  const title = batch.started_at ? new Date(batch.started_at).toLocaleString() : "Start time unavailable";
+  const title = batch.started_at
+    ? new Date(batch.started_at).toLocaleString()
+    : "Start time unavailable";
   return (
     <article className="space-y-3 rounded-lg border bg-background/40 p-3">
       <div className="flex flex-wrap items-center gap-3">
@@ -46,9 +54,9 @@ export function ExtractionBatchHistoryEntry({ batch, employers, sources }: Props
             Run ID: {batch.id}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {batch.completed_sources}/{batch.source_count} sources completed ·
-            {" "}{batch.successful_sources} succeeded · {batch.failed_sources} failed ·
-            {" "}{batch.vacancies_inserted} new vacancies
+            {batch.completed_sources}/{batch.source_count} sources completed ·{" "}
+            {batch.successful_sources} succeeded · {batch.failed_sources} failed ·{" "}
+            {batch.vacancies_inserted} new vacancies
           </p>
           {batch.detail && <p className="mt-1 text-xs text-destructive">{batch.detail}</p>}
         </div>
@@ -56,7 +64,9 @@ export function ExtractionBatchHistoryEntry({ batch, employers, sources }: Props
           <Button size="sm" variant="outline" onClick={() => setExpanded((value) => !value)}>
             {expanded ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
             {expanded ? "Hide report" : "View report"}
-            <ChevronDown className={`ml-2 h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`} />
+            <ChevronDown
+              className={`ml-2 h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`}
+            />
           </Button>
           <Button size="sm" variant="outline" onClick={() => downloadExtractionBatchCsv(batch)}>
             <Download className="mr-2 h-4 w-4" /> Export CSV
@@ -66,11 +76,27 @@ export function ExtractionBatchHistoryEntry({ batch, employers, sources }: Props
       {expanded && (
         <div className="border-t pt-3">
           <div className="mb-3 grid gap-2 text-xs sm:grid-cols-3">
-            <p><span className="text-muted-foreground">Started:</span> {batch.started_at ? new Date(batch.started_at).toLocaleString() : "—"}</p>
-            <p><span className="text-muted-foreground">Finished:</span> {batch.finished_at ? new Date(batch.finished_at).toLocaleString() : active ? "Still running" : "—"}</p>
-            <p><span className="text-muted-foreground">Sources:</span> {batch.source_count}</p>
+            <p>
+              <span className="text-muted-foreground">Started:</span>{" "}
+              {batch.started_at ? new Date(batch.started_at).toLocaleString() : "—"}
+            </p>
+            <p>
+              <span className="text-muted-foreground">Finished:</span>{" "}
+              {batch.finished_at
+                ? new Date(batch.finished_at).toLocaleString()
+                : active
+                  ? "Still running"
+                  : "—"}
+            </p>
+            <p>
+              <span className="text-muted-foreground">Sources:</span> {batch.source_count}
+            </p>
           </div>
-          <ExtractionBatchSourceProgress sources={batch.source_progress} employers={employers} employerSources={sources} />
+          <ExtractionBatchSourceProgress
+            sources={batch.source_progress}
+            employers={employers}
+            employerSources={sources}
+          />
         </div>
       )}
     </article>
