@@ -36,9 +36,8 @@ const statusStyle: Record<string, string> = {
 export function ExtractionBatchHistoryEntry({ batch, employers, sources }: Props) {
   const [expanded, setExpanded] = useState(false);
   const active = activeStates.includes(batch.state);
-  const title = batch.started_at
-    ? new Date(batch.started_at).toLocaleString()
-    : "Start time unavailable";
+  const reportDate = batch.started_at ?? batch.created_at;
+  const title = reportDate ? new Date(reportDate).toLocaleString() : "Start time unavailable";
   return (
     <article className="space-y-3 rounded-lg border bg-background/40 p-3">
       <div className="flex flex-wrap items-center gap-3">
