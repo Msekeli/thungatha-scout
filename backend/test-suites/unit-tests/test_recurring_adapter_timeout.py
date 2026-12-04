@@ -1,0 +1,63 @@
+import asyncio
+from types import SimpleNamespace
+
+import pytest
+
+from scout.vacancy_ingestion import recurring_adapter_retrieval as retrieval
+from scout.vacancy_ingestion.adapters.ats_adapter_contracts import ATSAdapterResult
+
+
+@pytest.mark.asyncio
+async def test_timeout_is_retried_and_a_fresh_adapter_is_created(monkeypatch):
+    calls = 0
+    adapters = []
+
+    def factory():
+        adapter = object()
+        adapters.append(adapter)
+        return adapter
+
+    async def fake_retrieve(adapter, config, on_batch):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            await asyncio.Future()
+        return ATSAdapterResult("success", [], 0, True)
+
+    monkeypatch.setattr(retrieval, "retrieve_adapter_stream", fake_retrieve)
+    settings = SimpleNamespace(
+        extraction_retry_attempts=1,
+        extraction_request_timeout_seconds=0.01,
+        extraction_retry_backoff_seconds=0.1,
+    )
+    result = await retrieval.retrieve_recurring_adapter(
+        factory, {}, lambda _: None, settings
+    )
+
+    assert result.outcome == "success"
+    assert calls == 2
+    assert len(adapters) == 2 and adapters[0] is not adapters[1]
+
+
+@pytest.mark.asyncio
+async def test_timeout_exhaustion_returns_transient_failure(monkeypatch):
+    calls = 0
+
+    async def fake_retrieve(adapter, config, on_batch):
+        nonlocal calls
+        calls += 1
+        await asyncio.Future()
+
+    monkeypatch.setattr(retrieval, "retrieve_adapter_stream", fake_retrieve)
+    settings = SimpleNamespace(
+        extraction_retry_attempts=1,
+        extraction_request_timeout_seconds=0.01,
+        extraction_retry_backoff_seconds=0.1,
+    )
+    result = await retrieval.retrieve_recurring_adapter(
+        object, {}, lambda _: None, settings
+    )
+
+    assert result.outcome == "transient_failure"
+    assert result.complete is False
+    assert calls == 2
