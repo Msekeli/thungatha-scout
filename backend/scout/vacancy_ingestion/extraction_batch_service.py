@@ -5,6 +5,7 @@ from psycopg.errors import UniqueViolation
 
 from scout.persistence.database_connection import get_database_connection
 from scout.persistence.extraction_batch_repository import ExtractionBatchRepository
+from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.extraction_batch_commands import (
     cancel_batch,
@@ -73,7 +74,14 @@ class ExtractionBatchService:
     def cancel(self, batch_id: UUID) -> dict | None:
         with get_database_connection() as connection, connection.transaction():
             repository = ExtractionBatchRepository(connection)
+            current = repository.get(batch_id)
             batch = cancel_batch(repository, batch_id)
+            if current and current["state"] == "paused" and batch:
+                ExtractionRunRepository(connection).delete_incomplete_batch_runs(
+                    batch_id
+                )
+                repository.record_source(batch_id)
+                batch = repository.get(batch_id)
             result = repository.with_source_progress(batch)
         if batch and batch["state"] == "cancel_requested":
             self._tasks.stop(batch_id)
