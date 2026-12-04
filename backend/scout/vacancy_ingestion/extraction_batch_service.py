@@ -7,15 +7,11 @@ from scout.persistence.database_connection import get_database_connection
 from scout.persistence.extraction_batch_repository import ExtractionBatchRepository
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.extraction_batch_commands import (
-    cancel_batch,
-    pause_batch,
-    resume_batch,
+    cancel_batch, pause_batch, resume_batch,
 )
 from scout.vacancy_ingestion.extraction_batch_errors import ActiveExtractionBatchError
 from scout.vacancy_ingestion.extraction_batch_start import create_extraction_batch
-from scout.vacancy_ingestion.extraction_batch_task_manager import (
-    ExtractionBatchTaskManager,
-)
+from scout.vacancy_ingestion.extraction_batch_task_manager import ExtractionBatchTaskManager
 
 
 class ExtractionBatchService:
@@ -48,9 +44,7 @@ class ExtractionBatchService:
             repository = ExtractionBatchRepository(connection)
             batch = repository.get(batch_id)
             if batch and batch["state"] != "paused":
-                repository.recover_stale(
-                    batch_id, self._settings.extraction_stale_after_seconds
-                )
+                repository.recover_stale(batch_id, self._settings.extraction_stale_after_seconds)
                 batch = repository.get(batch_id)
             return repository.with_source_progress(batch)
 
@@ -59,9 +53,7 @@ class ExtractionBatchService:
             repository = ExtractionBatchRepository(connection)
             batch = repository.get_current()
             if batch and batch["state"] != "paused":
-                repository.recover_stale(
-                    batch["id"], self._settings.extraction_stale_after_seconds
-                )
+                repository.recover_stale(batch["id"], self._settings.extraction_stale_after_seconds)
                 batch = repository.get_current()
             return repository.with_source_progress(batch)
 
@@ -73,7 +65,11 @@ class ExtractionBatchService:
     def cancel(self, batch_id: UUID) -> dict | None:
         with get_database_connection() as connection, connection.transaction():
             repository = ExtractionBatchRepository(connection)
-            return repository.with_source_progress(cancel_batch(repository, batch_id))
+            batch = cancel_batch(repository, batch_id)
+            result = repository.with_source_progress(batch)
+        if batch and batch["state"] == "cancel_requested":
+            self._tasks.stop(batch_id)
+        return result
 
     async def resume(self, batch_id: UUID) -> dict | None:
         token = uuid4()
