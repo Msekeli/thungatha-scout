@@ -52,6 +52,9 @@ jobs:
       - name: Run employer branding regression tests
         run: npm --prefix frontend run test:branding
 
+      - name: Run extraction progress regression tests
+        run: npm --prefix frontend run test:extraction-progress
+
       - name: Run TypeScript typecheck
         run: npm --prefix frontend run typecheck
 
