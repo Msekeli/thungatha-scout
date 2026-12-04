@@ -85,7 +85,7 @@ async def resume_batch(
 
 
 @router.post("/{batch_id}/cancel", status_code=status.HTTP_202_ACCEPTED)
-def cancel_batch(
+async def cancel_batch(
     batch_id: UUID,
     service: ExtractionBatchService = Depends(get_extraction_batch_service),
 ) -> dict[str, Any]:
