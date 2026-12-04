@@ -5,26 +5,10 @@ import { scoutApi } from "../api";
 import type { Employer, EmployerSource, ExtractionBatch } from "../api";
 import { ExtractionBatchHistoryEntry } from "./ExtractionBatchHistoryEntry";
 import { ExtractionBatchReportFilters } from "./ExtractionBatchReportFilters";
+import { matchesReportDate } from "./extraction-batch-report-date-filter";
+import { activeExtractionReportStates } from "./extraction-batch-report-status";
 
-const activeStates = ["queued", "running", "pause_requested", "paused", "cancel_requested"];
 type Props = { refreshKey: string; employers: Employer[]; sources: EmployerSource[] };
-
-function matchesDate(value: string | null, range: string): boolean {
-  if (range === "all") return true;
-  if (!value) return false;
-  const date = new Date(value);
-  const now = new Date();
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (range === "today") return date >= start;
-  if (range === "yesterday") {
-    const yesterday = new Date(start);
-    yesterday.setDate(start.getDate() - 1);
-    return date >= yesterday && date < start;
-  }
-  const cutoff = new Date(start);
-  cutoff.setDate(start.getDate() - Number(range) + 1);
-  return date >= cutoff;
-}
 
 export function ExtractionBatchReportHistory({ refreshKey, employers, sources }: Props) {
   const [batches, setBatches] = useState<ExtractionBatch[]>([]);
@@ -49,7 +33,7 @@ export function ExtractionBatchReportHistory({ refreshKey, employers, sources }:
     return () => { mounted = false; };
   }, [refreshKey]);
 
-  const hasActive = batches.some((batch) => activeStates.includes(batch.state));
+  const hasActive = batches.some((batch) => activeExtractionReportStates.includes(batch.state));
   useEffect(() => {
     if (!hasActive) return;
     const timer = window.setInterval(() => {
@@ -62,7 +46,7 @@ export function ExtractionBatchReportHistory({ refreshKey, employers, sources }:
 
   const visible = useMemo(() => batches.filter((batch) => {
     const date = batch.started_at ?? batch.created_at ?? null;
-    return (status === "all" || batch.state === status) && matchesDate(date, dateRange);
+    return (status === "all" || batch.state === status) && matchesReportDate(date, dateRange);
   }), [batches, dateRange, status]);
   const activeCount = batches.filter((batch) => activeStates.includes(batch.state)).length;
 
