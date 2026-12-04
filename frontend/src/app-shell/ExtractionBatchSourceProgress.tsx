@@ -8,6 +8,7 @@ import type {
 import { CompanyLogo } from "./CompanyLogo";
 import {
   isFailedSourceProgress,
+  matchesSourceProgressFilters,
   sourceProgressElapsed,
   sourceProgressLabel,
 } from "./extraction-batch-source-progress-formatting";
@@ -26,11 +27,8 @@ export function ExtractionBatchSourceProgress({
   search = "",
   status = "all",
 }: Props) {
-  const visible = sources.filter(
-    (source) =>
-      source.employer_name.toLowerCase().includes(search.toLowerCase()) &&
-      (status === "all" ||
-        (status === "failed" ? isFailedSourceProgress(source.status) : source.status === status)),
+  const visible = sources.filter((source) =>
+    matchesSourceProgressFilters(source, search, status),
   );
   const logoBySource = new Map(
     employerSources.map((source) => [

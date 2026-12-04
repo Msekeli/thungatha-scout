@@ -29,3 +29,15 @@ export function sourceProgressElapsed(source: ExtractionBatchSourceProgress): st
   const seconds = Math.max(0, Math.floor((end - Date.parse(source.started_at)) / 1000));
   return seconds < 60 ? seconds + "s" : Math.floor(seconds / 60) + "m";
 }
+
+export function matchesSourceProgressFilters(
+  source: ExtractionBatchSourceProgress,
+  search: string,
+  status: string,
+): boolean {
+  return (
+    source.employer_name.toLowerCase().includes(search.toLowerCase()) &&
+    (status === "all" ||
+      (status === "failed" ? isFailedSourceProgress(source.status) : source.status === status))
+  );
+}
