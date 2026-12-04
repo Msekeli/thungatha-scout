@@ -27,9 +27,7 @@ export function ExtractionBatchSourceProgress({
   search = "",
   status = "all",
 }: Props) {
-  const visible = sources.filter((source) =>
-    matchesSourceProgressFilters(source, search, status),
-  );
+  const visible = sources.filter((source) => matchesSourceProgressFilters(source, search, status));
   const logoBySource = new Map(
     employerSources.map((source) => [
       source.id,
