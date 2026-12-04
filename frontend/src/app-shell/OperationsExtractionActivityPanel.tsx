@@ -4,7 +4,7 @@ import { ExtractionBatchSourceProgress } from "./ExtractionBatchSourceProgress";
 import { RecentRetrievalsPanel } from "./RecentRetrievalsPanel";
 
 type Props = {
-  active: ExtractionBatch | null;
+  batch: ExtractionBatch | null;
   employers: Employer[];
   sources: EmployerSource[];
   runs: Record<string, ExtractionRun[]>;
@@ -18,7 +18,7 @@ type Props = {
 };
 export function OperationsExtractionActivityPanel(props: Props) {
   const {
-    active,
+    batch,
     employers,
     sources,
     runs,
@@ -45,7 +45,7 @@ export function OperationsExtractionActivityPanel(props: Props) {
             </Button>
           ))}
         </div>
-        {detail === "sources" && active && (
+        {detail === "sources" && batch && (
           <div className="flex gap-2">
             <input
               value={search}
@@ -70,12 +70,12 @@ export function OperationsExtractionActivityPanel(props: Props) {
       <div className="min-h-0 flex-1 overflow-y-auto">
         {detail === "sources" && active && (
           <ExtractionBatchSourceProgress
-            sources={active.source_progress}
+            sources={batch.source_progress}
             search={search}
             status={status}
           />
         )}
-        {detail === "sources" && !active && (
+        {detail === "sources" && !batch && (
           <div className="flex h-full min-h-40 flex-col items-center justify-center px-6 text-center">
             <p className="font-medium">
               {loading ? "Restoring extraction status…" : "No active extraction"}
