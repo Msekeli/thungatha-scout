@@ -29,10 +29,12 @@ def test_old_publication_uses_recent_update_date():
     assert is_vacancy_fresh(old, recent, NOW)
 
 
-def test_old_publication_without_update_remains_old():
+def test_old_publication_without_recent_update_remains_old():
     old = NOW - timedelta(days=90)
+    older_update = NOW - timedelta(days=120)
     assert effective_vacancy_date(old, None, NOW) == old
-    assert not is_vacancy_fresh(old, None, NOW)
+    assert effective_vacancy_date(old, older_update, NOW) == old
+    assert not is_vacancy_fresh(old, older_update, NOW)
 
 
 def test_missing_publication_uses_update_date_when_available():
