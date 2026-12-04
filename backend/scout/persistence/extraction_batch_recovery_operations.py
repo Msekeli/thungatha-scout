@@ -36,7 +36,8 @@ class ExtractionBatchRecoveryOperations:
         ).fetchone()
         if row:
             self._connection.execute(
-                "DELETE FROM extraction_runs WHERE batch_id = %s AND outcome = 'running'",
+                "DELETE FROM extraction_runs WHERE batch_id = %s "
+                "AND (outcome = 'running' OR NOT complete)",
                 (batch_id,),
             )
             self.record_source(batch_id)
