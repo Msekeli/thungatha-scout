@@ -1,4 +1,3 @@
-import asyncio
 from types import SimpleNamespace
 
 import pytest
@@ -7,7 +6,7 @@ from scout.vacancy_ingestion.extraction_batch_service import ExtractionBatchServ
 
 
 @pytest.mark.asyncio
-async def test_idempotent_start_returns_existing_batch_without_launching_worker(monkeypatch):
+async def test_idempotent_start_returns_existing_batch_without_launching_worker():
     result = {"id": "existing-batch", "state": "running"}
     service = ExtractionBatchService(SimpleNamespace())
     launched = []
