@@ -4,8 +4,11 @@ MAX_VACANCY_AGE_DAYS = 35
 EFFECTIVE_VACANCY_DATE_SQL = (
     "CASE "
     "WHEN v.published_at IS NULL THEN v.source_updated_at "
-    "WHEN v.published_at >= NOW() - INTERVAL '35 days' THEN v.published_at "
-    "ELSE COALESCE(v.source_updated_at, v.published_at) "
+    f"WHEN v.published_at >= NOW() - INTERVAL '{MAX_VACANCY_AGE_DAYS} days' "
+    "THEN v.published_at "
+    f"WHEN v.source_updated_at >= NOW() - INTERVAL '{MAX_VACANCY_AGE_DAYS} days' "
+    "THEN v.source_updated_at "
+    "ELSE v.published_at "
     "END"
 )
 FRESHNESS_SQL = (
@@ -46,7 +49,9 @@ def effective_vacancy_date(
     cutoff = current - timedelta(days=MAX_VACANCY_AGE_DAYS)
     if published >= cutoff:
         return published
-    return updated or published
+    if updated is not None and updated >= cutoff:
+        return updated
+    return published
 
 
 def is_vacancy_fresh(
