@@ -6,30 +6,8 @@ import type {
   ExtractionBatchSourceProgress as SourceProgress,
 } from "../api";
 import { CompanyLogo } from "./CompanyLogo";
+import { isFailedSourceProgress, sourceProgressElapsed, sourceProgressLabel } from "./extraction-batch-source-progress-formatting";
 
-const failed = [
-  "transient_failure",
-  "persistence_failure",
-  "blocked",
-  "rate_limited",
-  "not_found",
-  "failed",
-  "interrupted",
-];
-const label = (status: string) =>
-  status === "pending"
-    ? "Waiting"
-    : status === "running"
-      ? "Running"
-      : status === "succeeded"
-        ? "Completed"
-        : status.replaceAll("_", " ");
-function elapsed(source: SourceProgress) {
-  if (!source.started_at) return "—";
-  const end = source.finished_at ? Date.parse(source.finished_at) : Date.now();
-  const seconds = Math.max(0, Math.floor((end - Date.parse(source.started_at)) / 1000));
-  return seconds < 60 ? seconds + "s" : Math.floor(seconds / 60) + "m";
-}
 type Props = {
   sources: SourceProgress[];
   employers: Employer[];
@@ -48,7 +26,7 @@ export function ExtractionBatchSourceProgress({
     (source) =>
       source.employer_name.toLowerCase().includes(search.toLowerCase()) &&
       (status === "all" ||
-        (status === "failed" ? failed.includes(source.status) : source.status === status)),
+        (status === "failed" ? isFailedSourceProgress(source.status) : source.status === status)),
   );
   const logoBySource = new Map(
     employerSources.map((source) => [
@@ -92,13 +70,13 @@ export function ExtractionBatchSourceProgress({
               </div>
             </div>
             <Badge variant={isFailed ? "destructive" : isRunning ? "default" : "secondary"}>
-              {label(source.status)}
+              {sourceProgressLabel(source.status)}
             </Badge>
             <span>{isRunning ? "In progress" : source.status === "succeeded" ? "Done" : "—"}</span>
             <span className="tabular-nums">
               {source.jobs_received ?? "—"} received · {source.jobs_inserted ?? 0} new
             </span>
-            <span className="tabular-nums text-muted-foreground">{elapsed(source)}</span>
+            <span className="tabular-nums text-muted-foreground">{sourceProgressElapsed(source)}</span>
           </div>
         );
       })}
