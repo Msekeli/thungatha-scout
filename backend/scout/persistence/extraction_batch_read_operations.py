@@ -23,10 +23,9 @@ class ExtractionBatchReadOperations:
 
     def get_current(self) -> dict | None:
         batch = self._connection.execute(
-            "SELECT * FROM extraction_batches ORDER BY "
-            "CASE WHEN state IN ('queued', 'running', 'pause_requested', "
-            "'paused', 'cancel_requested') THEN 0 ELSE 1 END, "
-            "created_at DESC LIMIT 1"
+            "SELECT * FROM extraction_batches WHERE state IN "
+            "('queued', 'running', 'pause_requested', 'paused', 'cancel_requested') "
+            "ORDER BY created_at DESC LIMIT 1"
         ).fetchone()
         return _without_legacy_location_counter(batch)
 
