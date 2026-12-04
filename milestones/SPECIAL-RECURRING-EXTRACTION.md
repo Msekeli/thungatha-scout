@@ -133,7 +133,7 @@ The previous code investigation identified the following issues. Re-check them a
 - `VacancyIngestionOperations.upsert_batch` updates existing content and metadata on conflict; when the conflict produces no returned row, it also executes a follow-up UPDATE. It is not safe for recurring insertion-only use.
 - The INSERT column list includes `source_url`, but the VALUES list omits `%(source_url)s`. The mapper already supplies the value, and migration `0002-create-vacancies-and-extraction-runs.sql` defines `vacancies.source_url` as NOT NULL. This is a verified static SQL mismatch; no database operation was run.
 - Migration 0002 enforces UNIQUE `(source_id, external_job_id)`, which is the required final duplicate guard.
-- The existing freshness policy already prefers a valid `published_at`, falls back to `source_updated_at`, admits unknown dates, and uses an inclusive 35-day boundary. REC-03 must verify and test this behavior rather than replace it.
+- The approved freshness policy prefers a valid `source_updated_at`, falls back to `published_at`, admits unknown dates, and uses an inclusive 35-day boundary. The implementation and tests must match the source-of-truth decision record.
 - `ExtractionRunFinishOperations.finish` performs `possibly_expired` reconciliation after a complete successful run. This remains a REC-05 blocker and is not changed in REC-02.
 
 ### Generic career-page boundary and limitations
@@ -177,7 +177,7 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 **Status:** Implemented; verification pending. Tests added but not executed.
 
 - Verify and test the existing 35-day admission policy.
-- Prefer valid `published_at`, then valid `source_updated_at`.
+- Prefer valid `source_updated_at`, then valid `published_at`.
 - Admit exactly 35 days old; reject older dates.
 - Admit and classify unknown dates.
 - Skip existing source/job identities and distinguish inserted from skipped records.
@@ -235,7 +235,7 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 - Cancelled ATS source tasks finalise their run as incomplete with a sanitised cancellation detail; committed inserts remain committed and existing vacancies are not mutated.
 - Adapter cleanup is attempted on cancellation with a five-second bound.
 - Direct onboarding extraction does not use the recurring timeout/retry wrapper and retains its existing behavior.
-- Added focused tests for bounded retry behavior and stopping active tasks after a cancellation request. Tests have not been executed.
+- Added focused tests for transient retry, rate-limit retry bounds, timeout retry, retry exhaustion and fresh adapter instances. Existing scheduler coverage exercises stopping active tasks after a cancellation request. Tests have not been executed.
 
 **Verification:** Tests, builds and quality checks have not been run. No live source requests or database operations were performed.
 
@@ -245,6 +245,8 @@ The configured ATS retrieval and onboarding boundaries are identified. The small
 
 - Test insertion-only persistence and duplicate conflicts.
 - Test freshness boundaries, unknown dates and changed content for existing identities.
+- Inject transient failures, rate limits, timeouts and retry exhaustion; verify bounded attempts and honest final outcomes.
+- Verify partial chunk commits remain safe when a later attempt fails or retries.
 - Test successful empty, partial, failed and interrupted runs.
 - Test finalisation and source-level progress.
 - Verify onboarding and initial extraction remain unchanged.
