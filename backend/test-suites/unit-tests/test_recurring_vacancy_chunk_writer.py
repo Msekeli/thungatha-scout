@@ -83,7 +83,6 @@ def test_recurring_writer_uses_insert_only_and_tracks_duplicate_outcomes(monkeyp
     assert diagnostic["quality"]["payload_has_requirements_key"] == 3
 
 
-
 def test_quality_diagnostics_distinguish_invalid_dates_from_missing_dates():
     from scout.vacancy_ingestion.vacancy_extraction_quality_diagnostics import (
         VacancyExtractionQualityDiagnostics,
