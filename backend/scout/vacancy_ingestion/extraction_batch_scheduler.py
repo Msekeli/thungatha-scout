@@ -2,10 +2,17 @@ import asyncio
 from collections.abc import Awaitable, Callable
 
 
+class BatchCancellationTimeout(TimeoutError):
+    """Raised when active sources do not stop within the cancellation grace period."""
+
+
 class BatchSourceScheduler:
-    def __init__(self, concurrency: int, adapter_limit: int) -> None:
+    def __init__(
+        self, concurrency: int, adapter_limit: int, cancellation_grace: float = 15
+    ) -> None:
         self._concurrency = concurrency
         self._adapter_limit = adapter_limit
+        self._cancellation_grace = cancellation_grace
 
     async def execute(
         self,
@@ -19,19 +26,34 @@ class BatchSourceScheduler:
         try:
             await self._schedule(pending, active, counts, stopping, state, extract)
         except BaseException:
-            for task in active:
-                task.cancel()
-            await asyncio.gather(*active, return_exceptions=True)
+            await self._cancel_active(active)
             raise
+
+    async def _cancel_active(self, active: dict[asyncio.Task, str]) -> None:
+        tasks = list(active)
+        for task in tasks:
+            task.cancel()
+        if not tasks:
+            return
+        _, pending = await asyncio.wait(tasks, timeout=self._cancellation_grace)
+        for task in pending:
+            task.add_done_callback(self._consume_result)
+        active.clear()
+        if pending:
+            raise BatchCancellationTimeout(
+                f"{len(pending)} source task(s) ignored cancellation."
+            )
+
+    @staticmethod
+    def _consume_result(task: asyncio.Task) -> None:
+        if not task.cancelled():
+            task.exception()
 
     async def _schedule(self, pending, active, counts, stopping, state, extract):
         while pending or active:
             current = state()
             if stopping.is_set() or current == "cancel_requested":
-                for task in active:
-                    task.cancel()
-                await asyncio.gather(*active, return_exceptions=True)
-                active.clear()
+                await self._cancel_active(active)
                 return
             scheduling = current == "running"
             while scheduling and len(active) < self._concurrency:
