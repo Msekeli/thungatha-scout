@@ -11,12 +11,16 @@ async def persist_vacancy_chunk(writer, chunk):
         repository = VacancyRepository(connection)
         if writer.insert_only:
             result = repository.insert_new_batch(
-                writer.source["employer_id"], writer.source_id,
-                writer.source["source_url"], chunk, now=now,
+                writer.source["employer_id"],
+                writer.source_id,
+                writer.source["source_url"],
+                chunk,
+                now=now,
             )
             inserted, updated = result.inserted, 0
             freshness_excluded, unchanged = (
-                result.excluded_freshness, result.skipped_existing,
+                result.excluded_freshness,
+                result.skipped_existing,
             )
             writer.skipped_existing += result.skipped_existing
             writer.unknown_dates += result.unknown_dates
@@ -26,8 +30,11 @@ async def persist_vacancy_chunk(writer, chunk):
                 for item in chunk
             )
             inserted, updated = repository.upsert_batch(
-                writer.source["employer_id"], writer.source_id,
-                writer.source["source_url"], chunk, now=now,
+                writer.source["employer_id"],
+                writer.source_id,
+                writer.source["source_url"],
+                chunk,
+                now=now,
             )
             unchanged = len(chunk) - freshness_excluded - inserted - updated
         writer.received += len(chunk)
@@ -36,6 +43,10 @@ async def persist_vacancy_chunk(writer, chunk):
         writer.excluded_freshness += freshness_excluded
         writer.unchanged += unchanged
         ExtractionRunRepository(connection).update_progress(
-            writer.run_id, writer.received, writer.inserted, writer.updated,
-            writer.unchanged, writer.excluded_freshness,
+            writer.run_id,
+            writer.received,
+            writer.inserted,
+            writer.updated,
+            writer.unchanged,
+            writer.excluded_freshness,
         )

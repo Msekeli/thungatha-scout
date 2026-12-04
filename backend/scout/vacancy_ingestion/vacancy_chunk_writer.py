@@ -9,8 +9,13 @@ from scout.vacancy_ingestion.vacancy_extraction_quality_diagnostics import (
 
 class VacancyChunkWriter:
     def __init__(
-        self, factory, source, source_id: UUID, run_id: UUID,
-        chunk_size: int, insert_only: bool = False,
+        self,
+        factory,
+        source,
+        source_id: UUID,
+        run_id: UUID,
+        chunk_size: int,
+        insert_only: bool = False,
     ):
         if chunk_size < 1:
             raise ValueError("Vacancy persistence chunk size must be positive.")
@@ -26,9 +31,11 @@ class VacancyChunkWriter:
     async def write(self, vacancies: list[NormalizedVacancy]) -> None:
         unique = []
         for vacancy in vacancies:
-            if (not isinstance(vacancy, NormalizedVacancy)
-                    or not vacancy.external_job_id
-                    or vacancy.external_job_id in self.seen_ids):
+            if (
+                not isinstance(vacancy, NormalizedVacancy)
+                or not vacancy.external_job_id
+                or vacancy.external_job_id in self.seen_ids
+            ):
                 self.duplicates += 1
             else:
                 self.seen_ids.add(vacancy.external_job_id)
@@ -42,7 +49,8 @@ class VacancyChunkWriter:
             "adapter_key": self.source.get("adapter_key"),
             "quality": self.quality.snapshot(),
             "persistence": {
-                "inserted": self.inserted, "skipped_existing": self.skipped_existing,
+                "inserted": self.inserted,
+                "skipped_existing": self.skipped_existing,
                 "freshness_excluded": self.excluded_freshness,
                 "unknown_date_inserts": self.unknown_dates,
                 "duplicate_or_invalid_ids": self.duplicates,
