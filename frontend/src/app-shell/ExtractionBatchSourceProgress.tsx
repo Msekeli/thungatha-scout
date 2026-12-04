@@ -6,7 +6,11 @@ import type {
   ExtractionBatchSourceProgress as SourceProgress,
 } from "../api";
 import { CompanyLogo } from "./CompanyLogo";
-import { isFailedSourceProgress, sourceProgressElapsed, sourceProgressLabel } from "./extraction-batch-source-progress-formatting";
+import {
+  isFailedSourceProgress,
+  sourceProgressElapsed,
+  sourceProgressLabel,
+} from "./extraction-batch-source-progress-formatting";
 
 type Props = {
   sources: SourceProgress[];
@@ -76,7 +80,9 @@ export function ExtractionBatchSourceProgress({
             <span className="tabular-nums">
               {source.jobs_received ?? "—"} received · {source.jobs_inserted ?? 0} new
             </span>
-            <span className="tabular-nums text-muted-foreground">{sourceProgressElapsed(source)}</span>
+            <span className="tabular-nums text-muted-foreground">
+              {sourceProgressElapsed(source)}
+            </span>
           </div>
         );
       })}

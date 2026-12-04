@@ -3,7 +3,11 @@ import { Badge } from "@/components/ui/badge";
 import type { ExtractionBatch } from "../api";
 import { ExtractionBatchProgressRing } from "./ExtractionBatchProgressRing";
 import { extractionBatchProgressPercent } from "./extraction-batch-progress";
-import { failedSourceStates, extractionBatchStateLabels, formatBatchElapsed } from "./extraction-batch-run-summary-formatting";
+import {
+  failedSourceStates,
+  extractionBatchStateLabels,
+  formatBatchElapsed,
+} from "./extraction-batch-run-summary-formatting";
 
 export function ExtractionBatchRunSummary({
   batch,
@@ -34,7 +38,9 @@ export function ExtractionBatchRunSummary({
       <ExtractionBatchProgressRing value={percentage} />
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline">{batch ? (extractionBatchStateLabels[batch.state] ?? batch.state) : "Ready"}</Badge>
+          <Badge variant="outline">
+            {batch ? (extractionBatchStateLabels[batch.state] ?? batch.state) : "Ready"}
+          </Badge>
           {active && running > 0 && <Activity className="h-4 w-4 animate-pulse text-primary" />}
           <p className="font-semibold">
             {!batch
