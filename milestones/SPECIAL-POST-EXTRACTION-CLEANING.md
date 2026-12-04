@@ -20,7 +20,9 @@ Scout has three distinct workflow responsibilities:
 2. **Recurring extraction** — retrieves vacancies from already-registered sources and inserts eligible new records. It does not clean or update existing vacancies.
 3. **Post-extraction** — classifies extracted vacancies, routes ineligible records to the cleanup queue, and sends only eligible records to mandatory AI cleaning.
 
-Post-extraction may run after initial or recurring extraction. It must remain independent of extraction completion.
+Post-extraction may run after initial or recurring extraction, and it must also support an initial backfill over vacancies already stored before this milestone exists. It remains independent of extraction completion: it may process safely persisted records from a partial extraction, but must never infer that unreturned vacancies disappeared from an incomplete run.
+
+Post-extraction operates on the Scout vacancy database, not merely the rows returned by the latest extraction. Its first rollout must classify existing stored vacancies, including older records that were not touched by the latest run. After that backfill, routine runs must be incremental: select new, changed, unclassified or explicitly retried records rather than resubmitting the full database.
 
 ## Mandatory processing order
 
@@ -37,11 +39,13 @@ Do not send a vacancy to AI before deterministic eligibility checks have complet
 
 ### Stage 2 — Freshness classification
 
-- Use valid `published_at` first.
-- If publication date is missing or unusable, fall back to valid `source_updated_at`.
-- Vacancies older than 35 days are classified **Expired** and excluded from AI.
+- Use valid `source_updated_at` first because it represents the employer/source's latest recorded activity on the advertisement.
+- If `source_updated_at` is missing or unusable, fall back to valid `published_at`.
+- Never substitute `first_seen_at`, `last_seen_at`, `created_at` or other Scout observation timestamps.
+- Vacancies older than 35 days receive the **Expired** cleanup-queue category and are excluded from AI.
 - Exactly 35 days old remains eligible.
-- If neither date is usable, classify as **Unknown date** and exclude from AI.
+- This age-based **Expired** category is a cleanup classification only. It does not by itself change the vacancy lifecycle status to `expired`, prove that the employer closed the role, suppress publication, or delete the vacancy. The source-of-truth lifecycle rule still requires sufficient successful inventory evidence before a vacancy can be considered removed/expired.
+- If neither date is usable, classify as **Unknown date** and exclude from AI. Do not use Scout observation timestamps to make an unknown vacancy appear fresh.
 - Do not automatically delete expired or unknown-date vacancies. Keep them in the cleanup queue for the user to review and delete in bulk or individually.
 
 ### Stage 3 — Geographic classification
@@ -54,7 +58,7 @@ Do not send a vacancy to AI before deterministic eligibility checks have complet
 
 AI processes only vacancies that pass all prior checks: unique, within the 35-day window, and within the South African scope.
 
-AI cleaning is mandatory for every eligible vacancy that requires cleaning. Deterministic preprocessing must minimise the content sent to AI.
+AI cleaning is mandatory for every eligible vacancy whose current relevant content has not already been successfully cleaned under the current cleaning prompt/schema version. It is not a mandatory AI pass on every extraction or every stored vacancy. Deterministic preprocessing must minimise the content sent to AI.
 
 The cleaned job description must contain only:
 
@@ -82,7 +86,7 @@ The Scout UI must provide a dedicated cleanup queue for vacancies excluded from 
 Required categories:
 
 - **Duplicate** — an identity already exists or has already been handled; retain a single canonical record.
-- **Expired** — effective date is older than 35 days.
+- **Expired** — effective date is older than 35 days; this is an age-based cleanup category, not proof of lifecycle closure.
 - **Outside South Africa** — geographic eligibility check excludes the vacancy.
 - **Unknown date** — neither publication date nor fallback source update date is usable.
 - **Cleaning failed** — AI or output validation did not complete successfully.
@@ -110,7 +114,11 @@ The workflow must minimise AI calls and token usage without skipping mandatory c
 - Do not send duplicate, expired, out-of-scope or unknown-date vacancies to AI.
 - Use deterministic HTML/text extraction to remove scripts, navigation, boilerplate, markup and irrelevant page content.
 - Send only relevant vacancy fields and cleaned source text, not raw HTML or unrelated metadata.
-- Avoid reprocessing unchanged content using a stable content fingerprint/version check. A vacancy whose relevant content has not changed and has already been successfully cleaned should not consume another AI call.
+- Persist a cleaning state and a stable fingerprint of the relevant normalized source content, together with the cleaning prompt/schema version and successful output reference.
+- Queue AI only when a vacancy is new and eligible, its relevant content fingerprint changes, its cleaning prompt/schema version changes, or an operator explicitly requests a retry/reprocess.
+- A vacancy whose relevant content fingerprint and cleaning prompt/schema version are unchanged and whose cleaning completed successfully must not consume another AI call, even when it appears in a later extraction or a database-wide classification sweep.
+- Extraction timestamps, `last_seen_at`, `last_checked_at` and batch IDs must not invalidate the cleaning cache by themselves.
+- A routine extraction that adds two eligible new vacancies should normally create at most two new AI cleaning tasks; it must not reprocess all previously cleaned vacancies.
 - Batch eligible vacancies only where the selected model/interface supports reliable independent outputs and bounded failure handling.
 - Use bounded token limits and concise structured output.
 - Retry only failed or invalid vacancy outputs, not the entire batch.
@@ -153,7 +161,9 @@ The workflow must minimise AI calls and token usage without skipping mandatory c
 - Design category storage and query/filter behavior.
 - Design safe selection semantics and category-level bulk deletion.
 - Design minimal identity history to prevent deleted vacancies from reappearing as new work.
-- Design idempotent cleaning runs, content fingerprints, progress and bounded retries.
+- Design idempotent cleaning runs, content fingerprints, prompt/schema-version cache keys, incremental selection, progress and bounded retries.
+- Define a one-time backfill of existing stored vacancies followed by incremental processing of only new, changed, unclassified or explicitly retried records.
+- Ensure database-wide deterministic classification does not imply database-wide AI reprocessing.
 
 **Acceptance:** Reviewed design proves all filters run before AI, queue actions are scoped safely, and extraction remains isolated.
 
@@ -190,7 +200,8 @@ The workflow must minimise AI calls and token usage without skipping mandatory c
 ### CLEAN-06 — Validation, reporting and acceptance
 
 - Validate output structure, factual constraints and absence of benefits.
-- Verify idempotency and that unchanged cleaned content does not trigger repeated AI calls.
+- Verify a one-time existing-record backfill, then incremental processing of new/changed/unclassified/retried records.
+- Verify unchanged cleaned content does not trigger repeated AI calls across multiple extraction runs or full deterministic classification sweeps.
 - Verify queue classification, bulk deletion, identity history, partial failure and cancellation behavior.
 - Review the complete diff and record verification evidence.
 
@@ -208,6 +219,6 @@ The workflow must minimise AI calls and token usage without skipping mandatory c
 
 ## Relationship to recurring extraction
 
-Recurring extraction remains responsible only for retrieving and inserting eligible new vacancies. It must finish and report its own outcome without waiting for post-extraction processing.
+Recurring extraction remains responsible only for retrieving and inserting eligible new vacancies. Its 35-day rule is an admission check on incoming records. It must finish and report its own outcome without waiting for post-extraction processing.
 
-Post-extraction first classifies records and queues excluded records for operator action, then sends only eligible records to mandatory AI cleaning. Queue classification and user-initiated deletion must not be folded into recurring extraction.
+Post-extraction applies a separate 35-day cleanup classification to the existing Scout vacancy population, including vacancies created before the current extraction and vacancies not returned by it. The cleanup category does not itself mutate lifecycle status or delete records. Post-extraction performs an initial deterministic backfill, then incremental deterministic classification and AI selection. AI cleaning is mandatory only for eligible new/changed content that lacks a successful result for the current content fingerprint and prompt/schema version. Unchanged successfully cleaned vacancies are skipped, regardless of how many extraction runs occur. Queue classification and user-initiated deletion must not be folded into recurring extraction.
