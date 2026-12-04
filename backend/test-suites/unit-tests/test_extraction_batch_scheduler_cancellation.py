@@ -40,3 +40,35 @@ async def test_cancel_request_stops_active_sources_and_starts_no_pending_sources
 
     assert cancelled.is_set()
     assert extracted == ["active"]
+
+
+@pytest.mark.asyncio
+async def test_cancellation_timeout_is_bounded_when_source_ignores_cancel():
+    from scout.vacancy_ingestion.extraction_batch_scheduler import (
+        BatchCancellationTimeout,
+    )
+
+    started = asyncio.Event()
+    release = asyncio.Event()
+
+    async def extract(source):
+        started.set()
+        try:
+            await release.wait()
+        except asyncio.CancelledError:
+            await release.wait()
+
+    scheduler = BatchSourceScheduler(1, 1, cancellation_grace=0.01)
+    stopping = asyncio.Event()
+    sources = [{"id": "active", "adapter_key": "greenhouse"}]
+    run = asyncio.create_task(
+        scheduler.execute(sources, stopping, lambda: "running", extract)
+    )
+    await started.wait()
+    stopping.set()
+
+    with pytest.raises(BatchCancellationTimeout):
+        await asyncio.wait_for(run, timeout=0.2)
+
+    release.set()
+    await asyncio.sleep(0)
