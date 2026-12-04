@@ -22,7 +22,7 @@ export type ExtractionBatchSourceProgress = {
   jobs_unchanged: number | null;
   jobs_excluded_freshness: number | null;
   detail: string | null;
-  created_at: string;\n  started_at: string | null;
+  started_at: string | null;
   finished_at: string | null;
 };
 
