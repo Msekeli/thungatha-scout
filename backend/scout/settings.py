@@ -62,6 +62,7 @@ class Settings(BaseSettings):
     extraction_retry_attempts: int = Field(default=1, ge=0, le=2)
     extraction_retry_backoff_seconds: float = Field(default=1.0, ge=0.1, le=10)
     extraction_stale_after_seconds: int = Field(default=90, ge=30, le=600)
+    extraction_cancel_grace_seconds: int = Field(default=15, ge=1, le=60)
     extraction_shutdown_grace_seconds: int = Field(default=90, ge=10, le=300)
 
     model_config = SettingsConfigDict(
