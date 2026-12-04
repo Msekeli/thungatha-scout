@@ -51,6 +51,7 @@ Avoid retaining full HTML snapshots by default. Use bounded retention for any ra
 
 - Read `AGENTS.md`, source of truth, implementation plan, active milestone, technical approach and coding standards before implementation.
 - Inspect the live `dev` tree and relevant code/tests; do not assume prior summaries describe current files.
+- Before implementing conditional rules, write out the decision sequence and test it against concrete examples, including missing fields and boundary cases. Check that the result makes sense for the stated product goal; do not convert conditional wording into unconditional field precedence. If documentation conflicts or the outcome is surprising, stop and ask rather than guessing.
 - State the current milestone/checkpoint and intended outcome.
 - Make small, focused changes. Do not restart architecture planning unless implementation evidence reveals a real issue.
 - Preserve historical experiments and reports. Do not claim absent historical code is present.
