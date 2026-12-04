@@ -96,5 +96,3 @@ async def test_stop_interrupts_scheduler_while_state_read_is_blocked():
     await asyncio.wait_for(run, timeout=0.1)
 
     assert scheduled == []
-
-
