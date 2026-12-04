@@ -27,6 +27,17 @@ The source-of-truth document must not be overwritten or silently reconciled with
 9. Update checkpoint progress records only with verified facts.
 10. Stop for user review when a checkpoint requires an explicit product, architecture, security or cost decision.
 
+## Decision and logic sanity check — mandatory
+
+Before implementing rules involving dates, precedence, fallback, eligibility, thresholds or state transitions:
+
+- Translate the requirement into a short decision sequence or truth table before coding.
+- Test it against concrete examples, including boundary cases and cases where optional source fields are absent.
+- Check whether the result makes sense for the user's stated purpose. A field described as primary does not automatically override every other field in every circumstance; preserve conditional wording.
+- Compare the interpretation with the latest source-of-truth decision and active milestone. If they conflict, identify the conflict and ask the user which rule governs. Do not silently choose one.
+- If a rule is ambiguous or the examples expose a surprising result, stop and ask one focused question before implementation.
+- Keep the agreed examples in tests and document the rule in the source of truth and relevant milestone.
+
 ## Non-negotiable product rules
 
 - Scout supplies trusted employer-sourced vacancies to Thungatha; it is not a public job-search frontend.
