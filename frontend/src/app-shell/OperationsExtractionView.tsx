@@ -74,7 +74,9 @@ export function OperationsExtractionView(props: Props) {
         </p>
         <Button
           onClick={onRunNow}
-          disabled={running || batchLoading || active || batchActionPending === "start" || !sources.length}
+          disabled={
+            running || batchLoading || active || batchActionPending === "start" || !sources.length
+          }
         >
           <Play className="mr-2 h-4 w-4" />
           {batchActionPending === "start"
