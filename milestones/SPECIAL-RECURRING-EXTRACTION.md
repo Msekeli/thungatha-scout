@@ -285,6 +285,17 @@ Diagnostics record field presence and measurable content signals only. They do n
 
 **Acceptance:** Agreed behaviors are verified, limitations are documented, and the milestone remains In review until explicit user acceptance.
 
+### REC-08 checkpoint — separate current extraction from report history
+
+**Status:** Backend correction implemented on 4 December 2026; automated verification pending.
+
+- The current-extraction lookup now returns only active/resumable batch states: queued, running, pause requested, paused and cancel requested.
+- Terminal batches (succeeded, partial, failed, cancelled and interrupted) remain in the extraction-batch table and Reports history, but are no longer restored into the live Extraction view after navigation or backend restart.
+- Starting a new batch checks the current active batch and attempts stale-worker recovery before creating another batch. A genuinely active or paused batch remains protected by the existing one-active-batch database constraint.
+- No extraction history is deleted and no database migration is required for this correction.
+
+This separates live operational state from historical reporting. It does not yet complete the broader REC-08 live monitoring UI acceptance criteria.
+
 ### REC-08 — Live extraction monitoring UI
 
 **Status:** Not started; deliberately separate from REC-06.
