@@ -41,7 +41,7 @@ class ExtractionBatchService:
                 repository = ExtractionBatchRepository(connection)
                 existing = repository.get_by_key(idempotency_key)
                 if existing:
-                    return repository.with_source_progress(existing)
+                    return None, None, repository.with_source_progress(existing)
                 batch, token = create_extraction_batch(repository, idempotency_key)
                 result = repository.with_source_progress(batch)
         except UniqueViolation:
@@ -49,7 +49,7 @@ class ExtractionBatchService:
                 repository = ExtractionBatchRepository(connection)
                 existing = repository.get_by_key(idempotency_key)
                 if existing:
-                    return repository.with_source_progress(existing)
+                    return None, None, repository.with_source_progress(existing)
                 raise ActiveExtractionBatchError(repository.get_current())
         return batch, token, result
 
