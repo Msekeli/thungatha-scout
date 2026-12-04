@@ -6,7 +6,12 @@ from psycopg.types.json import Jsonb
 class ExtractionBatchCreateOperations:
     def create(self, key: str, sources: list[dict]) -> dict:
         snapshot = [
-            {"id": str(source["id"]), "adapter_key": source["adapter_key"]}
+            {
+                "id": str(source["id"]),
+                "adapter_key": source["adapter_key"],
+                "source_url": source["source_url"],
+                "employer_name": source["employer_name"],
+            }
             for source in sources
         ]
         return self._connection.execute(
