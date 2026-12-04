@@ -1,61 +1,36 @@
-import { Button } from "@/components/ui/button";
-import type { Employer, EmployerSource, ExtractionRun, ExtractionBatch } from "../api";
+import type { Employer, EmployerSource, ExtractionBatch } from "../api";
 import { ExtractionBatchSourceProgress } from "./ExtractionBatchSourceProgress";
-import { RecentRetrievalsPanel } from "./RecentRetrievalsPanel";
 
 type Props = {
   batch: ExtractionBatch | null;
   employers: Employer[];
   sources: EmployerSource[];
-  runs: Record<string, ExtractionRun[]>;
   loading: boolean;
-  detail: "sources" | "log";
-  onDetailChange: (value: "sources" | "log") => void;
   search: string;
   onSearchChange: (value: string) => void;
   status: string;
   onStatusChange: (value: string) => void;
 };
-export function OperationsExtractionActivityPanel(props: Props) {
-  const {
-    batch,
-    employers,
-    sources,
-    runs,
-    loading,
-    detail,
-    onDetailChange,
-    search,
-    onSearchChange,
-    status,
-    onStatusChange,
-  } = props;
+export function OperationsExtractionActivityPanel({
+  batch, employers, sources, loading, search, onSearchChange, status, onStatusChange,
+}: Props) {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-card">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
-        <div className="flex gap-1">
-          {(["sources", "log"] as const).map((item) => (
-            <Button
-              key={item}
-              size="sm"
-              variant={detail === item ? "secondary" : "ghost"}
-              onClick={() => onDetailChange(item)}
-            >
-              {item === "sources" ? "Live Sources" : "Run Log"}
-            </Button>
-          ))}
-        </div>
-        {detail === "sources" && batch && (
+        <h3 className="text-sm font-semibold">Company extraction activity</h3>
+        {batch && (
           <div className="flex gap-2">
             <input
               value={search}
-              onChange={(e) => onSearchChange(e.target.value)}
+              onChange={(event) => onSearchChange(event.target.value)}
               placeholder="Search company…"
+              aria-label="Search companies"
               className="h-8 w-44 rounded-md border bg-background px-2 text-xs"
             />
             <select
               value={status}
-              onChange={(e) => onStatusChange(e.target.value)}
+              onChange={(event) => onStatusChange(event.target.value)}
+              aria-label="Filter source status"
               className="h-8 rounded-md border bg-background px-2 text-xs"
             >
               <option value="all">All statuses</option>
@@ -68,7 +43,7 @@ export function OperationsExtractionActivityPanel(props: Props) {
         )}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {detail === "sources" && batch && (
+        {batch ? (
           <ExtractionBatchSourceProgress
             sources={batch.source_progress}
             employers={employers}
@@ -76,21 +51,17 @@ export function OperationsExtractionActivityPanel(props: Props) {
             search={search}
             status={status}
           />
-        )}
-        {detail === "sources" && !batch && (
+        ) : (
           <div className="flex h-full min-h-40 flex-col items-center justify-center px-6 text-center">
             <p className="font-medium">
-              {loading ? "Restoring extraction status…" : "No active extraction"}
+              {loading ? "Restoring extraction status…" : "No extraction run yet"}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
               {loading
                 ? "Checking whether a run is already in progress."
-                : "Company activity will appear here when you start a run. Previous runs are available in Run History."}
+                : "Start an extraction to see live company activity here."}
             </p>
           </div>
-        )}
-        {detail === "log" && (
-          <RecentRetrievalsPanel employers={employers} sources={sources} runs={runs} />
         )}
       </div>
     </div>
