@@ -76,7 +76,9 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
             repository = ExtractionBatchRepository(connection)
             batch = repository.get(batch_id)
             if batch["state"] == "cancel_requested":
-                ExtractionRunRepository(connection).delete_incomplete_batch_runs(batch_id)
+                ExtractionRunRepository(connection).delete_incomplete_batch_runs(
+                    batch_id
+                )
                 repository.record_source(batch_id)
                 repository.transition(batch_id, ("cancel_requested",), "cancelled")
             elif stopping and batch["completed_sources"] < batch["source_count"]:

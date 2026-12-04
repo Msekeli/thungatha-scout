@@ -17,6 +17,7 @@ def test_cancelled_source_run_is_deleted_without_touching_vacancies():
     assert connection.parameters == (run_id,)
     assert "vacancies" not in connection.query
 
+
 def test_batch_cancellation_deletes_only_in_flight_run_records():
     connection = Connection()
     batch_id = uuid4()
