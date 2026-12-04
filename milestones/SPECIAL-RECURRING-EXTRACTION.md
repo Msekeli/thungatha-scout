@@ -74,6 +74,16 @@ Known configured ATS sources should not be crawled or platform-detected again on
 - Evaluate a valid `published_at` value first. If it is within the inclusive 35-day window, it determines freshness; do not replace a recent publication date with an update timestamp.
 - If `published_at` is older than 35 days, inspect a valid `source_updated_at`. Use the update date only when it is within the inclusive 35-day window. If the update is also old or missing, the vacancy remains stale and the publication date remains the effective displayed date.
 - If `published_at` is missing or unusable, use a valid `source_updated_at` as the fallback.
+
+Decision examples (35-day window):
+
+| Publication date | Update date | Admission result |
+| --- | --- | --- |
+| Recent | Missing or old | Admit using publication date |
+| Old | Recent | Admit using update date |
+| Old | Missing or old | Exclude as stale |
+| Missing | Recent | Admit using update date |
+| Missing | Missing or invalid | Admit as unknown/unclassified |
 - If neither date is usable, admit the vacancy and record its date as unknown/unclassified. Some sources expose only a publication date; that date remains usable without an update field.
 - This is an admission rule for vacancies returned by the current extraction only. It is not a retention, cleanup or deletion rule for records already stored in Scout.
 - Existing vacancies are not re-admitted or rejected by this check when an extraction encounters the same identity; recurring extraction skips the existing identity without changing it.
