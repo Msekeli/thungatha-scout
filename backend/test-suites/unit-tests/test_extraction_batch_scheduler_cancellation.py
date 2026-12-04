@@ -10,6 +10,7 @@ async def test_cancel_request_stops_active_sources_and_starts_no_pending_sources
     state = "running"
     started = asyncio.Event()
     cancelled = asyncio.Event()
+    stopping = asyncio.Event()
     extracted = []
 
     async def extract(source):
@@ -25,6 +26,7 @@ async def test_cancel_request_stops_active_sources_and_starts_no_pending_sources
         nonlocal state
         await started.wait()
         state = "cancel_requested"
+        stopping.set()
 
     scheduler = BatchSourceScheduler(1, 1)
     sources = [
@@ -32,7 +34,7 @@ async def test_cancel_request_stops_active_sources_and_starts_no_pending_sources
         {"id": "pending", "adapter_key": "workday"},
     ]
     await asyncio.gather(
-        scheduler.execute(sources, asyncio.Event(), lambda: state, extract),
+        scheduler.execute(sources, stopping, lambda: state, extract),
         request_cancel(),
     )
 
