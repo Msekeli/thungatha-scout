@@ -6,6 +6,8 @@ export type VacancyFreshness = {
   tone: VacancyFreshnessTone;
 };
 
+const MAX_VACANCY_AGE_DAYS = 35;
+
 function parseTimestamp(value?: string | null): Date | null {
   if (!value) return null;
   const timestamp = new Date(value);
@@ -29,11 +31,11 @@ export function getVacancyFreshness(
 ): VacancyFreshness | null {
   const updatedAt = parseTimestamp(sourceUpdatedAt);
   const published = parseTimestamp(publishedAt);
-  const effectiveDate =
-    updatedAt && published
-      ? updatedAt > published
-        ? updatedAt
-        : published
+  const cutoff = now - MAX_VACANCY_AGE_DAYS * 86_400_000;
+  const effectiveDate = !published
+    ? updatedAt
+    : published.getTime() >= cutoff
+      ? published
       : (updatedAt ?? published);
   if (!effectiveDate) return null;
   const age = Math.max(0, now - effectiveDate.getTime());
@@ -42,7 +44,7 @@ export function getVacancyFreshness(
     days <= 7 ? "fresh" : days <= 14 ? "recent" : days <= 30 ? "aging" : "stale";
   return {
     dateLabel:
-      (updatedAt && updatedAt >= (published ?? updatedAt) ? "Updated " : "Posted ") +
+      updatedAt && effectiveDate === updatedAt ? "Updated " : "Posted " +
       effectiveDate.toLocaleDateString(),
     ageLabel: getAgeLabel(age),
     tone,
