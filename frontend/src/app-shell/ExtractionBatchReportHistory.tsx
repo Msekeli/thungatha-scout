@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FileText, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { scoutApi } from "../api";
-import type { Employer, EmployerSource, ExtractionBatch } from "../api";
+import type { Employer, EmployerSource } from "../api";
 import { ExtractionBatchHistoryEntry } from "./ExtractionBatchHistoryEntry";
 
 const activeStates = ["queued", "running", "pause_requested", "paused", "cancel_requested"];
