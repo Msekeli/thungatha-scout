@@ -42,10 +42,9 @@ export function getVacancyFreshness(
   const days = Math.floor(age / 86_400_000);
   const tone: VacancyFreshnessTone =
     days <= 7 ? "fresh" : days <= 14 ? "recent" : days <= 30 ? "aging" : "stale";
+  const datePrefix = updatedAt && effectiveDate === updatedAt ? "Updated " : "Posted ";
   return {
-    dateLabel:
-      updatedAt && effectiveDate === updatedAt ? "Updated " : "Posted " +
-      effectiveDate.toLocaleDateString(),
+    dateLabel: datePrefix + effectiveDate.toLocaleDateString(),
     ageLabel: getAgeLabel(age),
     tone,
   };
