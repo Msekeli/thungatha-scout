@@ -5,23 +5,37 @@ from uuid import UUID
 
 class ExtractionRunFinishOperations:
     def finish(
-        self, run_id: UUID, outcome: str, received: int, inserted: int,
-        updated: int, complete: bool, detail: str | None,
-        unchanged: int = 0, excluded_freshness: int = 0,
-        reconcile_missing: bool = True, diagnostics: dict | None = None,
+        self,
+        run_id: UUID,
+        outcome: str,
+        received: int,
+        inserted: int,
+        updated: int,
+        complete: bool,
+        detail: str | None,
+        unchanged: int = 0,
+        excluded_freshness: int = 0,
+        reconcile_missing: bool = True,
+        diagnostics: dict | None = None,
     ) -> dict[str, Any]:
         run = self._connection.execute(
             "SELECT source_id, started_at, batch_id FROM extraction_runs "
-            "WHERE id = %s FOR UPDATE", (run_id,),
+            "WHERE id = %s FOR UPDATE",
+            (run_id,),
         ).fetchone()
         batch_state = (
             self._connection.execute(
                 "SELECT state FROM extraction_batches WHERE id = %s FOR SHARE",
                 (run["batch_id"],),
-            ).fetchone()["state"] if run["batch_id"] else "running"
+            ).fetchone()["state"]
+            if run["batch_id"]
+            else "running"
         )
         if complete and outcome in ("success", "empty") and batch_state != "running":
-            complete, detail = False, detail or "Batch stop requested; reconciliation deferred."
+            complete, detail = (
+                False,
+                detail or "Batch stop requested; reconciliation deferred.",
+            )
         successful = complete and outcome in ("success", "empty")
         previous = self._connection.execute(
             "SELECT EXISTS (SELECT 1 FROM extraction_runs WHERE source_id = %s "
@@ -46,9 +60,21 @@ class ExtractionRunFinishOperations:
             "jobs_added = %s, jobs_missing = %s, jobs_unchanged = %s, "
             "jobs_excluded_freshness = %s, is_baseline = %s, complete = %s, "
             "detail = %s, diagnostics = %s::jsonb WHERE id = %s RETURNING *",
-            (outcome, received, inserted, updated, added, missing, unchanged,
-             excluded_freshness, baseline, complete, detail,
-             json.dumps(diagnostics or {}), run_id),
+            (
+                outcome,
+                received,
+                inserted,
+                updated,
+                added,
+                missing,
+                unchanged,
+                excluded_freshness,
+                baseline,
+                complete,
+                detail,
+                json.dumps(diagnostics or {}),
+                run_id,
+            ),
         ).fetchone()
         result.pop("jobs_excluded_location", None)
         return result

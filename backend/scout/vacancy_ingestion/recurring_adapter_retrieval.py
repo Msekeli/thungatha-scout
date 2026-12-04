@@ -18,7 +18,10 @@ async def retrieve_recurring_adapter(factory, config, on_batch, settings):
         except TimeoutError:
             timeouts += 1
             result = ATSAdapterResult(
-                "transient_failure", [], 0, False,
+                "transient_failure",
+                [],
+                0,
+                False,
                 "Adapter request exceeded the configured timeout.",
             )
         if result.outcome not in ("transient_failure", "rate_limited"):

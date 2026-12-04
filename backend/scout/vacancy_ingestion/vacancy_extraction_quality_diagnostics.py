@@ -7,9 +7,12 @@ from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVac
 class VacancyExtractionQualityDiagnostics:
     def __init__(self) -> None:
         self.counts = {
-            "normalized_received": 0, "missing_published_at": 0,
-            "missing_source_updated_at": 0, "missing_both_dates": 0,
-            "missing_description": 0, "description_under_200_chars": 0,
+            "normalized_received": 0,
+            "missing_published_at": 0,
+            "missing_source_updated_at": 0,
+            "missing_both_dates": 0,
+            "missing_description": 0,
+            "description_under_200_chars": 0,
             "description_characters_total": 0,
             "payload_has_requirements_key": 0,
             "payload_has_responsibilities_key": 0,
