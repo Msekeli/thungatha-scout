@@ -287,13 +287,23 @@ The supported vacancy catalogue is South Africa-wide. This supersedes earlier Ca
 - Original Greenhouse location, department and office objects remain in `raw_payload` for traceability.
 - This is source-field prioritisation and display normalization, not a general geocoder. It must not infer a city from employer headquarters or unrelated description text. Unknown or ambiguous office labels require a later evidence-based resolution step.
 
-## Decision record — vacancy freshness date priority (6 November 2026)
+## Decision record — vacancy freshness date priority (6 November 2026; superseded 4 December 2026)
 
-- Vacancy freshness represents the employer/source's latest recorded activity on the advertisement, not the date Scout first discovered it.
-- Use `source_updated_at` as the primary freshness timestamp when it is present and valid.
-- If `source_updated_at` is absent or invalid, fall back to the original `published_at` timestamp.
-- If neither timestamp is valid, display `Date unavailable`. Do not substitute `first_seen_at`, `last_seen_at`, or Scout's database timestamps because those describe Scout's observation activity, not the employer's advertisement date.
+The original source-update-first rule below was superseded because it treated the update timestamp as unconditionally authoritative. The current conditional rule is recorded in the 4 December 2026 decision below. Do not implement this historical rule.
+
+- Historical rule: use `source_updated_at` first, then `published_at` as fallback.
 - Preserve `published_at` and `source_updated_at` independently. Updating freshness must never overwrite the original publication timestamp.
+
+## Decision record — conditional vacancy freshness evaluation (4 December 2026)
+
+- `published_at` is the primary date and must be evaluated first.
+- If the publication date is within the inclusive 35-day freshness window, use it as the effective date. Do not replace a recent publication date with an update timestamp.
+- If the publication date is older than 35 days, inspect `source_updated_at`. If that update date is within the inclusive 35-day window, use the update date; otherwise the vacancy remains stale.
+- If `published_at` is missing or invalid, use a valid `source_updated_at` as the fallback. If both are missing or invalid, classify the date as unknown and preserve the existing unknown-date admission behavior.
+- Some sources expose a publication date but no update date. In that case, the publication date remains authoritative; do not reject the vacancy merely because the source has no update field.
+- Never substitute `first_seen_at`, `last_seen_at`, `last_checked_at` or other Scout observation timestamps. They describe Scout's observation activity, not the employer's advertisement date.
+- Preserve `published_at` and `source_updated_at` independently. Never overwrite the original publication timestamp with an update timestamp.
+- The same conditional selection rule must be used by recurring-extraction admission, admin freshness display, age filters and dashboard freshness metrics.
 - Admin freshness bands: 0–7 days green (Fresh), 8–14 days yellow (Recent), 15–30 days amber (Aging), and over 30 days red (Stale).
 - Freshness is an activity signal, not proof that a vacancy remains open or that an employer has not hired. Age alone must not expire, remove, or suppress a vacancy.
 - Show the selected timestamp's date and relative age in the vacancy list and detail header.
@@ -523,6 +533,6 @@ The administrator adds only companies they have already researched and chosen to
 - The 35-day recurring-extraction rule is an admission rule for incoming vacancies. It prevents stale records returned by a source from being newly inserted; it does not clean up or delete records already stored in Scout.
 - Post-extraction evaluates the stored vacancy population, including vacancies created before the latest extraction and records not returned by that extraction. The initial post-extraction rollout performs a deterministic backfill over existing stored vacancies.
 - The post-extraction **Expired** cleanup category means the effective employer/source activity date is older than 35 days. It is a review/cleanup classification, not proof that the vacancy has closed and not, by itself, a lifecycle transition to `expired`, publication suppression or deletion. Actual lifecycle expiry/removal remains governed by the existing complete-inventory evidence rule; failed or partial extraction cannot expire vacancies.
-- Freshness uses valid `source_updated_at` first and valid `published_at` as fallback. Scout observation timestamps such as `first_seen_at`, `last_seen_at` and `last_checked_at` must not be substituted.
+- Freshness evaluates `published_at` first; only when it is older than 35 days does a valid `source_updated_at` qualify as a recent update. If publication date is missing, use a valid update date; if both are unknown, preserve unknown-date handling. Scout observation timestamps must never be substituted.
 - AI cleaning is incremental and idempotent. A new eligible vacancy is cleaned once; an existing vacancy is sent to AI again only when its relevant normalized content fingerprint changes, the cleaning prompt/schema version changes, or an operator explicitly requests a retry/reprocess. Extraction frequency, batch ID and observation timestamps alone must not trigger AI calls.
 - Routine extraction must not cause a full-database AI pass. Deterministic classification may sweep existing records, but AI selection is limited to eligible records without a successful cleaning result for the current content fingerprint and prompt/schema version. Failed cleaning retries only the affected vacancy, not the entire batch.
