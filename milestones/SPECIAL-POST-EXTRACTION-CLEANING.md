@@ -4,15 +4,13 @@
 **Priority:** Planned — follows recurring extraction  
 **Status:** Proposed for review  
 **Decision date:** 4 December 2026  
-**Scope:** Pre-AI eligibility filtering and mandatory AI cleaning after extraction
+**Scope:** Post-extraction eligibility classification, manual cleanup queue and mandatory AI cleaning
 
 ## Purpose
 
-Define a separate post-extraction workflow that removes vacancies which should not consume AI processing, then uses AI to clean every remaining eligible vacancy into a consistent, concise format.
+Define a separate post-extraction workflow that classifies vacancies before AI processing, keeps ineligible records out of AI, exposes them in a manageable cleanup queue, and uses AI to clean every remaining eligible vacancy.
 
-The governing objective is to minimise AI workload. AI must not be asked to process duplicate, stale, or out-of-scope vacancies. Deterministic checks and filtering must happen first.
-
-This workflow is independent of onboarding and recurring extraction. It must not make extraction completion depend on cleaning or AI availability.
+The governing objective is to minimise AI workload. Deterministic checks must happen first. Records excluded from AI should remain visible in Scout for review and bulk management rather than being automatically and irreversibly deleted during cleaning.
 
 ## Operating model
 
@@ -20,127 +18,158 @@ Scout has three distinct workflow responsibilities:
 
 1. **Onboarding and initial extraction** — registers a company and its source, resolves source configuration and performs the initial extraction.
 2. **Recurring extraction** — retrieves vacancies from already-registered sources and inserts eligible new records. It does not clean or update existing vacancies.
-3. **Post-extraction cleaning** — filters out ineligible records first, then cleans the remaining vacancies using AI.
+3. **Post-extraction** — classifies extracted vacancies, routes ineligible records to the cleanup queue, and sends only eligible records to mandatory AI cleaning.
 
-Post-extraction cleaning may run after initial or recurring extraction has completed.
+Post-extraction may run after initial or recurring extraction. It must remain independent of extraction completion.
 
 ## Mandatory processing order
 
-The order is intentional. Do not send records to AI before the deterministic exclusion checks have completed.
+Do not send a vacancy to AI before deterministic eligibility checks have completed.
 
-### Stage 1 — Duplicate exclusion
+### Stage 1 — Duplicate detection
 
-- Check each vacancy against existing Scout vacancy identities before AI processing.
-- A vacancy that already exists, or whose identity has existed previously in Scout, must not be sent to AI again.
-- Remove/skip the duplicate incoming record; do not delete the existing canonical vacancy merely because a duplicate was encountered.
-- The identity is source-scoped and based on `(source_id, external_job_id)`.
-- Because deleted vacancies are permanently deleted, the implementation must determine how to recognise identities that existed previously without retaining the full vacancy. The appropriate minimal identity-history mechanism must be designed before implementation; do not assume current vacancy rows alone can detect previously deleted records.
+- Check vacancy identity against current Scout records and retained identity history before AI processing.
+- A vacancy that already exists or has previously been processed must not consume another AI call.
+- Keep one canonical vacancy identity. Classify redundant incoming/duplicate records as **Duplicate** for review or discard them at the ingestion boundary where no separate record is persisted.
+- Identity is source-scoped: `(source_id, external_job_id)`.
+- Since vacancies can be manually deleted and later reappear in recurring extraction, design a minimal identity-history/tombstone mechanism for identities that Scout has already handled. It must not retain the full deleted vacancy content.
+- Do not classify a changed version of an existing identity as new. Reprocessing changed content requires an explicit future policy.
 
-### Stage 2 — Freshness exclusion
+### Stage 2 — Freshness classification
 
-- Use a valid `published_at` date first.
-- If publication date is missing or unusable, fall back to a valid `source_updated_at` date.
-- Vacancies older than 35 days must be permanently deleted from Scout before AI processing.
-- A vacancy exactly 35 days old remains eligible.
-- Vacancies with no usable date after applying the fallback must remain in Scout, be excluded from AI processing, and be left for the user to review and delete manually.
-- Unknown-date vacancies must not be automatically deleted or sent to AI.
+- Use valid `published_at` first.
+- If publication date is missing or unusable, fall back to valid `source_updated_at`.
+- Vacancies older than 35 days are classified **Expired** and excluded from AI.
+- Exactly 35 days old remains eligible.
+- If neither date is usable, classify as **Unknown date** and exclude from AI.
+- Do not automatically delete expired or unknown-date vacancies. Keep them in the cleanup queue for the user to review and delete in bulk or individually.
 
-### Stage 3 — South Africa scope exclusion
+### Stage 3 — Geographic classification
 
-- Vacancies for companies/roles outside South Africa must be permanently deleted from Scout before AI processing.
-- Only vacancies within the South African scope proceed to cleaning.
-- The exact location evidence and handling of ambiguous or remote/multi-location vacancies must be specified during the policy/design checkpoint. Do not invent a location or silently classify an ambiguous location as South African.
+- Vacancies outside South Africa are classified **Outside South Africa** and excluded from AI.
+- Do not automatically delete these records. Keep them in the cleanup queue for user review and bulk deletion.
+- The exact location evidence and handling of ambiguous, remote, nationwide and multi-location vacancies must be specified before implementation. Do not invent a location or silently classify ambiguous vacancies as South African.
 
 ### Stage 4 — Mandatory AI cleaning
 
-AI processes only vacancies that pass all preceding filters: unique, dated within the 35-day window, and within South Africa.
+AI processes only vacancies that pass all prior checks: unique, within the 35-day window, and within the South African scope.
 
-AI cleaning is mandatory for every vacancy that reaches this stage. It is not an optional feature. However, deterministic preprocessing must minimise the content sent to AI and remove work AI does not need to do.
+AI cleaning is mandatory for every eligible vacancy that requires cleaning. Deterministic preprocessing must minimise the content sent to AI.
 
-The cleaned vacancy must contain only these job-description sections:
+The cleaned job description must contain only:
 
-1. **Short role description** — a concise summary of the role.
+1. **Short role description** — concise summary of the role.
 2. **Requirements** — essential qualifications, skills and experience.
-3. **Nice-to-have requirements** — desirable qualifications, skills or experience that are not essential.
+3. **Nice-to-have requirements** — desirable but non-essential qualifications, skills or experience.
 
 **Benefits must be excluded.** Do not include a benefits section or benefits content in the cleaned description.
 
-AI must preserve the meaning and facts in the source advert. It must not invent qualifications, skills, experience, responsibilities, salary, location or other vacancy facts. If the source does not provide a requirement, AI must not fabricate one.
+AI must preserve source meaning and facts. It must not invent qualifications, skills, experience, responsibilities, salary, location or other vacancy facts. If the source does not provide a requirement, AI must not fabricate one.
 
 ### Stage 5 — Deterministic output validation and persistence
 
 - Validate AI output against the required structure and concise-description objective.
 - Reject or retry invalid output under bounded retry rules.
 - Ensure benefits are absent and unsupported claims have not been introduced.
-- Keep source-provided content distinguishable from AI-cleaned content, preserving provenance and the original source data according to the approved persistence design.
+- Preserve original source content and distinguish it from AI-cleaned content.
 - Record per-vacancy outcomes and cleaning-run progress.
+- If AI cleaning fails, classify the vacancy as **Cleaning failed**. Do not silently mark it clean or delete it.
+
+## Cleanup queue and bulk management
+
+The Scout UI must provide a dedicated cleanup queue for vacancies excluded from AI or requiring intervention.
+
+Required categories:
+
+- **Duplicate** — an identity already exists or has already been handled; retain a single canonical record.
+- **Expired** — effective date is older than 35 days.
+- **Outside South Africa** — geographic eligibility check excludes the vacancy.
+- **Unknown date** — neither publication date nor fallback source update date is usable.
+- **Cleaning failed** — AI or output validation did not complete successfully.
+
+Required operator capabilities:
+
+- View and filter vacancies by cleanup category.
+- Select one or more vacancies.
+- Select all vacancies in the current category/result set.
+- Delete selected vacancies permanently.
+- Provide a category-level **Delete all** action.
+- Show the number of affected vacancies and require confirmation before permanent bulk deletion.
+- Show the reason each vacancy was placed in the queue.
+- Keep queue counts and selection scope clear so users know whether an action affects the current page, filtered result set, category, or all matching records.
+
+Bulk deletion is a user-initiated operation. Post-extraction classification must not automatically delete these records.
+
+Duplicate handling must not delete the canonical vacancy just because a duplicate was encountered. If an operator deletes a queued duplicate, preserve the canonical record. If a user permanently deletes a canonical vacancy, retain only the minimal identity history needed to prevent recurring extraction from reintroducing and reprocessing that same identity, subject to an agreed retention policy.
 
 ## AI usage minimisation
 
 The workflow must minimise AI calls and token usage without skipping mandatory cleaning for eligible vacancies.
 
-- Perform duplicate, date and geographic exclusion before AI.
+- Perform duplicate, freshness and geographic checks before AI.
+- Do not send duplicate, expired, out-of-scope or unknown-date vacancies to AI.
 - Use deterministic HTML/text extraction to remove scripts, navigation, boilerplate, markup and irrelevant page content.
-- Send only the relevant vacancy fields and cleaned source text, not raw page HTML or unrelated metadata.
-- Avoid reprocessing unchanged content by using a stable content fingerprint/version check. A vacancy whose relevant source content has not changed and has already been successfully cleaned should not consume another AI call.
+- Send only relevant vacancy fields and cleaned source text, not raw HTML or unrelated metadata.
+- Avoid reprocessing unchanged content using a stable content fingerprint/version check. A vacancy whose relevant content has not changed and has already been successfully cleaned should not consume another AI call.
 - Batch eligible vacancies only where the selected model/interface supports reliable independent outputs and bounded failure handling.
 - Use bounded token limits and concise structured output.
 - Retry only failed or invalid vacancy outputs, not the entire batch.
-- Do not call AI for duplicates, stale vacancies, out-of-scope vacancies, or unknown-date vacancies awaiting manual deletion.
+- Do not use deterministic processing as a substitute for mandatory AI cleaning of eligible vacancies.
 
-AI is mandatory for each eligible vacancy requiring cleaning; deterministic preprocessing and validation reduce unnecessary AI work but do not replace the AI cleaning step.
+## Data and deletion safety
 
-## Deletion and data safety
-
-- Deletion is permanent within Scout's own database. There is no vacancy archive/restore workflow.
-- The duplicate rule removes the duplicate incoming record or prevents it from being retained; it must not delete the existing canonical vacancy.
-- Stale and out-of-South-Africa vacancies are permanently deleted from Scout as part of this post-extraction policy.
-- Unknown-date vacancies are retained for manual user review/deletion and are not AI-processed.
+- Scout has permanent deletion, not an archive/restore vacancy workflow.
+- Classification into the cleanup queue is not deletion.
+- Bulk and individual deletion are explicit user actions and permanently delete selected Scout vacancy records.
 - Never mutate another application's database.
-- Do not delete records solely because a cleaning run failed, was interrupted, or AI was unavailable.
-- Deletion reasons and counts must be attributable to a cleaning run and rule. The minimal identity history needed for duplicate detection must not preserve full deleted vacancy content.
+- Do not delete records because a cleaning run failed, was interrupted, or AI was unavailable.
+- Preserve minimal identity history/tombstones for manually deleted vacancies so recurring extraction does not repeatedly reintroduce identities already handled. Do not retain full deleted vacancy content in that history.
+- Record deletion reason, action time and affected counts where the existing data model permits.
 
 ## Failure handling and reporting
 
-- Extraction and cleaning remain separate. A cleaning failure must not retroactively change the extraction outcome.
-- A failed, partial, interrupted or cancelled cleaning run must not trigger unrelated deletions.
-- Complete deterministic prefiltering before dispatching eligible records to AI, and make deletion operations bounded and attributable.
-- Report at least: duplicate skips, stale deletions, out-of-scope deletions, unknown-date records held for manual review, AI-eligible records, AI successes, AI failures and validation failures.
-- Preserve already completed safe work when a later record or batch fails.
-- AI unavailability must be reported as a cleaning failure for eligible records; it must not silently mark them clean.
+- Extraction and post-extraction remain separate. A cleaning failure must not retroactively change extraction outcome.
+- A failed, partial, interrupted or cancelled cleaning run must not cause automatic bulk deletion.
+- Classification and AI processing must be independently observable.
+- Report at least: duplicate skips, expired queue count, outside-South-Africa queue count, unknown-date queue count, AI-eligible count, AI successes, AI failures, validation failures and user-deleted counts.
+- Preserve completed safe work when a later record or batch fails.
+- AI unavailability is a cleaning failure for eligible records, not a reason to skip them silently.
 
 ## Checkpoints
 
-### CLEAN-01 — Confirm policy and location semantics
+### CLEAN-01 — Policy and classification rules
 
-- Confirm the source of truth for South African scope (company location, job location, or both).
+- Define the source of truth for South African scope (company location, job location, or both).
 - Define handling for remote, nationwide, multi-location and ambiguous-location vacancies.
-- Confirm the reference time/timezone used for the 35-day calculation.
-- Define the minimum identity history required to recognise previously existing/deleted vacancy identities.
+- Confirm the reference time/timezone for the 35-day calculation.
+- Define duplicate identity history and tombstone retention.
+- Define exact category semantics and whether any record can have multiple categories.
 
-**Acceptance:** Explicit, testable duplicate, freshness and geographic exclusion rules, including ambiguous cases.
+**Acceptance:** Explicit, testable duplicate, freshness and geographic classification rules, including ambiguous cases.
 
-### CLEAN-02 — Workflow and persistence design
+### CLEAN-02 — Cleanup queue and persistence design
 
 - Inspect current vacancy schema, deletion semantics, provenance and extraction boundaries.
-- Design safe permanent deletion for stale and out-of-scope vacancies.
-- Design duplicate recognition across current and previously deleted records without retaining full deleted vacancy content.
-- Design idempotent cleaning runs, content fingerprints, progress, retries and AI cost controls.
+- Design category storage and query/filter behavior.
+- Design safe selection semantics and category-level bulk deletion.
+- Design minimal identity history to prevent deleted vacancies from reappearing as new work.
+- Design idempotent cleaning runs, content fingerprints, progress and bounded retries.
 
-**Acceptance:** Reviewed design proving that all deterministic filters run before AI and that extraction remains isolated.
+**Acceptance:** Reviewed design proves all filters run before AI, queue actions are scoped safely, and extraction remains isolated.
 
-### CLEAN-03 — Deterministic prefiltering and preparation
+### CLEAN-03 — Deterministic classification and preparation
 
-- Implement duplicate, freshness and South Africa eligibility checks.
-- Retain unknown-date vacancies for manual review without sending them to AI.
+- Implement duplicate, freshness and South African eligibility classification.
+- Retain excluded records in the cleanup queue; do not automatically delete them.
+- Keep unknown-date vacancies out of AI and visible for manual review.
 - Remove irrelevant HTML and boilerplate deterministically.
-- Produce a minimal, relevant AI input for each eligible vacancy.
+- Produce minimal relevant AI input for eligible vacancies.
 
-**Acceptance:** Tests prove that excluded and unknown-date records never reach AI, while eligible unique records do.
+**Acceptance:** Tests prove excluded and unknown-date records never reach AI, and queue categories/counts are accurate.
 
 ### CLEAN-04 — Mandatory AI cleaning
 
-- AI-clean every vacancy that passes the prefilters.
+- AI-clean every eligible vacancy that passes prefilters and requires cleaning.
 - Produce only the short role description, Requirements and Nice-to-have requirements.
 - Exclude benefits.
 - Preserve source facts and distinguish generated output from source data.
@@ -148,11 +177,21 @@ AI is mandatory for each eligible vacancy requiring cleaning; deterministic prep
 
 **Acceptance:** Every eligible vacancy receives AI cleaning; output is concise, correctly structured and factually grounded.
 
-### CLEAN-05 — Validation, reporting and acceptance
+### CLEAN-05 — Cleanup queue UI and bulk actions
+
+- Implement category views, filtering and clear category counts.
+- Implement individual selection, select all and delete selected.
+- Implement category-level Delete all with confirmation and clear action scope.
+- Ensure duplicate cleanup cannot delete the canonical vacancy.
+- Ensure permanent deletion records minimal identity history where required.
+
+**Acceptance:** Operators can safely review and bulk-delete the intended records without deleting unrelated or canonical vacancies.
+
+### CLEAN-06 — Validation, reporting and acceptance
 
 - Validate output structure, factual constraints and absence of benefits.
 - Verify idempotency and that unchanged cleaned content does not trigger repeated AI calls.
-- Verify deletion, unknown-date manual-review, partial-failure and cancellation behavior.
+- Verify queue classification, bulk deletion, identity history, partial failure and cancellation behavior.
 - Review the complete diff and record verification evidence.
 
 **Acceptance:** The user reviews and accepts the workflow. Do not mark the milestone Accepted without explicit user approval.
@@ -169,6 +208,6 @@ AI is mandatory for each eligible vacancy requiring cleaning; deterministic prep
 
 ## Relationship to recurring extraction
 
-Recurring extraction remains responsible only for retrieving and inserting eligible new vacancies. It must finish and report its own outcome without waiting for cleaning.
+Recurring extraction remains responsible only for retrieving and inserting eligible new vacancies. It must finish and report its own outcome without waiting for post-extraction processing.
 
-Post-extraction cleaning is a separate downstream workflow. Its permanent deletion rules apply only after extraction, never as part of recurring extraction itself.
+Post-extraction first classifies records and queues excluded records for operator action, then sends only eligible records to mandatory AI cleaning. Queue classification and user-initiated deletion must not be folded into recurring extraction.
