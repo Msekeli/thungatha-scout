@@ -21,6 +21,11 @@ class ExtractionBatchTaskManager:
         self._tasks[batch_id] = task
         task.add_done_callback(lambda done: self._finished(batch_id, done))
 
+    def stop(self, batch_id: UUID) -> None:
+        stopping = self._stopping.get(batch_id)
+        if stopping:
+            stopping.set()
+
     def _finished(self, batch_id: UUID, task: asyncio.Task) -> None:
         self._tasks.pop(batch_id, None)
         self._stopping.pop(batch_id, None)
@@ -47,10 +52,7 @@ class ExtractionBatchTaskManager:
 
     def _interrupt(self, batch_id: UUID, detail: str) -> None:
         from scout.persistence.database_connection import get_database_connection
-        from scout.persistence.extraction_batch_repository import (
-            ExtractionBatchRepository,
-        )
-
+        from scout.persistence.extraction_batch_repository import ExtractionBatchRepository
         with get_database_connection() as connection, connection.transaction():
             repository = ExtractionBatchRepository(connection)
             batch = repository.get(batch_id)
