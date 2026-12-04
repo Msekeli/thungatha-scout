@@ -49,7 +49,7 @@ export function ExtractionBatchSourceProgress({
       </div>
       {visible.map((source) => {
         const isRunning = source.status === "running";
-        const isFailed = failed.includes(source.status);
+        const isFailed = isFailedSourceProgress(source.status);
         return (
           <div
             key={source.source_id}
