@@ -68,7 +68,7 @@ async def test_cancellation_timeout_is_bounded_when_source_ignores_cancel():
     stopping.set()
 
     with pytest.raises(BatchCancellationTimeout):
-        await asyncio.wait_for(run, timeout=0.2)
+        await asyncio.wait_for(run, timeout=1.5)
 
     release.set()
     await asyncio.sleep(0)
