@@ -43,6 +43,12 @@ def test_missing_publication_uses_update_date_when_available():
     assert is_vacancy_fresh(None, recent, NOW)
 
 
+def test_missing_publication_with_old_update_remains_stale():
+    old = NOW - timedelta(days=90)
+    assert effective_vacancy_date(None, old, NOW) == old
+    assert not is_vacancy_fresh(None, old, NOW)
+
+
 def test_invalid_dates_fall_back_without_inventing_freshness():
     recent = NOW - timedelta(days=2)
     old = NOW - timedelta(days=90)
