@@ -27,7 +27,8 @@ class ExtractionRunHistoryOperations:
 
     def delete_incomplete_batch_runs(self, batch_id: UUID) -> None:
         self._connection.execute(
-            "DELETE FROM extraction_runs WHERE batch_id = %s AND outcome = 'running'",
+            "DELETE FROM extraction_runs WHERE batch_id = %s "
+            "AND (outcome = 'running' OR NOT complete)",
             (batch_id,),
         )
 
