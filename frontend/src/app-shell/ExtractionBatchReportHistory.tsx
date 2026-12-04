@@ -48,7 +48,7 @@ export function ExtractionBatchReportHistory({ refreshKey, employers, sources }:
     const date = batch.started_at ?? batch.created_at ?? null;
     return (status === "all" || batch.state === status) && matchesReportDate(date, dateRange);
   }), [batches, dateRange, status]);
-  const activeCount = batches.filter((batch) => activeStates.includes(batch.state)).length;
+  const activeCount = batches.filter((batch) => activeExtractionReportStates.includes(batch.state)).length;
 
   return (
     <section className="min-h-0 space-y-4 rounded-xl border bg-card p-4">
