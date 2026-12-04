@@ -72,9 +72,18 @@ export function OperationsExtractionView(props: Props) {
             ? "Live extraction activity across registered companies"
             : "Latest extraction results across registered companies"}
         </p>
-        <Button onClick={onRunNow} disabled={running || batchLoading || active || !sources.length}>
+        <Button
+          onClick={onRunNow}
+          disabled={running || batchLoading || active || batchActionPending === "start" || !sources.length}
+        >
           <Play className="mr-2 h-4 w-4" />
-          {active ? "Extraction running…" : batch ? "Start new extraction" : "Start extraction"}
+          {batchActionPending === "start"
+            ? "Starting extraction…"
+            : active
+              ? "Extraction running…"
+              : batch
+                ? "Start new extraction"
+                : "Start extraction"}
         </Button>
       </div>
       <ExtractionBatchControls
