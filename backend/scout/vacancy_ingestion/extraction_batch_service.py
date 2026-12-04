@@ -34,6 +34,7 @@ class ExtractionBatchService:
                 if existing:
                     return repository.with_source_progress(existing)
                 batch, token = create_extraction_batch(repository, idempotency_key)
+                result = repository.with_source_progress(batch)
         except UniqueViolation:
             with get_database_connection() as connection:
                 repository = ExtractionBatchRepository(connection)
@@ -42,7 +43,7 @@ class ExtractionBatchService:
                     return repository.with_source_progress(existing)
                 raise ActiveExtractionBatchError(repository.get_current())
         self._tasks.launch(batch, token)
-        return self.get(batch["id"])
+        return result
 
     def get(self, batch_id: UUID) -> dict | None:
         with get_database_connection() as connection, connection.transaction():
