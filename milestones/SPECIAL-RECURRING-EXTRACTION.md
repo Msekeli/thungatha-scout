@@ -18,7 +18,7 @@ Scout has three distinct workflow responsibilities:
 
 1. **Onboarding and initial extraction** — registers a company and its source, resolves the source configuration and platform/adapter, and performs the initial extraction. This workflow is already working and is explicitly out of scope for this milestone.
 2. **Recurring extraction** — revisits companies and sources that are already registered and configured. This is the only workflow being implemented in this milestone.
-3. **Post-extraction** — a separate future responsibility for enrichment, AI analysis, quality review, exception handling and lifecycle decisions. It is not part of recurring extraction.
+3. **Post-extraction** — a separate responsibility for classifying the stored vacancy population, queueing records for cleanup, and cleaning eligible new or changed content. It is not part of recurring extraction and may run after initial or recurring extraction.
 
 These responsibilities must remain distinct. Do not restructure or replace onboarding as a shortcut for implementing recurring extraction.
 
@@ -71,10 +71,12 @@ Known configured ATS sources should not be crawled or platform-detected again on
 
 - A vacancy dated exactly 35 days before the extraction reference time is eligible.
 - A vacancy older than 35 days is not admitted as a new vacancy.
-- Use a valid `published_at` value first.
-- If publication date is missing or unusable, fall back to a valid `source_updated_at`.
+- Use a valid `source_updated_at` value first because it represents the employer/source's latest recorded activity.
+- If `source_updated_at` is missing or unusable, fall back to a valid `published_at`.
 - If neither date is usable, admit the vacancy and record its date as unknown/unclassified.
-- This is an admission rule for incoming vacancies only. It is not a retention, cleanup or deletion rule for existing records.
+- This is an admission rule for vacancies returned by the current extraction only. It is not a retention, cleanup or deletion rule for records already stored in Scout.
+- Existing vacancies are not re-admitted or rejected by this check when an extraction encounters the same identity; recurring extraction skips the existing identity without changing it.
+- Post-extraction applies its own 35-day cleanup classification to the stored vacancy population, including records created before the current extraction and records not returned by the current source response. That classification is a cleanup-queue decision, not an extraction action.
 
 ## Identity, duplicates and existing vacancies
 
