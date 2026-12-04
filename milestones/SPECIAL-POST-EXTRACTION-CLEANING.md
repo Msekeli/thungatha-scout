@@ -30,11 +30,11 @@ Do not send a vacancy to AI before deterministic eligibility checks have complet
 
 ### Stage 1 — Duplicate detection
 
-- Check vacancy identity against current Scout records and retained identity history before AI processing.
-- A vacancy that already exists or has previously been processed must not consume another AI call.
-- Keep one canonical vacancy identity. Classify redundant incoming/duplicate records as **Duplicate** for review or discard them at the ingestion boundary where no separate record is persisted.
+- For an incoming vacancy, compare its source-scoped identity against the canonical vacancy table and retained identity history before inserting or scheduling AI. If the identity already exists, do not create a second canonical row or consume another AI call for the duplicate observation.
+- During the initial backfill or later database-wide classification sweep, each stored canonical vacancy is the record being evaluated; its own presence in the vacancy table must not cause it to be classified as a duplicate of itself.
+- Keep one canonical vacancy identity. Classify a genuinely redundant persisted row, where legacy data contains one, as **Duplicate** for review. Where no separate duplicate row is persisted because the uniqueness constraint rejects it at ingestion, record the skip diagnostically rather than creating a cleanup-queue row without a vacancy to select.
 - Identity is source-scoped: `(source_id, external_job_id)`.
-- Since vacancies can be manually deleted and later reappear in recurring extraction, design a minimal identity-history/tombstone mechanism for identities that Scout has already handled. It must not retain the full deleted vacancy content.
+- Since vacancies can be manually deleted and later reappear in recurring extraction, design a minimal identity-history/tombstone mechanism for identities that Scout has already handled. A tombstone blocks re-insertion/reprocessing of that identity; it must not cause a surviving canonical row to be classified as a duplicate. It must not retain the full deleted vacancy content.
 - Do not classify a changed version of an existing identity as new. Reprocessing changed content requires an explicit future policy.
 
 ### Stage 2 — Freshness classification
