@@ -3,6 +3,7 @@ from contextlib import nullcontext
 from types import SimpleNamespace
 from uuid import uuid4
 
+from scout.vacancy_ingestion import vacancy_chunk_persistence as persistence
 from scout.vacancy_ingestion import vacancy_chunk_writer as module
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
@@ -56,8 +57,8 @@ def test_recurring_writer_uses_insert_only_and_tracks_duplicate_outcomes(monkeyp
         def update_progress(self, *args):
             progress.append(args)
 
-    monkeypatch.setattr(module, "VacancyRepository", Vacancies)
-    monkeypatch.setattr(module, "ExtractionRunRepository", Runs)
+    monkeypatch.setattr(persistence, "VacancyRepository", Vacancies)
+    monkeypatch.setattr(persistence, "ExtractionRunRepository", Runs)
     writer = module.VacancyChunkWriter(
         Connection,
         {
