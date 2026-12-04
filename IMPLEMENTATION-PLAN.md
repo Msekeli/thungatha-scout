@@ -144,9 +144,11 @@ Acceptance: Scout detects and configures the supported ATS, previews the source,
 
 ### M7 — Vacancy quality, lifecycle and exception review
 
-Implement normalisation, source-scoped identity, content hashing, vacancy version history, deterministic freshness/completeness/location/application URL/duplicate checks, exception queue and auditable decisions.
+Implement normalisation, source-scoped identity, content hashing, vacancy version history, deterministic freshness/completeness/location/application URL/duplicate checks, exception queue and auditable decisions. The dedicated `milestones/SPECIAL-POST-EXTRACTION-CLEANING.md` defines the separate post-extraction cleanup and AI-cleaning workflow.
 
-Acceptance: qualifying records become auto-publish eligible; hard failures are suppressed; uncertain cases are held; unchanged records do not create versions; failed/partial runs do not expire vacancies; lifecycle reconciliation requires a sufficiently complete successful inventory.
+Post-extraction must backfill deterministic classifications over vacancies already stored in Scout, then process incrementally. AI cleaning applies only to eligible new/changed content without a successful result for the current content fingerprint and prompt/schema version; extraction frequency or observation timestamps alone must not trigger another AI call. The 35-day extraction admission check applies only to incoming records. The post-extraction 35-day **Expired** queue category applies to stored records as a cleanup classification, not as proof of lifecycle closure or an automatic lifecycle transition.
+
+Acceptance: qualifying records become auto-publish eligible; hard failures are suppressed; uncertain cases are held; unchanged records do not create versions or repeat AI work; failed/partial runs do not expire vacancies; lifecycle reconciliation requires a sufficiently complete successful inventory.
 
 ### M8 — Scheduling and Thungatha publishing (deferred until after first hosting)
 
