@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
 MAX_VACANCY_AGE_DAYS = 35
-EFFECTIVE_VACANCY_DATE_SQL = "COALESCE(v.published_at, v.source_updated_at)"
+EFFECTIVE_VACANCY_DATE_SQL = "COALESCE(v.source_updated_at, v.published_at)"
 FRESHNESS_SQL = (
     f"({EFFECTIVE_VACANCY_DATE_SQL} IS NULL OR "
     f"{EFFECTIVE_VACANCY_DATE_SQL} >= NOW() "
@@ -31,7 +31,7 @@ def effective_vacancy_date(
     published_at: str | datetime | None,
     source_updated_at: str | datetime | None,
 ) -> datetime | None:
-    return parse_source_date(published_at) or parse_source_date(source_updated_at)
+    return parse_source_date(source_updated_at) or parse_source_date(published_at)
 
 
 def is_vacancy_fresh(
