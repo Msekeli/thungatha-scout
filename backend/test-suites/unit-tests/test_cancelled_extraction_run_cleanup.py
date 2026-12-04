@@ -24,6 +24,6 @@ def test_batch_cancellation_deletes_only_in_flight_run_records():
     ExtractionRunRepository(connection).delete_incomplete_batch_runs(batch_id)
     assert "DELETE FROM extraction_runs" in connection.query
     assert "batch_id = %s" in connection.query
-    assert "outcome = 'running'" in connection.query
+    assert "outcome = 'running' OR NOT complete" in connection.query
     assert connection.parameters == (batch_id,)
     assert "vacancies" not in connection.query
