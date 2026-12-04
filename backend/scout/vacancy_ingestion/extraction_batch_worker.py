@@ -6,12 +6,8 @@ from scout.persistence.extraction_batch_repository import ExtractionBatchReposit
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.extraction_batch_scheduler import BatchSourceScheduler
-from scout.vacancy_ingestion.extraction_batch_worker_persistence import (
-    ExtractionBatchWorkerPersistence,
-)
-from scout.vacancy_ingestion.extraction_error_diagnostics import (
-    log_batch_source_failure,
-)
+from scout.vacancy_ingestion.extraction_batch_worker_persistence import ExtractionBatchWorkerPersistence
+from scout.vacancy_ingestion.extraction_error_diagnostics import log_batch_source_failure
 from scout.vacancy_ingestion.source_extraction_service import SourceExtractionService
 
 
@@ -30,17 +26,13 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
     async def _execute(self, batch_id: UUID, stopping: asyncio.Event) -> None:
         batch = self._get(batch_id)
         completed = self._completed(batch_id)
-        pending = [
-            s for s in batch["source_snapshot"] if UUID(s["id"]) not in completed
-        ]
+        pending = [s for s in batch["source_snapshot"] if UUID(s["id"]) not in completed]
         scheduler = BatchSourceScheduler(
             self._settings.extraction_batch_concurrency,
             self._settings.extraction_adapter_concurrency,
         )
         await scheduler.execute(
-            pending,
-            stopping,
-            lambda: self._get(batch_id)["state"],
+            pending, stopping, lambda: self._get(batch_id)["state"],
             lambda source: self._extract(batch_id, source),
         )
         self._finish_boundary(batch_id, stopping.is_set())
@@ -55,15 +47,8 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
             with get_database_connection() as connection, connection.transaction():
                 runs = ExtractionRunRepository(connection)
                 run_id = runs.create(source_id, batch_id)
-                runs.finish(
-                    run_id,
-                    "transient_failure",
-                    0,
-                    0,
-                    0,
-                    False,
-                    f"Batch source failed: {detail}",
-                )
+                runs.finish(run_id, "transient_failure", 0, 0, 0, False,
+                            f"Batch source failed: {detail}")
         self._write("record_source", batch_id)
 
     async def _heartbeat(self, batch_id: UUID, token: UUID) -> None:
@@ -72,23 +57,19 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
             self._write("heartbeat", batch_id, token)
 
     def _finish_boundary(self, batch_id: UUID, stopping: bool) -> None:
-        batch = self._get(batch_id)
         with get_database_connection() as connection, connection.transaction():
             repository = ExtractionBatchRepository(connection)
-            incomplete = batch["completed_sources"] < batch["source_count"]
-            if stopping and incomplete:
-                repository.interrupt(
-                    batch_id, "Application shutdown interrupted the run."
-                )
+            batch = repository.get(batch_id)
+            if batch["state"] == "cancel_requested":
+                repository.record_source(batch_id)
+                repository.transition(batch_id, ("cancel_requested",), "cancelled")
+            elif stopping and batch["completed_sources"] < batch["source_count"]:
+                repository.interrupt(batch_id, "Application shutdown interrupted the run.")
             elif batch["state"] == "pause_requested":
                 repository.transition(batch_id, ("pause_requested",), "paused")
-            elif batch["state"] == "cancel_requested":
-                repository.transition(batch_id, ("cancel_requested",), "cancelled")
             elif batch["state"] == "running":
                 failures = batch["failed_sources"]
-                target = (
-                    "succeeded"
-                    if failures == 0
-                    else ("partial" if batch["successful_sources"] else "failed")
+                target = "succeeded" if failures == 0 else (
+                    "partial" if batch["successful_sources"] else "failed"
                 )
                 repository.transition(batch_id, ("running",), target)
