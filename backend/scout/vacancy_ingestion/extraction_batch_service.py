@@ -42,6 +42,11 @@ class ExtractionBatchService:
                 existing = repository.get_by_key(idempotency_key)
                 if existing:
                     return None, None, repository.with_source_progress(existing)
+                active = repository.get_current()
+                if active and active["state"] != "paused":
+                    repository.recover_stale(
+                        active["id"], self._settings.extraction_stale_after_seconds
+                    )
                 batch, token = create_extraction_batch(repository, idempotency_key)
                 result = repository.with_source_progress(batch)
         except UniqueViolation:
