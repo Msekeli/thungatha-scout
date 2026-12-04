@@ -51,7 +51,7 @@ class ExtractionRunHistoryOperations:
         return self._connection.execute(
             "SELECT id, source_id, outcome, jobs_received, jobs_inserted, "
             "jobs_updated, jobs_unchanged, jobs_excluded_freshness, "
-            "jobs_added, jobs_missing, is_baseline, complete, detail, "
+            "jobs_added, jobs_missing, is_baseline, complete, detail, diagnostics, "
             "started_at, finished_at FROM (SELECT *, ROW_NUMBER() OVER "
             "(PARTITION BY source_id ORDER BY started_at DESC) AS source_rank "
             "FROM extraction_runs) AS ranked WHERE source_rank <= 20 "
