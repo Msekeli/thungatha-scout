@@ -51,7 +51,21 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
         except BatchCancellationTimeout as error:
             self._finalize_cancellation_timeout(batch_id, str(error))
             return
+        except asyncio.CancelledError:
+            self._finalize_cancelled(batch_id)
+            return
         self._finish_boundary(batch_id, stopping.is_set())
+
+    def _finalize_cancelled(self, batch_id: UUID) -> None:
+        with get_database_connection() as connection, connection.transaction():
+            repository = ExtractionBatchRepository(connection)
+            batch = repository.get(batch_id)
+            if batch and batch["state"] == "cancel_requested":
+                ExtractionRunRepository(connection).delete_incomplete_batch_runs(
+                    batch_id
+                )
+                repository.record_source(batch_id)
+                repository.transition(batch_id, ("cancel_requested",), "cancelled")
 
     def _finalize_cancellation_timeout(self, batch_id: UUID, detail: str) -> None:
         with get_database_connection() as connection, connection.transaction():
