@@ -56,9 +56,7 @@ class ExtractionBatchWorker(ExtractionBatchWorkerPersistence):
     def _finalize_cancellation_timeout(self, batch_id: UUID, detail: str) -> None:
         with get_database_connection() as connection, connection.transaction():
             repository = ExtractionBatchRepository(connection)
-            ExtractionRunRepository(connection).delete_incomplete_batch_runs(
-                batch_id
-            )
+            ExtractionRunRepository(connection).delete_incomplete_batch_runs(batch_id)
             repository.record_source(batch_id)
             repository.interrupt(
                 batch_id,
