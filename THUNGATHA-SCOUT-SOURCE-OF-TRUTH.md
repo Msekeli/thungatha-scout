@@ -298,7 +298,7 @@ The original source-update-first rule below was superseded because it treated th
 
 - `published_at` is the primary date and must be evaluated first.
 - If the publication date is within the inclusive 35-day freshness window, use it as the effective date. Do not replace a recent publication date with an update timestamp.
-- If the publication date is older than 35 days, inspect `source_updated_at`. If that update date is within the inclusive 35-day window, use the update date; otherwise the vacancy remains stale.
+- If the publication date is older than 35 days, inspect `source_updated_at`. Use the update date only when it is within the inclusive 35-day window. If the update date is also old or missing, the vacancy remains stale and the publication date remains the effective displayed date.
 - If `published_at` is missing or invalid, use a valid `source_updated_at` as the fallback. If both are missing or invalid, classify the date as unknown and preserve the existing unknown-date admission behavior.
 - Some sources expose a publication date but no update date. In that case, the publication date remains authoritative; do not reject the vacancy merely because the source has no update field.
 - Never substitute `first_seen_at`, `last_seen_at`, `last_checked_at` or other Scout observation timestamps. They describe Scout's observation activity, not the employer's advertisement date.
