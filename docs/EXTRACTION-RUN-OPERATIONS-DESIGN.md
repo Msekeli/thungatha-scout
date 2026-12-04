@@ -291,3 +291,11 @@ The following implementation has been committed for verification:
 - The formatting workflow created follow-up commit `f41434a66cba73bbf6b52e7769e93a9eb40adbb9`.
 - This verifies mocked adapter and persistence behavior, not live ATS requests or PostgreSQL transaction behavior.
 - Remaining scope: generic career-page crawl persistence still waits for the complete crawl result; Greenhouse and Workable remain single-response adapters; live database/ATS smoke tests remain unverified.
+
+## Post-extraction workload boundary — 4 December 2026
+
+This design records the extraction-run implementation and its existing optional enrichment behavior. It must not be interpreted as permission for a future post-extraction worker to reprocess the complete vacancy table after every run.
+
+The dedicated SPECIAL-POST-EXTRACTION-CLEANING milestone owns the target cleaning workflow. It performs a one-time deterministic classification backfill over stored vacancies, then selects only new, changed, unclassified or explicitly retried records. A successful AI cleaning result is reusable only for the same normalized relevant-content fingerprint and prompt/schema version. Extraction IDs and observation timestamps do not invalidate it. If a routine extraction adds two eligible vacancies, only those two should normally enter the new AI cleaning workload; previously cleaned unchanged vacancies are skipped.
+
+Any existing extraction-time optional enrichment must remain bounded to newly persisted/changed content and must not become a full-database scan. Before wiring the post-extraction worker, audit and avoid duplicate AI calls between extraction-time enrichment and the dedicated cleaning task. The required post-extraction output contract (short role description, Requirements, Nice-to-have requirements; no benefits) is distinct from the historical extraction enrichment contract recorded above.
