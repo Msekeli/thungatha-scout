@@ -347,3 +347,27 @@ AI features are exposed as explicit user-facing workflows: job-fit analysis agai
 
 The current Scout backend declares optional Gemini/Groq SDK dependencies and AI-related environment settings, but the example environment sets `AI_ENABLED=false`; these declarations are not evidence of a working feature. Audit the current code and tests before implementation. Deliver the provider foundation, local Ollama/Qwen validation, Scout enrichment use cases, Thungatha user-facing AI use cases and Camber feasibility as separate reviewable checkpoints. No paid plan or recurring cloud workload is authorized by this design.
 \n\n## Company inclusion rule — 3 December 2026\n\nOnly companies deliberately added by the administrator are registered. Adding a company is the complete inclusion decision. All registered sources are automatically included in extraction batches. Remove employer approval, source verification, permission and activation states and checks from the application. The only company-management action is deletion. Source health and extraction outcomes are operational diagnostics only and never gate extraction inclusion.\n
+
+
+
+## South African geographic reference and ingestion gate (decision: 5 December 2026)
+
+### Reference-data strategy
+
+Use the GeoNames country-specific South Africa extract (`ZA.zip`) as the initial source. Do not download the global GeoNames dataset. Process the extract offline and retain relevant populated-place records (feature class `P`) plus only the alternative names needed for reliable matching. Exclude unrelated feature classes. Before import, inspect the actual records, alternative-name coverage, duplicate/colliding names, source version and attribution requirements. Do not assume GeoNames provides complete South African suburb or municipality relationships; measure gaps before selecting supplementary data.
+
+Import the compact processed records into the existing Scout PostgreSQL database. Keep the source ZIP and expanded dump outside the production database. Record dataset provenance/version and import timestamp. Measure row count and actual database storage usage; keep the footprint comfortably small relative to the 500 MB Supabase allowance. Refresh only through a deliberate dataset update/import, not during vacancy extraction. No live geocoding API or external per-vacancy lookup is required.
+
+### Resolver contract and policy
+
+All adapters map their source-specific location fields into a shared backend resolver input while preserving the raw employer-provided values. The resolver returns a structured outcome such as verified South African place, verified non-South-African place, remote, ambiguous or unknown, together with canonical place identity, aliases/match method and evidence. Do not allow each adapter to implement its own eligibility rules.
+
+A unique recognised South African populated-place match is sufficient even when the employer supplies only a town/city name. Province and country are enrichment fields, not mandatory source fields. Country-only values (`South Africa`, `ZA`, `ZAF`) and province-only values never qualify. Explicit remote work designations are excluded even if the advertisement mentions South Africa. Verified international locations are rejected. Missing, unknown or ambiguous locations are not admitted and must remain observable as unresolved rather than guessed. Employer headquarters, employer address and unrelated job-description text are not vacancy-location evidence.
+
+Exact normalized names and verified alternative names may auto-resolve. Fuzzy matching is candidate discovery only; it must not auto-approve a collision or ambiguous place. A multi-location vacancy must retain every supplied location and resolve each independently. A verified South African location can qualify the vacancy, without relabelling its other locations.
+
+### Pipeline placement
+
+Apply the shared geographic eligibility gate after source-specific extraction/normalization and before any vacancy persistence. Audit all active configured-ATS and career-page ingestion paths; do not assume the currently known `VacancyIngestionOperations.upsert_batch()` is the only persistence route. Keep company/source registration and discovery unchanged. Export filtering is a downstream presentation boundary and cannot replace ingestion eligibility.
+
+Existing stored vacancies are not bulk-deleted or rewritten by this decision. Any backfill/removal requires a separate impact report, explicit approval and a separately controlled operation. Implementation and acceptance are tracked in REC-09 of `milestones/SPECIAL-RECURRING-EXTRACTION.md`.
