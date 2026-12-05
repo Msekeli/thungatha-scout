@@ -268,3 +268,17 @@ The user selected this sequence: **Workable → Workday → SAP SuccessFactors i
 
 The immediate `SPECIAL-AI-RUN-OPERATIONS` milestone also owns a complete inventory of current and planned AI usage (including local employer discovery, careers/ATS discovery, employer/source assistance, vacancy enrichment/classification and logo assessment) and a reviewed target repository structure with a staged file-move plan. This is not a licence to add AI indiscriminately or perform a cosmetic mass rename. Evidence, deterministic authority, compatibility and regression checks are required. See the milestone for details.
 \n\n## Company inclusion decision — 3 December 2026\n\nOnly companies deliberately added by the administrator are registered. Adding a company is the sole inclusion decision. Every registered source is included in extraction batches automatically. Employer approval, source verification, permission and activation states, endpoints, UI controls and batch eligibility checks are removed. The only company-management action is deletion. Operational source health and extraction outcomes remain diagnostics only.\n
+
+
+
+## Special checkpoint addition — REC-09 South African geographic verification (5 December 2026)
+
+REC-09 is added to `milestones/SPECIAL-RECURRING-EXTRACTION.md` as a planned checkpoint. It does not replace or rewrite REC-01 through REC-08 evidence and does not change company/source registration or discovery.
+
+**Goal:** enforce one shared, deterministic South African vacancy-location eligibility gate before persistence. A recognised South African populated place is sufficient even when the employer omits province and country. Country-only (`South Africa`, `ZA`, `ZAF`) and province-only values do not qualify. Explicit remote vacancies and verified international locations are rejected. Missing, unknown and ambiguous locations are not admitted and remain observable as unresolved. Employer headquarters and unrelated description text are not evidence.
+
+**Reference data:** begin with GeoNames `ZA.zip` only. Offline-filter relevant populated-place records (feature class `P`) and required alternative names; inspect coverage, collisions and attribution; import a compact versioned dataset into existing Scout PostgreSQL; measure its actual footprint against the 500 MB Supabase allowance. Do not use the worldwide dump or add live geocoding calls. Supplement gaps only after inspecting actual extraction evidence.
+
+**Sequence:** inspect dataset → filter/import and measure → define resolver contract → audit all ATS and career-page persistence paths → integrate shared pre-persistence gate → add deterministic tests → report existing-record impact separately. No existing vacancy bulk deletion or mutation is authorized by REC-09.
+
+**Status:** Planned. No implementation, migration, database import, test run or cleanup is claimed by this documentation update. REC-09 remains In review until implementation evidence and checks are recorded and the user accepts it.
