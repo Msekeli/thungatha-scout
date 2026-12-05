@@ -344,3 +344,82 @@ This separates live operational state from historical reporting. It does not yet
 The user confirmed that the immediate focus is recurring extraction only. Onboarding/initial extraction is working and must remain untouched. Recurring extraction must reuse existing onboarding-established source configuration, adapter selection, retrieval and normalisation capabilities wherever safe, rather than repeating discovery work or building a second pipeline.
 
 The user also decided that vacancies in Scout are permanently deleted rather than archived. This deletion rule is local to Scout's own database. It does not create cross-application deletion behavior. The permanent-deletion decision does not make recurring extraction responsible for deleting existing vacancies; recurring extraction remains insertion-only.
+
+
+
+### REC-09 — South African geographic verification and admission gate
+
+**Status:** Planned; decision agreed 5 December 2026. Implementation and verification have not started.
+
+**Purpose:** Prevent vacancies without reliable South African work-location evidence from entering Scout, while accepting legitimate South African vacancies when the employer supplies only a town/city name and omits the province or country.
+
+**Authoritative decisions**
+
+- A recognised South African populated place is sufficient evidence. The employer does not need to include its province, country name or country code.
+- A country name/code alone (including `South Africa`, `ZA` or `ZAF`) is never sufficient.
+- A province name alone is never sufficient.
+- Explicit remote vacancies are excluded, including those labelled Remote, Remote - South Africa, Remote - ZA or equivalent. A South African employer or a South Africa mention does not make a remote vacancy eligible.
+- A recognised location outside South Africa is rejected.
+- Missing, unknown or ambiguous location evidence is not accepted. Preserve it as an unresolved/review outcome where the existing ingestion and diagnostics contracts support that outcome; do not silently guess or persist it as an eligible vacancy.
+- Do not infer vacancy location from employer headquarters, employer address, job-description mentions, company country, or unrelated text.
+- Preserve the raw employer-supplied location and the evidence used to resolve it.
+- For vacancies advertising multiple locations, resolve each location independently. A verified South African location may qualify the vacancy; retain the full location set and do not relabel international locations as South African.
+
+**Reference dataset and storage**
+
+- Use the GeoNames country-specific South Africa extract (`ZA.zip`) as the initial reference source; do not download or store the worldwide dataset.
+- Process the extract offline and retain only relevant populated-place records (GeoNames feature class `P`) and the alternative names needed for matching. Exclude unrelated geographic features.
+- Inspect actual extract contents and licensing/attribution requirements before import. Do not assume the extract contains complete suburb, municipality or parent-child relationships.
+- Import a compact, versioned reference dataset into Scout's existing PostgreSQL database. Record source/version and import date. Do not retain the ZIP or expanded source dump in the production database.
+- Keep the dataset deliberately small to protect the Supabase 500 MB database allowance. Measure the filtered row count and actual storage footprint before deciding whether any supplementary South African dataset is necessary.
+- Do not add a live external geocoding API dependency or call GeoNames during each vacancy extraction.
+
+**Resolution and admission flow**
+
+1. Each adapter supplies its source location fields to a shared backend location resolver; adapters must not implement independent country-acceptance rules.
+2. Normalize the raw location and resolve exact canonical names and verified alternative names against the local South African registry.
+3. Accept only a sufficiently reliable match to a populated South African place. A town-only value is valid when uniquely resolved.
+4. Explicitly detect and reject remote work designations before treating a country mention or other text as location evidence.
+5. Reject country-only, country-code-only, province-only and verified non-South-African locations.
+6. Route ambiguous, missing and unrecognised locations to a non-eligible unresolved outcome; never use fuzzy similarity alone to approve a vacancy.
+7. Apply the geographic eligibility gate before vacancy persistence. Search/export filtering is not a substitute for ingestion eligibility.
+
+**Matching safeguards**
+
+- Exact normalized names and curated/authoritative aliases are the approval basis.
+- Fuzzy matching may generate candidate suggestions for review or controlled alias curation; it must not automatically approve ambiguous matches.
+- Resolve collisions where a place name exists in more than one country conservatively. A bare ambiguous name is not verified merely because a South African match exists.
+- Preserve the raw location, normalized candidate, geographic identifier, match method and resolution outcome for auditability.
+- Do not assume GeoNames alone provides all South African suburbs or locality-to-metro relationships. Identify coverage gaps from real extraction evidence before adding data sources or expanding the schema.
+
+**Integration boundaries**
+
+- The resolver and eligibility policy must be shared by every vacancy-ingestion path (configured ATS adapters and career-page extraction), so an adapter cannot bypass the rule.
+- Preserve company registration, source registration, source discovery and adapter retrieval behavior. This checkpoint changes vacancy-location eligibility, not the onboarding workflow.
+- The current code investigation found that `VacancyIngestionOperations.upsert_batch()` does not enforce the geography matcher. Reinspect the current `dev` code and all persistence paths before implementation; do not assume one call site covers every path.
+- Do not silently change existing vacancy rows or run a bulk deletion as part of this checkpoint. Existing out-of-scope records require a separately reviewed cleanup/backfill plan.
+
+**Acceptance criteria**
+
+- Town/city-only South African locations such as Cape Town, Johannesburg, Stellenbosch, Gqeberha, East London and Mthatha resolve without requiring province/country text, provided the actual registry contains a unique verified record.
+- Recognised alternative names (for example, Port Elizabeth for Gqeberha) resolve through explicit dataset aliases.
+- Country-only, country-code-only and province-only values are rejected.
+- Explicit remote vacancies are rejected even when they mention South Africa.
+- Verified international locations are rejected.
+- Missing, unknown and ambiguous locations are not admitted and are observable as unresolved/review outcomes.
+- Employer headquarters and unrelated description text cannot qualify a vacancy.
+- Multi-location vacancies preserve all supplied locations and qualify only on independently verified South African place evidence.
+- All ingestion paths apply the same gate before persistence.
+- Tests cover exact names, aliases, normalization, ambiguous names, remote labels, country/province-only labels, international locations, missing locations, multiple locations and adapter/persistence bypass attempts.
+- Dataset row count and database storage impact are measured and recorded; no unnecessary global dataset or live geocoding service is introduced.
+- No existing vacancy is bulk-deleted or mutated by this checkpoint.
+
+**Implementation order**
+
+1. Inspect and measure the GeoNames `ZA.zip` contents, feature-class-P coverage, alternative-name availability and licence/attribution requirements.
+2. Build a repeatable offline filtering/import script and measure the resulting PostgreSQL footprint.
+3. Define the minimal location-reference schema and deterministic resolver contract.
+4. Audit every active ingestion/persistence path and integrate one shared eligibility gate.
+5. Add focused unit, adapter-contract and persistence tests.
+6. Review existing stored vacancies separately and propose any cleanup only after reporting counts and obtaining explicit approval.
+7. Update source-of-truth and technical documentation with actual implementation evidence; do not mark REC-09 complete until checks have run.
