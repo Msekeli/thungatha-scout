@@ -421,3 +421,26 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 5. Add focused unit, adapter-contract and persistence tests.
 6. Review existing stored vacancies separately and propose any cleanup only after reporting counts and obtaining explicit approval.
 7. Update source-of-truth and technical documentation with actual implementation evidence; do not mark REC-09 complete until checks have run.
+
+
+### REC-09 implementation checkpoints — execution plan (5 December 2026)
+
+The checkpoints below make the dependency order explicit. Complete and verify each checkpoint before starting the next. REC-09 remains Planned until implementation evidence is recorded.
+
+| Checkpoint | Goal and deliverable | Exit criteria / review gate |
+| --- | --- | --- |
+| REC-09-C01 — repository and dataset audit | Reconfirm every active ingestion/persistence path on `dev`; inspect the official GeoNames ZA extract, its fields, populated-place coverage, aliases, collisions, version and licence; record row counts and a reproducible source checksum. | No schema or resolver assumptions remain unverified. Identify whether the ZA extract's embedded alternate names are sufficient; do not pull a worldwide dump by default. |
+| REC-09-C02 — reference-data design and import | Define the minimal PostgreSQL reference schema and metadata; build a repeatable offline importer for the filtered South African populated-place records and selected aliases. | Import is repeatable, validates source/version/checksum, reports rejected rows and collisions, and measures actual table/index size. No production import until the measured footprint and migration are reviewed. |
+| REC-09-C03 — deterministic resolver | Implement pure normalization and resolution against the local reference data, returning structured outcomes and evidence rather than a boolean. | Exact unique names/aliases resolve; ambiguous, missing, unknown, country-only, province-only, remote and verified international inputs do not qualify. Fuzzy candidates never auto-approve. |
+| REC-09-C04 — shared pre-persistence gate | Integrate the resolver once at the common persistence boundary used by ATS and career-page ingestion. Preserve raw employer-supplied location and resolution evidence. | Every active path is proven to pass through the gate. No adapter-specific geography rules, export-only filtering, or inference from employer/description data. Multi-location inputs are resolved independently and preserved. |
+| REC-09-C05 — tests and regression verification | Add decision-table unit tests, reference-data/import tests, and persistence/adapter-path tests; run focused tests and mandatory repository quality checks. | All agreed cases pass; existing onboarding, extraction, deduplication, freshness and partial-run behavior remain unchanged. Record exact commands and results. |
+| REC-09-C06 — existing-data impact report | Read-only analysis of stored vacancies against the new resolver; quantify eligible, ineligible, unresolved and multi-location records with representative evidence. | Report only. No existing vacancy rows are updated or deleted. Any remediation requires a separate proposal and explicit user approval. |
+
+**Cross-checkpoint constraints**
+
+- C01 is the first active task. Do not design tables or implement matching before inspecting the actual extract and all current `dev` ingestion paths.
+- The current repository's source-of-truth decision supersedes older Cape Town-only and broad country/province matching statements. Stale contributor instructions must be corrected before code changes so future agents do not reintroduce the old rule.
+- Keep the resolver deterministic and offline at extraction time. No paid service, live geocoding call, global gazetteer import or new runtime dependency is approved.
+- Do not edit applied migrations. Add a new numbered migration only after C01/C02 establish the schema and measured storage impact.
+- A location-resolution failure must not be disguised as a successful eligible vacancy. Define how rejected and unresolved counts are surfaced in extraction diagnostics before C04 is considered complete.
+- The existing database population is read-only throughout REC-09. C06 is an impact report, not a cleanup operation.
