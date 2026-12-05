@@ -548,8 +548,6 @@ The administrator adds only companies they have already researched and chosen to
 - AI cleaning is incremental and idempotent. A new eligible vacancy is cleaned once; an existing vacancy is sent to AI again only when its relevant normalized content fingerprint changes, the cleaning prompt/schema version changes, or an operator explicitly requests a retry/reprocess. Extraction frequency, batch ID and observation timestamps alone must not trigger AI calls.
 - Routine extraction must not cause a full-database AI pass. Deterministic classification may sweep existing records, but AI selection is limited to eligible records without a successful cleaning result for the current content fingerprint and prompt/schema version. Failed cleaning retries only the affected vacancy, not the entire batch.
 
-
-
 ## Decision record — strict South African vacancy-location eligibility (5 December 2026)
 
 This decision supersedes earlier geographic rules that accepted broad country/province evidence, described Cape Town-only vacancy relevance, or treated a South Africa mention as sufficient. Thungatha Scout's vacancy-ingestion eligibility is based on the vacancy's own verifiable work location.

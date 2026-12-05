@@ -348,8 +348,6 @@ AI features are exposed as explicit user-facing workflows: job-fit analysis agai
 The current Scout backend declares optional Gemini/Groq SDK dependencies and AI-related environment settings, but the example environment sets `AI_ENABLED=false`; these declarations are not evidence of a working feature. Audit the current code and tests before implementation. Deliver the provider foundation, local Ollama/Qwen validation, Scout enrichment use cases, Thungatha user-facing AI use cases and Camber feasibility as separate reviewable checkpoints. No paid plan or recurring cloud workload is authorized by this design.
 \n\n## Company inclusion rule — 3 December 2026\n\nOnly companies deliberately added by the administrator are registered. Adding a company is the complete inclusion decision. All registered sources are automatically included in extraction batches. Remove employer approval, source verification, permission and activation states and checks from the application. The only company-management action is deletion. Source health and extraction outcomes are operational diagnostics only and never gate extraction inclusion.\n
 
-
-
 ## South African geographic reference and ingestion gate (decision: 5 December 2026)
 
 ### Reference-data strategy

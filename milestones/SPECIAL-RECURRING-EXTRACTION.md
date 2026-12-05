@@ -345,8 +345,6 @@ The user confirmed that the immediate focus is recurring extraction only. Onboar
 
 The user also decided that vacancies in Scout are permanently deleted rather than archived. This deletion rule is local to Scout's own database. It does not create cross-application deletion behavior. The permanent-deletion decision does not make recurring extraction responsible for deleting existing vacancies; recurring extraction remains insertion-only.
 
-
-
 ### REC-09 — South African geographic verification and admission gate
 
 **Status:** Planned; decision agreed 5 December 2026. Implementation and verification have not started.

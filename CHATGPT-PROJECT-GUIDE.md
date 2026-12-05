@@ -119,8 +119,6 @@ The next implementation priority on `dev` is the dedicated special milestone `SP
 For `SPECIAL-AI-RUN-OPERATIONS`, do not limit the AI audit to vacancy enrichment. Map every current, experimental, scaffolded and planned AI use, including local employer discovery, careers-page/ATS discovery, employer/source classification assistance, vacancy extraction and normalisation, and logo candidate assessment/verification. Record actual invocation status and deterministic fallback. Also define a reviewed target repository structure and staged file-move map before reorganising code; preserve useful diagnostics and historical evidence.
 \n\n## Company inclusion rule — 3 December 2026\n\nOnly companies deliberately added by the administrator are registered. Adding a company is the sole inclusion decision. There are no employer approval, source verification, permission or activation states, UI controls, API endpoints or batch eligibility checks. Every registered source is included in extraction batches automatically. The only company-management action is deletion. Operational source health and extraction outcomes remain diagnostic and never gate inclusion.\n
 
-
-
 ## Vacancy location eligibility — decision dated 5 December 2026
 
 Scout admits a vacancy only when its own work-location evidence resolves reliably to a recognised South African populated place. A town/city name alone is sufficient; the employer need not supply province or country. Country-only (`South Africa`, `ZA`, `ZAF`) and province-only labels are insufficient. Explicit remote vacancies, verified international locations, and missing/unknown/ambiguous locations are not admitted. Never infer vacancy location from employer headquarters or unrelated description text.

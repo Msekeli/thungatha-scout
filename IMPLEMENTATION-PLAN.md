@@ -269,8 +269,6 @@ The user selected this sequence: **Workable → Workday → SAP SuccessFactors i
 The immediate `SPECIAL-AI-RUN-OPERATIONS` milestone also owns a complete inventory of current and planned AI usage (including local employer discovery, careers/ATS discovery, employer/source assistance, vacancy enrichment/classification and logo assessment) and a reviewed target repository structure with a staged file-move plan. This is not a licence to add AI indiscriminately or perform a cosmetic mass rename. Evidence, deterministic authority, compatibility and regression checks are required. See the milestone for details.
 \n\n## Company inclusion decision — 3 December 2026\n\nOnly companies deliberately added by the administrator are registered. Adding a company is the sole inclusion decision. Every registered source is included in extraction batches automatically. Employer approval, source verification, permission and activation states, endpoints, UI controls and batch eligibility checks are removed. The only company-management action is deletion. Operational source health and extraction outcomes remain diagnostics only.\n
 
-
-
 ## Special checkpoint addition — REC-09 South African geographic verification (5 December 2026)
 
 REC-09 is added to `milestones/SPECIAL-RECURRING-EXTRACTION.md` as a planned checkpoint. It does not replace or rewrite REC-01 through REC-08 evidence and does not change company/source registration or discovery.
