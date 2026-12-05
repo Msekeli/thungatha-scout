@@ -42,7 +42,7 @@ Before implementing rules involving dates, precedence, fallback, eligibility, th
 
 - Scout supplies trusted employer-sourced vacancies to Thungatha; it is not a public job-search frontend.
 - The employer's official careers publication is the source authority. An ATS is an access mechanism, not proof of employer identity by itself.
-- Initial geographic scope is Cape Town only.
+- Vacancy-ingestion geography follows the latest dated decision in `THUNGATHA-SCOUT-SOURCE-OF-TRUTH.md`: a vacancy must resolve to a recognised South African populated place; country/province-only, remote, international, missing and ambiguous locations do not qualify. Do not restore the superseded Cape Town-only rule.
 - Company discovery includes all industries and company sizes; do not apply job-title filters during discovery.
 - Preserve unresolved identity, source classification and location states rather than guessing.
 - Search failure must not be reported as a successful search with zero results.
