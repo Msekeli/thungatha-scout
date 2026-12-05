@@ -547,3 +547,27 @@ The administrator adds only companies they have already researched and chosen to
 - Freshness evaluates `published_at` first; only when it is older than 35 days does a valid `source_updated_at` qualify as a recent update. If publication date is missing, use a valid update date; if both are unknown, preserve unknown-date handling. Scout observation timestamps must never be substituted.
 - AI cleaning is incremental and idempotent. A new eligible vacancy is cleaned once; an existing vacancy is sent to AI again only when its relevant normalized content fingerprint changes, the cleaning prompt/schema version changes, or an operator explicitly requests a retry/reprocess. Extraction frequency, batch ID and observation timestamps alone must not trigger AI calls.
 - Routine extraction must not cause a full-database AI pass. Deterministic classification may sweep existing records, but AI selection is limited to eligible records without a successful cleaning result for the current content fingerprint and prompt/schema version. Failed cleaning retries only the affected vacancy, not the entire batch.
+
+
+
+## Decision record — strict South African vacancy-location eligibility (5 December 2026)
+
+This decision supersedes earlier geographic rules that accepted broad country/province evidence, described Cape Town-only vacancy relevance, or treated a South Africa mention as sufficient. Thungatha Scout's vacancy-ingestion eligibility is based on the vacancy's own verifiable work location.
+
+- A recognised South African populated place is sufficient. Employers may provide only a town/city name; they are not required to include a province or country.
+- `South Africa`, `ZA`, `ZAF`, a province name, or any combination that does not identify a recognised populated place is insufficient on its own.
+- Explicit remote vacancies are excluded, including remote roles that mention South Africa or ZA. Employer location and country references do not establish the vacancy's work location.
+- Verified non-South-African locations are excluded. Missing, unknown or ambiguous location evidence is not admitted; it remains unresolved for review/diagnostics rather than being guessed.
+- Never infer vacancy location from employer headquarters, employer address, company country, or unrelated job-description text.
+- Resolve each location independently for multi-location vacancies. Preserve every original location and its resolution evidence. A verified South African place may qualify a multi-location vacancy, but international locations must remain explicitly represented.
+- Apply one deterministic backend geographic eligibility policy across all vacancy-ingestion paths before persistence. Search/export filters cannot compensate for vacancies that should not have entered Scout.
+
+### Geographic reference data decision
+
+Use the GeoNames South Africa country-specific extract (`ZA.zip`) as the initial local reference dataset. Do not download the worldwide GeoNames dump. Filter offline to relevant populated-place records (feature class `P`) and the alternative names needed for matching; exclude unrelated geographic features. Inspect actual coverage, collisions, source version and attribution requirements before import. Store only the compact processed reference data in Scout's existing PostgreSQL database, record its source/version/import date, and measure its storage footprint against the 500 MB Supabase allowance. Do not add a live geocoding API or per-vacancy external lookup. Do not assume GeoNames fully covers suburbs or municipality relationships; supplement only where measured gaps justify it.
+
+Exact normalized names and verified aliases may establish a match. Fuzzy matching may suggest candidates but cannot independently approve ambiguous locations. Country/province-only, remote, missing and ambiguous values must not be treated as South African populated places.
+
+The existing vacancy population must not be bulk-deleted or rewritten under this decision without a separately reviewed impact report and explicit approval. This is a geographic eligibility rule, not permission for destructive cleanup.
+
+Implementation is tracked in `milestones/SPECIAL-RECURRING-EXTRACTION.md`, checkpoint REC-09. This decision does not change company/source registration or source-discovery behavior.
