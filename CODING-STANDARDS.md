@@ -115,7 +115,6 @@ A name is not better merely because it is longer. It is better when it is accura
 - Record commands actually run and observed results in the relevant checkpoint.
 - A passing unit suite alone does not prove source permission, live integration, security or user acceptance.
 
-
 ## Location search proximity policy (decision: 8 December 2026)
 
 - Vacancy eligibility and location search are separate concerns. The South African populated-place gate determines whether a vacancy may be ingested; proximity search only determines which already-eligible vacancies are returned for a location query.

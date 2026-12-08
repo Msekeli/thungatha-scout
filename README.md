@@ -48,7 +48,6 @@ See [the crawler implementation plan](docs/CAREER-PAGE-CRAWLER-IMPLEMENTATION.md
 
 Scout uses vacancy-level geographic evidence, not employer location or general mentions of South Africa. A recognised South African town/city name is sufficient even when the employer omits the province and country. Country-only and province-only labels do not qualify; explicit remote vacancies and verified international locations are excluded. Unknown or ambiguous locations are not admitted. The initial local reference-data source is the GeoNames South Africa-only `ZA.zip` extract, filtered to relevant populated places and required aliases. The shared backend eligibility gate is planned under REC-09; this README describes the agreed target behavior, not a claim that it is already implemented.
 
-
 ## Location search proximity policy (decision: 8 December 2026)
 
 - Vacancy eligibility and location search are separate concerns. The South African populated-place gate determines whether a vacancy may be ingested; proximity search only determines which already-eligible vacancies are returned for a location query.

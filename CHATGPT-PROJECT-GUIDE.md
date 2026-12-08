@@ -126,7 +126,6 @@ Scout admits a vacancy only when its own work-location evidence resolves reliabl
 
 Use the GeoNames South Africa-only `ZA.zip` extract as the initial offline reference. Filter to relevant populated-place records and necessary alternative names, measure the compact import's actual database footprint, and avoid the worldwide dump or per-vacancy external geocoding calls. Exact names and verified aliases can resolve automatically; fuzzy matches may suggest candidates but cannot approve ambiguous locations. Preserve raw location and resolution evidence. A shared backend eligibility gate must run before persistence across all ingestion paths. See REC-09 in the special recurring-extraction milestone and the dated decision in the source of truth.
 
-
 ## Location search proximity policy (decision: 8 December 2026)
 
 - Vacancy eligibility and location search are separate concerns. The South African populated-place gate determines whether a vacancy may be ingested; proximity search only determines which already-eligible vacancies are returned for a location query.

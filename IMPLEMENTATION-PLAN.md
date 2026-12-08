@@ -281,7 +281,6 @@ REC-09 is added to `milestones/SPECIAL-RECURRING-EXTRACTION.md` as a planned che
 
 **Status:** Planned. No implementation, migration, database import, test run or cleanup is claimed by this documentation update. REC-09 remains In review until implementation evidence and checks are recorded and the user accepts it.
 
-
 ## Location search proximity policy (decision: 8 December 2026)
 
 - Vacancy eligibility and location search are separate concerns. The South African populated-place gate determines whether a vacancy may be ingested; proximity search only determines which already-eligible vacancies are returned for a location query.

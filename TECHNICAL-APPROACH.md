@@ -367,7 +367,6 @@ Apply the shared geographic eligibility gate after source-specific extraction/no
 
 Existing stored vacancies are not bulk-deleted or rewritten by this decision. Any backfill/removal requires a separate impact report, explicit approval and a separately controlled operation. Implementation and acceptance are tracked in REC-09 of `milestones/SPECIAL-RECURRING-EXTRACTION.md`.
 
-
 ## Location search proximity policy (decision: 8 December 2026)
 
 - Vacancy eligibility and location search are separate concerns. The South African populated-place gate determines whether a vacancy may be ingested; proximity search only determines which already-eligible vacancies are returned for a location query.

@@ -107,7 +107,6 @@ At the end of a task, provide:
 - **Next action:** one clear recommendation.
 - **Review needed:** the explicit decision or acceptance requested from the user.
 
-
 ## Location search proximity policy (decision: 8 December 2026)
 
 - Vacancy eligibility and location search are separate concerns. The South African populated-place gate determines whether a vacancy may be ingested; proximity search only determines which already-eligible vacancies are returned for a location query.
