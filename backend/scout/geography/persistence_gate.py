@@ -2,6 +2,10 @@ from dataclasses import dataclass
 
 from psycopg.types.json import Jsonb
 
+from scout.geography.location_exclusion_operations import (
+    clear_excluded_location,
+    record_excluded_location,
+)
 from scout.geography.location_resolution import (
     LocationDecision,
     LocationReference,
@@ -43,12 +47,12 @@ def location_persistence_values(admission: VacancyLocationAdmission) -> dict:
     decision = admission.decision
     locations = [
         {
-            "raw_text": p.raw_text,
-            "status": p.status,
-            "geoname_ids": p.geoname_ids,
-            "evidence": p.evidence,
+            "raw_text": part.raw_text,
+            "status": part.status,
+            "geoname_ids": part.geoname_ids,
+            "evidence": part.evidence,
         }
-        for p in decision.components
+        for part in decision.components
     ]
     return {
         "location_resolution_status": decision.status,
@@ -58,44 +62,3 @@ def location_persistence_values(admission: VacancyLocationAdmission) -> dict:
         ),
         "vacancy_status": "active" if admission.admitted else "excluded_location",
     }
-
-
-def record_excluded_location(connection, source_id, external_job_id, admission):
-    decision = admission.decision
-    connection.execute(
-        """INSERT INTO vacancy_location_exclusions
-        (source_id, external_job_id, location_text, resolution_status, evidence)
-        VALUES (%s, %s, %s, %s, %s)
-        ON CONFLICT (source_id, external_job_id) DO UPDATE SET
-        location_text = EXCLUDED.location_text,
-        resolution_status = EXCLUDED.resolution_status,
-        evidence = EXCLUDED.evidence, last_seen_at = NOW()""",
-        (
-            source_id,
-            external_job_id,
-            decision.raw_text,
-            decision.status,
-            Jsonb(
-                {
-                    "reasons": decision.evidence,
-                    "locations": [
-                        {
-                            "raw_text": p.raw_text,
-                            "status": p.status,
-                            "geoname_ids": p.geoname_ids,
-                            "evidence": p.evidence,
-                        }
-                        for p in decision.components
-                    ],
-                }
-            ),
-        ),
-    )
-
-
-def clear_excluded_location(connection, source_id, external_job_id):
-    connection.execute(
-        """DELETE FROM vacancy_location_exclusions
-        WHERE source_id = %s AND external_job_id = %s""",
-        (source_id, external_job_id),
-    )
