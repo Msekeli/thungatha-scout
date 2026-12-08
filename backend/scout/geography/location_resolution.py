@@ -23,11 +23,20 @@ class LocationReference:
 
 
 @dataclass(frozen=True)
+class LocationComponent:
+    raw_text: str
+    status: ResolutionStatus
+    geoname_ids: tuple[int, ...]
+    evidence: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class LocationDecision:
     raw_text: str | None
     status: ResolutionStatus
     geoname_ids: tuple[int, ...]
     evidence: tuple[str, ...]
+    components: tuple[LocationComponent, ...] = ()
 
 
 def resolve_location(
@@ -35,32 +44,39 @@ def resolve_location(
 ) -> LocationDecision:
     if not raw_text or not raw_text.strip():
         return _decision(raw_text, "unresolved", "missing_location")
-    parts = [part.strip() for part in re.split(r"[|;\n]+", raw_text) if part.strip()]
-    if any(contains_remote(part) for part in parts):
-        return _decision(raw_text, "excluded_remote", "explicit_remote")
-    matches: dict[int, LocationReference] = {}
-    ambiguous = False
-    for part in parts:
-        if normalize_location(part) in {
-            "south africa",
-            "za",
-            "zaf",
-        } | explicit_provinces(part):
-            continue
-        found = match_place(part, references)
-        ambiguous = ambiguous or len(found) > 1
-        matches.update({item.geoname_id: item for item in found})
-    if ambiguous:
-        return LocationDecision(
-            raw_text, "ambiguous", tuple(sorted(matches)), ("name_collision",)
-        )
-    if matches:
-        return LocationDecision(
-            raw_text, "resolved", tuple(sorted(matches)), ("exact_canonical_name",)
-        )
-    if has_foreign_country(parts):
-        return _decision(raw_text, "rejected_international", "foreign_country")
-    return _decision(raw_text, "unresolved", "no_exact_reference_match")
+    parts = [part.strip() for part in re.split(r"[|;\\n]+", raw_text) if part.strip()]
+    components = tuple(_resolve_part(part, references) for part in parts)
+    resolved = {item for part in components if part.status == "resolved" for item in part.geoname_ids}
+    ambiguous = any(part.status == "ambiguous" for part in components)
+    if resolved:
+        status: ResolutionStatus = "resolved"
+    elif ambiguous:
+        status = "ambiguous"
+    elif all(part.status == "excluded_remote" for part in components):
+        status = "excluded_remote"
+    elif any(part.status == "rejected_international" for part in components):
+        status = "rejected_international"
+    else:
+        status = "unresolved"
+    reasons = tuple(dict.fromkeys(reason for part in components for reason in part.evidence))
+    return LocationDecision(raw_text, status, tuple(sorted(resolved)), reasons, components)
+
+
+def _resolve_part(
+    part: str, references: list[LocationReference]
+) -> LocationComponent:
+    if contains_remote(part):
+        return LocationComponent(part, "excluded_remote", (), ("explicit_remote",))
+    if normalize_location(part) in {"south africa", "za", "zaf"} | explicit_provinces(part):
+        return LocationComponent(part, "unresolved", (), ("insufficient_location_detail",))
+    found = match_place(part, references)
+    if len(found) > 1:
+        return LocationComponent(part, "ambiguous", tuple(sorted(x.geoname_id for x in found)), ("name_collision",))
+    if found:
+        return LocationComponent(part, "resolved", (found[0].geoname_id,), ("exact_canonical_name",))
+    if has_foreign_country([part]):
+        return LocationComponent(part, "rejected_international", (), ("foreign_country",))
+    return LocationComponent(part, "unresolved", (), ("no_exact_reference_match",))
 
 
 def _decision(
