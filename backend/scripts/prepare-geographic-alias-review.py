@@ -8,8 +8,11 @@ FIELDS = ["geoname_id", "alias_name", "language_code"]
 
 def populated_place_ids(path: Path) -> set[str]:
     with path.open(encoding="utf-8-sig", newline="") as source:
-        return {row["geoname_id"] for row in csv.DictReader(source)
-                if row.get("feature_code") in FEATURE_CODES}
+        return {
+            row["geoname_id"]
+            for row in csv.DictReader(source)
+            if row.get("feature_code") in FEATURE_CODES
+        }
 
 
 def write_aliases(source_path: Path, places_path: Path, output_path: Path) -> int:
@@ -28,8 +31,13 @@ def write_aliases(source_path: Path, places_path: Path, output_path: Path) -> in
                     continue
                 if language not in ("", "en"):
                     continue
-                writer.writerow({"geoname_id": fields[1], "alias_name": alias,
-                                 "language_code": language})
+                writer.writerow(
+                    {
+                        "geoname_id": fields[1],
+                        "alias_name": alias,
+                        "language_code": language,
+                    }
+                )
                 count += 1
     return count
 
@@ -40,7 +48,9 @@ def main() -> None:
     parser.add_argument("populated_places", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    print(f"Wrote {write_aliases(args.alternate_names, args.populated_places, args.output)} aliases.")
+    print(
+        f"Wrote {write_aliases(args.alternate_names, args.populated_places, args.output)} aliases."
+    )
 
 
 if __name__ == "__main__":
