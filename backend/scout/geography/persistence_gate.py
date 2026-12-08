@@ -28,7 +28,7 @@ def load_location_references(connection) -> list[LocationReference]:
             row["geoname_id"],
             row["canonical_name"],
             row["province_name"],
-            tuple(row["aliases"] or ()),
+            tuple(row.get("aliases") or ()),
         )
         for row in rows
     ]
