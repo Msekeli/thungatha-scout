@@ -28,7 +28,6 @@ def import_reference(path: Path, version: str) -> tuple[int, int]:
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     accepted = rejected = 0
     with get_database_connection() as connection, connection.transaction():
-        connection.execute("DELETE FROM geographic_locations")
         for row in approved_rows(path):
             try:
                 values = (
