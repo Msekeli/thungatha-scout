@@ -4,7 +4,9 @@ CREATE TABLE vacancy_location_exclusions (
     external_job_id TEXT NOT NULL,
     location_text TEXT,
     resolution_status TEXT NOT NULL CHECK (
-        resolution_status IN ('excluded_remote', 'rejected_international')
+        resolution_status IN (
+            'ambiguous', 'unresolved', 'excluded_remote', 'rejected_international'
+        )
     ),
     evidence JSONB NOT NULL DEFAULT '{}'::jsonb,
     first_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
