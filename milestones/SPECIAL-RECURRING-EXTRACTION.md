@@ -425,14 +425,14 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 - The shared persistence gate is integrated into upsert and insert-only vacancy persistence, including career-page persistence through the repository.
 - Non-eligible fresh vacancies are retained as `excluded_location`; they are not dropped or held for manual approval.
 - Regression tests cover resolver decisions, international country names/codes, persistence, multi-location outcomes, alias imports and exclusion cleanup. The dedicated REC-09 workflow applies all 33 migrations to a disposable PostgreSQL 16 database and verifies the `excluded_location` constraint plus idempotent neutral-language alias upserts; this check passed.
-- The focused REC-09 regression suite passed: **44 passed**. Repository formatting passed. The Architecture Compliance workflow still stops at five unrelated pre-existing line-limit violations; those files remain untouched. A separate run of the full backend suite is in progress.
+- The latest focused REC-09 regression suite passed: **45 passed**. All 33 migrations and neutral-language alias upsert idempotency passed against disposable PostgreSQL 16. Repository formatting passed. The full backend suite reported **507 passed, 3 skipped, 2 failed**: one pre-existing extraction-batch read assertion and the repository line-limit guard for five protected files. Those files remain untouched.
 - No migrations or reference-data imports have been run against production.
 
 **Remaining work**
 
-1. Obtain the exact GeoNames `ZA.zip` and `alternateNamesV2` source files in the execution environment; record their checksums, selected-row coverage and collision counts. The GeoNames CC BY 4.0 attribution requirement is documented.
+1. Obtain the exact GeoNames `ZA.zip` and `alternateNamesV2.zip` source files in the execution environment; record their checksums, selected-row coverage and collision counts. The repository's 203-row location-classification review CSV is not a substitute for the source dataset. The GeoNames CC BY 4.0 attribution requirement is documented.
 2. Import the filtered reference data into a disposable PostgreSQL database and measure actual table/index footprint. The migration sequence and alias upsert behavior are already verified on an empty PostgreSQL 16 database; no production import is authorized yet.
-3. Complete the full backend test run and record its exact result. The dedicated focused suite currently passes 44 tests.
+3. Review the two full-suite failures without changing the five protected files. The latest full backend result is 507 passed, 3 skipped and 2 failed; the focused REC-09 suite passes 45 tests.
 4. Run `backend/scripts/report-geographic-vacancy-impact.py` after the approved reference dataset is loaded, using read-only database access. The report groups existing vacancies by current status and geography decision and includes geographic table/index sizes. It has not been run because production database access and imported reference data are not available here. Do not mutate or delete existing vacancies.
 5. Record the data checksum, storage measurement, full test evidence and impact report. REC-09 remains in progress until the user reviews and accepts it.
 
@@ -456,7 +456,7 @@ The implementation is underway on `dev`. Checkpoint evidence is tracked below; n
 | REC-09-C02 — reference-data design and import  | Schema/importer implemented; migrations verified on disposable PostgreSQL 16 | Import actual GeoNames files and measure table/index footprint; no production import                          |
 | REC-09-C03 — deterministic resolver            | Implemented; focused tests passed                                            | Full backend regression run and final review                                                                  |
 | REC-09-C04 — shared pre-persistence gate       | Integrated and audited                                                       | Confirm diagnostics in the full backend run; location and freshness exclusions are separately recorded        |
-| REC-09-C05 — tests and regression verification | 44 focused tests passed; dedicated PostgreSQL workflow passed                | Full backend suite is running; main architecture gate remains blocked by five untouched line-limit violations |
+| REC-09-C05 — tests and regression verification | 45 focused tests passed; all 33 migrations verified on disposable PostgreSQL 16 | Full backend suite: 507 passed, 3 skipped, 2 failed; five protected line-limit violations remain untouched |
 | REC-09-C06 — existing-data impact report       | Not started                                                                  | Requires the imported reference dataset and read-only production database access; no row changes permitted    |
 
 **Cross-checkpoint constraints**
