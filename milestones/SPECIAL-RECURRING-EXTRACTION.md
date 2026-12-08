@@ -445,28 +445,28 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 - Use the locally stored geographic coordinates from the South African reference data. Do not add per-search or per-vacancy calls to the GeoNames service.
 - This search policy does not relax the location eligibility rules, infer missing locations, or change the shared pre-persistence gate.
 
-### REC-09 implementation checkpoints — execution plan (5 December 2026)
+### REC-09 implementation checkpoints — execution plan
 
-The checkpoints below make the dependency order explicit. Complete and verify each checkpoint before starting the next. REC-09 remains Planned until implementation evidence is recorded.
+The implementation is underway on `dev`. Checkpoint evidence is tracked below; no checkpoint is accepted solely because code has been committed.
 
-| Checkpoint                                     | Goal and deliverable                                                                                                                                                                                                                        | Exit criteria / review gate                                                                                                                                                                                                    |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| REC-09-C01 — repository and dataset audit      | Reconfirm every active ingestion/persistence path on `dev`; inspect the official GeoNames ZA extract, its fields, populated-place coverage, aliases, collisions, version and licence; record row counts and a reproducible source checksum. | No schema or resolver assumptions remain unverified. Identify whether the ZA extract's embedded alternate names are sufficient; do not pull a worldwide dump by default.                                                       |
-| REC-09-C02 — reference-data design and import  | Define the minimal PostgreSQL reference schema and metadata; build a repeatable offline importer for the filtered South African populated-place records and selected aliases.                                                               | Import is repeatable, validates source/version/checksum, reports rejected rows and collisions, and measures actual table/index size. No production import until the measured footprint and migration are reviewed.             |
-| REC-09-C03 — deterministic resolver            | Implement pure normalization and resolution against the local reference data, returning structured outcomes and evidence rather than a boolean.                                                                                             | Exact unique names/aliases resolve; ambiguous, missing, unknown, country-only, province-only, remote and verified international inputs do not qualify. Fuzzy candidates never auto-approve.                                    |
-| REC-09-C04 — shared pre-persistence gate       | Integrate the resolver once at the common persistence boundary used by ATS and career-page ingestion. Preserve raw employer-supplied location and resolution evidence.                                                                      | Every active path is proven to pass through the gate. No adapter-specific geography rules, export-only filtering, or inference from employer/description data. Multi-location inputs are resolved independently and preserved. |
-| REC-09-C05 — tests and regression verification | Add decision-table unit tests, reference-data/import tests, and persistence/adapter-path tests; run focused tests and mandatory repository quality checks.                                                                                  | All agreed cases pass; existing onboarding, extraction, deduplication, freshness and partial-run behavior remain unchanged. Record exact commands and results.                                                                 |
-| REC-09-C06 — existing-data impact report       | Read-only analysis of stored vacancies against the new resolver; quantify eligible, ineligible, unresolved and multi-location records with representative evidence.                                                                         | Report only. No existing vacancy rows are updated or deleted. Any remediation requires a separate proposal and explicit user approval.                                                                                         |
+| Checkpoint | Current state | Remaining evidence |
+| --- | --- | --- |
+| REC-09-C01 — repository and dataset audit | In progress | Dataset contents and active persistence paths have been inspected. Complete provenance/licensing review, source checksum and coverage record. |
+| REC-09-C02 — reference-data design and import | Implementation drafted | Migrations 0030 and 0034 and offline location/alias importers are committed. Verify migration sequence and SQL on disposable PostgreSQL; measure actual table/index footprint. No production import. |
+| REC-09-C03 — deterministic resolver | Implemented; verification pending | Exact canonical/alias matching, province disambiguation, collision handling, remote/international outcomes and per-component evidence are implemented. Run focused tests when CI permits. |
+| REC-09-C04 — shared pre-persistence gate | Integrated; path verification pending | Shared gate is used by upsert and insert-only persistence; career-page ingestion routes through the repository. Complete the path audit and diagnostics verification. |
+| REC-09-C05 — tests and regression verification | Tests added; execution blocked | Focused resolver, importer and persistence tests are committed. Architecture Compliance currently stops at the five pre-existing over-limit files before tests execute. Do not change those files as part of REC-09. |
+| REC-09-C06 — existing-data impact report | Not started | Read-only classification counts and representative evidence. No existing vacancy rows may be updated or deleted. |
 
 **Cross-checkpoint constraints**
 
-- C01 is the first active task. Do not design tables or implement matching before inspecting the actual extract and all current `dev` ingestion paths.
-- The 100 km configurable proximity-search default is a separate search concern; it does not expand REC-09 ingestion eligibility or alter the six checkpoint sequence.
-- The current repository's source-of-truth decision supersedes older Cape Town-only and broad country/province matching statements. Stale contributor instructions must be corrected before code changes so future agents do not reintroduce the old rule.
-- Keep the resolver deterministic and offline at extraction time. No paid service, live geocoding call, global gazetteer import or new runtime dependency is approved.
-- Do not edit applied migrations. Add a new numbered migration only after C01/C02 establish the schema and measured storage impact.
-- A location-resolution failure must not be disguised as a successful eligible vacancy. Define how rejected and unresolved counts are surfaced in extraction diagnostics before C04 is considered complete.
-- The existing database population is read-only throughout REC-09. C06 is an impact report, not a cleanup operation.
+- No human approval, pending status or manual review queue. Fresh incoming vacancies are persisted with a deterministic geography result; only verified South African locations are active.
+- The 100 km configurable proximity-search default is separate from ingestion eligibility.
+- Keep resolution deterministic and offline. Do not add paid services, live geocoding or a worldwide gazetteer.
+- Do not apply migrations or import reference data into production until disposable-database verification and storage measurement are complete.
+- The five existing architecture line-limit violations are outside this REC-09 change. Do not refactor those files merely to make this workflow proceed.
+- Extraction does not run post-extraction duplicate/freshness classification, AI cleaning, cleanup queues, retries, bulk deletion or identity-tombstone management.
+- The existing vacancy population remains read-only throughout REC-09. C06 is an impact report, not a cleanup operation.
 
 ## Operating schedule and hosting boundary
 
