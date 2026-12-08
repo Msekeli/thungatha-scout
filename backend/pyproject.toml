@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.3,<9.0", "ruff>=0.7,<1.0"]
+dev = ["pytest>=8.3,<9.0", "pytest-asyncio>=0.24,<1.0", "ruff>=0.7,<1.0"]
 crawler = ["crawlee[playwright]>=1.11,<2.0", "parsel>=1.9,<2.0"]
 ai = [
     "google-genai>=1.0,<2.0",
@@ -25,6 +25,7 @@ ai = [
 ]
 
 [tool.pytest.ini_options]
+asyncio_mode = "auto"
 testpaths = ["test-suites/unit-tests", "test-suites/integration-tests"]
 python_files = ["test_*.py"]
 
