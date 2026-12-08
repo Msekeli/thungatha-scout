@@ -60,3 +60,5 @@ jobs:
           test-suites/unit-tests/test_vacancy_location_exclusion_cleanup.py
           test-suites/unit-tests/test_vacancy_insert_only_operations.py
           test-suites/unit-tests/test_unchanged_vacancy_upsert.py
+      - name: Run full backend unit and integration suites
+        run: python -m pytest -q
