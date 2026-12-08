@@ -64,7 +64,11 @@ def has_foreign_country(parts: list[str]) -> bool:
         for country in countries:
             if country.alpha_2 == "ZA":
                 continue
-            names = (country.name, getattr(country, "official_name", ""))
+            names = (
+                country.name,
+                getattr(country, "official_name", ""),
+                getattr(country, "common_name", ""),
+            )
             if any(
                 name and normalized.endswith(normalize_location(name)) for name in names
             ):
