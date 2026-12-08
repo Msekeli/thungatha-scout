@@ -44,7 +44,8 @@ def test_recurring_writer_uses_insert_only_and_tracks_duplicate_outcomes(monkeyp
         def insert_new_batch(self, *_args, **_kwargs):
             writes.append("insert-only")
             return SimpleNamespace(
-                inserted=1, skipped_existing=1, excluded_freshness=1, unknown_dates=1
+                inserted=1, skipped_existing=1, excluded_freshness=1, unknown_dates=1,
+                excluded_location=0
             )
 
         def upsert_batch(self, *_args, **_kwargs):
