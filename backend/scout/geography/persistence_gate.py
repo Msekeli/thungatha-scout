@@ -42,7 +42,18 @@ def location_persistence_values(admission: VacancyLocationAdmission) -> dict:
     return {
         "location_resolution_status": decision.status,
         "resolved_geoname_ids": decision.geoname_ids,
-        "location_resolution_evidence": Jsonb({"reasons": decision.evidence}),
+        "location_resolution_evidence": Jsonb({
+            "reasons": decision.evidence,
+            "locations": [
+                {
+                    "raw_text": part.raw_text,
+                    "status": part.status,
+                    "geoname_ids": part.geoname_ids,
+                    "evidence": part.evidence,
+                }
+                for part in decision.components
+            ],
+        }),
         "vacancy_status": "active" if decision.status == "resolved" else "needs_review",
     }
 
