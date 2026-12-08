@@ -158,7 +158,7 @@ Before first hosting, verify the manual recurring-extraction path end to end: au
 
 After hosting, implement and explicitly accept the scheduler/worker with overlap protection, per-source progress, bounded retries/backoff and run metrics. The scheduler must call the same recurring-extraction workflow as the manual button. It does not automatically schedule post-extraction cleaning; that trigger is a separate decision. Publishing remains a separate deterministic downstream responsibility.
 
-Acceptance for the deferred scheduler checkpoint: unattended runs work at the configured local times; overlap is prevented; only records passing publication gates publish; duplicate publishing is prevented; failed publication recovers; destination receives only required clean fields. Keep Scout and Thungatha persistence isolated.
+Acceptance for the deferred scheduler checkpoint: unattended recurring-extraction runs work at the configured local times; overlap is prevented; only records passing deterministic publication gates publish; duplicate publishing is prevented; failed publication recovers; destination receives only the required public-facing fields. The unresolved dependency between successful AI cleaning and publication must be decided before implementing that handoff. Keep Scout and Thungatha persistence isolated.
 
 ### M10 — Docker containerisation and packaging
 
