@@ -1,4 +1,3 @@
-import json
 import re
 import unicodedata
 from functools import lru_cache
