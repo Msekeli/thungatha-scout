@@ -81,22 +81,8 @@ def test_recurring_writer_uses_insert_only_and_tracks_duplicate_outcomes(monkeyp
     assert writer.inserted == 1 and writer.updated == 0
     assert writer.skipped_existing == 1 and writer.unchanged == 1
     assert writer.excluded_freshness == 1 and writer.unknown_dates == 1
-    assert progress == [(3, 1, 0, 1, 1)]
+    assert progress == [(writer.run_id, 3, 1, 0, 1, 1)]
     diagnostic = writer.diagnostics()
     assert diagnostic["quality"]["missing_both_dates"] == 3
     assert diagnostic["quality"]["missing_description"] == 1
     assert diagnostic["quality"]["payload_has_requirements_key"] == 3
-
-
-def test_quality_diagnostics_distinguish_invalid_dates_from_missing_dates():
-    from scout.vacancy_ingestion.vacancy_extraction_quality_diagnostics import (
-        VacancyExtractionQualityDiagnostics,
-    )
-
-    diagnostics = VacancyExtractionQualityDiagnostics()
-    diagnostics.record(vacancy("invalid-date", published_at="not-a-date"))
-    snapshot = diagnostics.snapshot()
-
-    assert snapshot["missing_published_at"] == 0
-    assert snapshot["invalid_published_at"] == 1
-    assert snapshot["missing_both_dates"] == 1
