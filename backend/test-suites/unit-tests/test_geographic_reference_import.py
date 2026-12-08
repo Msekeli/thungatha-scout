@@ -21,3 +21,20 @@ def test_import_only_yields_reviewed_populated_places(tmp_path):
         writer.writerow(fields)
         writer.writerows(records)
     assert [row["name"] for row in approved_rows(path)] == ["Cape Town"]
+
+
+def test_alias_import_requires_approval_and_auto_resolve_is_explicit(tmp_path):
+    from scout.persistence.geographic_reference_import import approved_alias_rows
+
+    path = tmp_path / "aliases.csv"
+    fields = ["geoname_id", "alias_name", "language_code", "review_status", "auto_resolvable"]
+    records = [
+        ["1", "Port Elizabeth", "en", "approved", "true"],
+        ["1", "Old Name", "en", "pending", "true"],
+    ]
+    with path.open("w", newline="", encoding="utf-8") as output:
+        writer = csv.writer(output)
+        writer.writerow(fields)
+        writer.writerows(records)
+    rows = list(approved_alias_rows(path))
+    assert [row["alias_name"] for row in rows] == ["Port Elizabeth"]
