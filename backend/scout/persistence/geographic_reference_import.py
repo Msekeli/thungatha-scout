@@ -93,6 +93,22 @@ def import_reference(path: Path, version: str, aliases_path: Path | None = None)
                 accepted += 1
             except (KeyError, TypeError, ValueError):
                 rejected += 1
+        _record_import(connection, "reviewed-location-classification-csv", version, digest, accepted, rejected)
         if aliases_path:
             alias_count, alias_rejected = import_aliases(connection, aliases_path)
+            alias_digest = hashlib.sha256(aliases_path.read_bytes()).hexdigest()
+            _record_import(connection, "reviewed-location-aliases-csv", version, alias_digest,
+                           alias_count, alias_rejected)
     return accepted, rejected, alias_count, alias_rejected
+
+
+def _record_import(connection, name, version, digest, accepted, rejected):
+    connection.execute(
+        """INSERT INTO geographic_reference_imports
+        (source_name, source_version, source_sha256, imported_rows, rejected_rows)
+        VALUES (%s, %s, %s, %s, %s)
+        ON CONFLICT (source_name) DO UPDATE SET source_version=EXCLUDED.source_version,
+        source_sha256=EXCLUDED.source_sha256, imported_rows=EXCLUDED.imported_rows,
+        rejected_rows=EXCLUDED.rejected_rows, imported_at=NOW()""",
+        (name, version, digest, accepted, rejected),
+    )
