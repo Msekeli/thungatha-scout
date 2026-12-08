@@ -449,14 +449,14 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 
 The implementation is underway on `dev`. Checkpoint evidence is tracked below; no checkpoint is accepted solely because code has been committed.
 
-| Checkpoint | Current state | Remaining evidence |
-| --- | --- | --- |
-| REC-09-C01 — repository and dataset audit | In progress | Dataset contents and active persistence paths have been inspected. Complete provenance/licensing review, source checksum and coverage record. |
-| REC-09-C02 — reference-data design and import | Implementation drafted | Migrations 0030 and 0034 and offline location/alias importers are committed. Verify migration sequence and SQL on disposable PostgreSQL; measure actual table/index footprint. No production import. |
-| REC-09-C03 — deterministic resolver | Implemented; verification pending | Exact canonical/alias matching, province disambiguation, collision handling, remote/international outcomes and per-component evidence are implemented. Run focused tests when CI permits. |
-| REC-09-C04 — shared pre-persistence gate | Integrated; path verification pending | Shared gate is used by upsert and insert-only persistence; career-page ingestion routes through the repository. Complete the path audit and diagnostics verification. |
-| REC-09-C05 — tests and regression verification | Tests added; execution blocked | Focused resolver, importer and persistence tests are committed. Architecture Compliance currently stops at the five pre-existing over-limit files before tests execute. Do not change those files as part of REC-09. |
-| REC-09-C06 — existing-data impact report | Not started | Read-only classification counts and representative evidence. No existing vacancy rows may be updated or deleted. |
+| Checkpoint                                     | Current state                         | Remaining evidence                                                                                                                                                                                                   |
+| ---------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| REC-09-C01 — repository and dataset audit      | In progress                           | Dataset contents and active persistence paths have been inspected. Complete provenance/licensing review, source checksum and coverage record.                                                                        |
+| REC-09-C02 — reference-data design and import  | Implementation drafted                | Migrations 0030 and 0034 and offline location/alias importers are committed. Verify migration sequence and SQL on disposable PostgreSQL; measure actual table/index footprint. No production import.                 |
+| REC-09-C03 — deterministic resolver            | Implemented; verification pending     | Exact canonical/alias matching, province disambiguation, collision handling, remote/international outcomes and per-component evidence are implemented. Run focused tests when CI permits.                            |
+| REC-09-C04 — shared pre-persistence gate       | Integrated; path verification pending | Shared gate is used by upsert and insert-only persistence; career-page ingestion routes through the repository. Complete the path audit and diagnostics verification.                                                |
+| REC-09-C05 — tests and regression verification | Tests added; execution blocked        | Focused resolver, importer and persistence tests are committed. Architecture Compliance currently stops at the five pre-existing over-limit files before tests execute. Do not change those files as part of REC-09. |
+| REC-09-C06 — existing-data impact report       | Not started                           | Read-only classification counts and representative evidence. No existing vacancy rows may be updated or deleted.                                                                                                     |
 
 **Cross-checkpoint constraints**
 
