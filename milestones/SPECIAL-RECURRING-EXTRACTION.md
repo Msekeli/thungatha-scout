@@ -376,7 +376,7 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 
 ### REC-09 — South African geographic verification and admission gate
 
-**Status:** In progress. Implementation is on `dev`; production migration/import, full verification and existing-data impact analysis remain outstanding. Do not mark accepted or complete until evidence is recorded and the user approves.
+**Status:** In progress; implementation and focused verification are on `dev`. Production reference-data import, storage measurement, full backend verification and existing-data impact analysis remain outstanding. Do not mark accepted or complete until evidence is recorded and the user approves.
 
 **Purpose:** Prevent vacancies without reliable South African work-location evidence from becoming eligible, while retaining all fresh incoming vacancies and their geography outcomes for auditability.
 
@@ -397,6 +397,7 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 - Filter relevant populated-place feature-class-P records without population thresholds. The current implementation includes PPL, PPLA, PPLA2, PPLA3, PPLC, PPLF, PPLL and PPLX.
 - Prepare alternate names offline from `alternateNamesV2`; retain English and language-neutral aliases while excluding entries marked colloquial or historical. Exact alias collisions remain ambiguous.
 - Import a compact, versioned reference dataset into Scout PostgreSQL. The importer is upsert-only and records source version and checksum. Measure the actual database footprint before any production import.
+- GeoNames data is available under CC BY 4.0; credit GeoNames with a link/reference and treat the data as provided without warranty. The bundled ISO country-name/code reference is generated from pycountry 24.6.1 data; its provenance and LGPL-2.1-only source license are recorded in the data file. Neither requires a new runtime dependency.
 - Do not add live geocoding calls or a new runtime dependency.
 
 **Resolution and admission flow**
@@ -420,20 +421,20 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 **Current implementation evidence on `dev`**
 
 - Migrations 0030–0034 define geographic references, vacancy resolution evidence, excluded-location evidence, the `excluded_location` status and idempotent alias identity.
-- The deterministic resolver supports independently evaluated multi-location components, exact canonical/alias matching, province disambiguation, remote/international outcomes and structured evidence.
+- The deterministic resolver supports independently evaluated multi-location components, exact canonical/alias matching, province disambiguation, remote/international outcomes and structured evidence. International names and unambiguous alpha-3 country codes use a bundled offline ISO reference; ambiguous two-letter region codes are not treated as verified countries.
 - The shared persistence gate is integrated into upsert and insert-only vacancy persistence, including career-page persistence through the repository.
 - Non-eligible fresh vacancies are retained as `excluded_location`; they are not dropped or held for manual approval.
-- Regression tests cover resolver decisions, persistence, multi-location outcomes, alias imports and exclusion cleanup.
-- Migrations have not been applied and reference data has not been imported into production. The existing five-file architecture line-limit failure prevents the Architecture Compliance workflow from reaching the backend test step. Formatting has passed on earlier commits; current-head checks must be confirmed before recording test results.
+- Regression tests cover resolver decisions, international country names/codes, persistence, multi-location outcomes, alias imports and exclusion cleanup. The dedicated REC-09 workflow applies all 33 migrations to a disposable PostgreSQL 16 database and verifies the `excluded_location` constraint plus idempotent neutral-language alias upserts; this check passed.
+- The focused REC-09 regression suite passed: **44 passed**. Repository formatting passed. The Architecture Compliance workflow still stops at five unrelated pre-existing line-limit violations; those files remain untouched. A separate run of the full backend suite is in progress.
+- No migrations or reference-data imports have been run against production.
 
 **Remaining work**
 
-1. Complete reference-data provenance/licensing and coverage review; measure filtered reference-data storage before production import.
-2. Verify migration sequence and SQL behavior against a disposable PostgreSQL database; do not apply migrations to production.
-3. Run focused geography and persistence tests once the existing architecture line-limit gate no longer blocks the test step. Do not modify the five unrelated over-limit files as part of REC-09.
-4. Audit all remaining ingestion paths and verify diagnostics distinguish freshness exclusions from geography exclusions.
-5. Produce a read-only existing-vacancy impact report. Do not mutate or delete existing vacancies.
-6. Record exact verification evidence. REC-09 remains in progress until the user reviews and accepts it.
+1. Obtain the exact GeoNames `ZA.zip` and `alternateNamesV2` source files in the execution environment; record their checksums, selected-row coverage and collision counts. The GeoNames CC BY 4.0 attribution requirement is documented.
+2. Import the filtered reference data into a disposable PostgreSQL database and measure actual table/index footprint. The migration sequence and alias upsert behavior are already verified on an empty PostgreSQL 16 database; no production import is authorized yet.
+3. Complete the full backend test run and record its exact result. The dedicated focused suite currently passes 44 tests.
+4. Produce a read-only existing-vacancy impact report using the approved reference dataset and production read-only access. Do not mutate or delete existing vacancies.
+5. Record the data checksum, storage measurement, full test evidence and impact report. REC-09 remains in progress until the user reviews and accepts it.
 
 ## Location search proximity policy (decision: 8 December 2026)
 
@@ -449,14 +450,14 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 
 The implementation is underway on `dev`. Checkpoint evidence is tracked below; no checkpoint is accepted solely because code has been committed.
 
-| Checkpoint                                     | Current state                         | Remaining evidence                                                                                                                                                                                                   |
-| ---------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| REC-09-C01 — repository and dataset audit      | In progress                           | Dataset contents and active persistence paths have been inspected. Complete provenance/licensing review, source checksum and coverage record.                                                                        |
-| REC-09-C02 — reference-data design and import  | Implementation drafted                | Migrations 0030 and 0034 and offline location/alias importers are committed. Verify migration sequence and SQL on disposable PostgreSQL; measure actual table/index footprint. No production import.                 |
-| REC-09-C03 — deterministic resolver            | Implemented; verification pending     | Exact canonical/alias matching, province disambiguation, collision handling, remote/international outcomes and per-component evidence are implemented. Run focused tests when CI permits.                            |
-| REC-09-C04 — shared pre-persistence gate       | Integrated; path verification pending | Shared gate is used by upsert and insert-only persistence; career-page ingestion routes through the repository. Complete the path audit and diagnostics verification.                                                |
-| REC-09-C05 — tests and regression verification | Tests added; execution blocked        | Focused resolver, importer and persistence tests are committed. Architecture Compliance currently stops at the five pre-existing over-limit files before tests execute. Do not change those files as part of REC-09. |
-| REC-09-C06 — existing-data impact report       | Not started                           | Read-only classification counts and representative evidence. No existing vacancy rows may be updated or deleted.                                                                                                     |
+| Checkpoint | Current state | Remaining evidence |
+| --- | --- | --- |
+| REC-09-C01 — repository and dataset audit | Persistence paths and licensing reviewed | Source-file checksums, coverage/collision record and dataset file inspection remain |
+| REC-09-C02 — reference-data design and import | Schema/importer implemented; migrations verified on disposable PostgreSQL 16 | Import actual GeoNames files and measure table/index footprint; no production import |
+| REC-09-C03 — deterministic resolver | Implemented; focused tests passed | Full backend regression run and final review |
+| REC-09-C04 — shared pre-persistence gate | Integrated and audited | Confirm diagnostics in the full backend run; location and freshness exclusions are separately recorded |
+| REC-09-C05 — tests and regression verification | 44 focused tests passed; dedicated PostgreSQL workflow passed | Full backend suite is running; main architecture gate remains blocked by five untouched line-limit violations |
+| REC-09-C06 — existing-data impact report | Not started | Requires the imported reference dataset and read-only production database access; no row changes permitted |
 
 **Cross-checkpoint constraints**
 
