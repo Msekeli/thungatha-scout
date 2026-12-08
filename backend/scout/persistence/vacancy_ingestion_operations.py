@@ -26,6 +26,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
     ) -> tuple[int, int]:
         inserted = updated = 0
         current_time = now or datetime.now(UTC)
+        references = load_location_references(self._connection)
         for vacancy in vacancies:
             if not is_vacancy_fresh(
                 vacancy.published_at,
