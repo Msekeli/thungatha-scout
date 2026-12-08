@@ -40,6 +40,14 @@ def test_unchanged_conflict_only_refreshes_seen_metadata():
         query for query, _ in connection.calls if "INSERT INTO vacancies" in query
     )
     assert "IS DISTINCT FROM" in insert
+    assert "vacancies.location_resolution_status" in insert
+    assert "EXCLUDED.location_resolution_status" in insert
+    assert "vacancies.resolved_geoname_ids" in insert
+    assert "EXCLUDED.resolved_geoname_ids" in insert
+    assert "vacancies.location_resolution_evidence" in insert
+    assert "EXCLUDED.location_resolution_evidence" in insert
+    assert "vacancies.status" in insert
+    assert "EXCLUDED.status" in insert
     parameters = next(
         values for query, values in connection.calls if "INSERT INTO vacancies" in query
     )
