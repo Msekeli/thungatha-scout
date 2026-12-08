@@ -98,6 +98,16 @@ The user confirmed that Scout's vacancy catalogue is South Africa-wide, not Cape
 
 The earlier Cape Town-specific discovery decision remains historical employer-discovery context only; it must not be interpreted as a Cape Town restriction on vacancy eligibility.
 
+## Location search proximity policy (decision: 8 December 2026)
+
+- Vacancy eligibility and location search are separate concerns. The South African populated-place gate determines whether a vacancy may be ingested; proximity search only determines which already-eligible vacancies are returned for a location query.
+- A location search uses the selected recognised place as its centre and a configurable proximity radius. The agreed default radius is **100 kilometres**.
+- The 100 km radius is a search default, not a hardcoded eligibility rule. Keep it configurable so the product can change the default or allow a narrower/wider selection without changing ingestion rules.
+- Include vacancies whose resolved place coordinates fall within the selected centre's radius. Do not include a separate place merely because it is commonly associated with the same metro or region.
+- Preserve and display each vacancy's actual resolved place. A vacancy in Stellenbosch or Durbanville must not be relabelled as Cape Town; where included by distance, it remains identified by its own location.
+- Use the locally stored geographic coordinates from the South African reference data. Do not add per-search or per-vacancy calls to the GeoNames service.
+- This search policy does not relax the location eligibility rules, infer missing locations, or change the shared pre-persistence gate.
+
 ## Decision record — ATS adapter expansion (8 November 2026)
 
 - Greenhouse has been exercised end to end from vacancy extraction through publication to Thungatha, as confirmed by the user. Retain it as the reference adapter and record the exact test evidence in its milestone when available.
