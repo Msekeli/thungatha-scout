@@ -29,10 +29,9 @@ def _country_reference() -> tuple[set[str], set[str]]:
         for name in country["names"]
     }
     codes = {
-        code
+        country["alpha_3"]
         for country in data["countries"]
         if country["alpha_2"] != "ZA"
-        for code in (country["alpha_2"], country["alpha_3"])
     }
     return names, codes
 
@@ -90,7 +89,7 @@ def has_foreign_country(parts: list[str]) -> bool:
         if any(normalized.endswith(name) for name in names):
             return True
         found_codes = re.findall(r"(?:^|[,\s])([A-Z]{2,3})(?:$|[,\s])", part)
-        if any(code in codes for code in found_codes):
+        if any(code in codes or code in {"US", "UK"} for code in found_codes):
             return True
         if re.search(r"(?:^|[,\s])UK(?:$|[,\s])", part, re.I):
             return True
