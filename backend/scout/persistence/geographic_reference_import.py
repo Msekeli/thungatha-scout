@@ -1,17 +1,16 @@
 import csv
 import hashlib
-import re
 from pathlib import Path
 
 from scout.persistence.database_connection import get_database_connection
+from scout.geography.location_resolution_rules import normalize_location
 from scout.persistence.geographic_alias_import import import_aliases
 
-NORMALIZE = re.compile(r"[^a-z0-9]+")
 FEATURE_CODES = {"PPL", "PPLA", "PPLA2", "PPLA3", "PPLC", "PPLF", "PPLL", "PPLX"}
 
 
 def normalized(value: str) -> str:
-    return NORMALIZE.sub(" ", value.casefold()).strip()
+    return normalize_location(value)
 
 
 def eligible_populated_place_rows(path: Path):
