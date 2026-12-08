@@ -7,6 +7,7 @@ from scout.geography.persistence_gate import (
     evaluate_vacancy_location,
     load_location_references,
     location_persistence_values,
+    record_excluded_location,
 )
 from scout.persistence.vacancy_description_operations import DescriptionOperations
 from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
@@ -37,7 +38,11 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
                 continue
             admission = evaluate_vacancy_location(vacancy.location_text, references)
             if not admission.admitted:
+                record_excluded_location(
+                    self._connection, source_id, vacancy.external_job_id, admission
+                )
                 continue
+                
             raw = json.dumps(vacancy.raw_payload, sort_keys=True, separators=(",", ":"))
             fingerprint = hashlib.sha256(raw.encode()).hexdigest()
             values = map_normalized_vacancy(
