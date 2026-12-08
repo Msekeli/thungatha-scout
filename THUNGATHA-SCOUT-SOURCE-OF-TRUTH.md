@@ -88,12 +88,12 @@ The user confirmed that Scout's vacancy catalogue is South Africa-wide, not Cape
 - A vacancy may qualify when its own work-location evidence resolves to a recognised South African populated place (town/city/locality). The employer does not need to provide the province or country.
 - Country-only values (`South Africa`, `ZA`, `ZAF`) and province-only values do not qualify.
 - Explicit remote vacancies are rejected, including remote roles that mention South Africa. Verified international locations are rejected.
-- Missing, unknown or ambiguous locations are not accepted as eligible vacancies; they remain unresolved/reviewable. Do not guess.
+- Missing, unknown or ambiguous locations are not accepted as eligible vacancies; they are automatically persisted as `excluded_location` with structured evidence. There is no human approval, pending state or manual review queue.
 - Do not infer vacancy location from employer headquarters, employer address, company country or incidental job-description text.
-- Use the GeoNames South Africa country extract (`ZA.zip`) as the initial local reference dataset. Import only relevant populated-place records and the alternative names needed for reliable matching into Scout's existing PostgreSQL database. Resolve locations locally; do not call GeoNames or another external geocoder for every extraction.
-- Preserve the employer-provided location and the evidence/outcome used by the resolver.
-- Apply one shared deterministic geographic eligibility gate to all vacancy-ingestion paths before eligible vacancy persistence. Fuzzy matching may suggest candidates for review but must not auto-approve an uncertain match.
-- Keep the six REC-09 implementation checkpoints intact. REC-09 remains planned; this decision does not authorize implementation, migration, production import or changes to existing vacancy rows.
+- Use the GeoNames South Africa country extract (`ZA.zip`) as the initial local reference dataset. Include relevant populated-place feature-class-P records without population thresholds and eligible English/language-neutral aliases. Resolve locations locally; do not call GeoNames or another external geocoder during extraction.
+- Preserve the employer-provided location and the overall and per-component resolution evidence. For multiple locations, resolve each independently; a verified South African place qualifies the vacancy while other components retain their own outcomes.
+- Apply one shared deterministic geographic eligibility gate to all vacancy-ingestion paths before persistence. Only verified South African populated places are active; other fresh incoming vacancies are persisted as excluded. Fuzzy matching never auto-resolves.
+- REC-09 implementation is in progress on `dev`. Production migration/import, full verification and the read-only existing-data impact report remain outstanding. Do not mutate or delete existing vacancy rows under this checkpoint.
 - This decision changes vacancy geography only. It does not independently expand or alter employer discovery, company registration or source onboarding rules.
 
 The earlier Cape Town-specific discovery decision remains historical employer-discovery context only; it must not be interpreted as a Cape Town restriction on vacancy eligibility.
