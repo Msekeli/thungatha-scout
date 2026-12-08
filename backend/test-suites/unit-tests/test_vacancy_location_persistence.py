@@ -8,6 +8,9 @@ from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVac
 
 
 class Cursor:
+    def fetchall(self):
+        return []
+
     def fetchone(self):
         return {"inserted": True}
 
@@ -21,22 +24,8 @@ class RecordingConnection:
         return Cursor()
 
 
-@pytest.mark.parametrize(
-    "location",
-    [
-        "Cape Town, South Africa",
-        "London, United Kingdom",
-        "Remote",
-        "Unknown",
-        "Unclassified",
-        "N/A",
-        None,
-        "",
-    ],
-)
-def test_location_never_blocks_vacancy_upsert(location):
-    connection = RecordingConnection()
-    vacancy = NormalizedVacancy(
+def _vacancy(location):
+    return NormalizedVacancy(
         external_job_id="vacancy-1",
         title="Engineer",
         description="Build systems.",
@@ -49,18 +38,28 @@ def test_location_never_blocks_vacancy_upsert(location):
         raw_payload={"location": location},
     )
 
-    inserted, updated = VacancyRepository(connection).upsert_batch(
-        uuid4(),
-        uuid4(),
-        "https://example.com/careers",
-        [vacancy],
-        cleanup_expired=False,
-        now=datetime(2026, 12, 3, tzinfo=UTC),
-    )
 
-    query, parameters = connection.calls[0]
+@pytest.mark.parametrize("location", ["South Africa", "ZA", "ZAF", "Western Cape", None, ""])
+def test_unresolved_location_is_retained_for_review(location):
+    connection = RecordingConnection()
+    inserted, updated = VacancyRepository(connection).upsert_batch(
+        uuid4(), uuid4(), "https://example.com/careers", [_vacancy(location)],
+        cleanup_expired=False, now=datetime(2026, 12, 3, tzinfo=UTC),
+    )
+    query, parameters = connection.calls[1]
     assert (inserted, updated) == (1, 0)
     assert parameters["location_text"] == location
-    assert "DELETE FROM vacancies" not in query
-    assert "THEN vacancies.location_text ELSE EXCLUDED.location_text END" in query
-    assert query.count("vacancies.location_text") >= 2
+    assert parameters["vacancy_status"] == "needs_review"
+    assert parameters["location_resolution_status"] == "unresolved"
+    assert "location_resolution_evidence" in query
+
+
+@pytest.mark.parametrize("location", ["Remote, ZA", "London, United Kingdom"])
+def test_remote_and_international_locations_are_not_persisted(location):
+    connection = RecordingConnection()
+    result = VacancyRepository(connection).upsert_batch(
+        uuid4(), uuid4(), "https://example.com/careers", [_vacancy(location)],
+        cleanup_expired=False, now=datetime(2026, 12, 3, tzinfo=UTC),
+    )
+    assert result == (0, 0)
+    assert len(connection.calls) == 1
