@@ -12,6 +12,8 @@ class VacancyExtractionQualityDiagnostics:
             "missing_published_at": 0,
             "missing_source_updated_at": 0,
             "missing_both_dates": 0,
+            "invalid_published_at": 0,
+            "invalid_source_updated_at": 0,
             "missing_description": 0,
             "description_under_200_chars": 0,
             "description_characters_total": 0,
