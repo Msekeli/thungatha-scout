@@ -35,6 +35,7 @@ class VacancyInsertOnlyOperations:
     ) -> InsertOnlyBatchResult:
         inserted = skipped = excluded = unknown = excluded_location = 0
         current_time = now or datetime.now(UTC)
+        references = load_location_references(self._connection)
         for vacancy in vacancies:
             effective_date = effective_vacancy_date(
                 vacancy.published_at, vacancy.source_updated_at
