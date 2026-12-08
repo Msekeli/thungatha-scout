@@ -23,12 +23,16 @@ class Connection:
     def execute(self, query, parameters=None):
         self.calls.append((query, parameters))
         if query.lstrip().startswith("SELECT"):
-            return Cursor(rows=[{
-                "geoname_id": 1,
-                "canonical_name": "Cape Town",
-                "province_name": "Western Cape",
-                "aliases": [],
-            }])
+            return Cursor(
+                rows=[
+                    {
+                        "geoname_id": 1,
+                        "canonical_name": "Cape Town",
+                        "province_name": "Western Cape",
+                        "aliases": [],
+                    }
+                ]
+            )
         if "INSERT INTO vacancies" in query:
             return Cursor(row={"inserted": True})
         return Cursor()
