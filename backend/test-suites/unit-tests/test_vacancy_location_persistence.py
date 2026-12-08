@@ -72,4 +72,5 @@ def test_remote_and_international_locations_are_not_persisted(location):
         now=datetime(2026, 12, 3, tzinfo=UTC),
     )
     assert result == (0, 0)
-    assert len(connection.calls) == 1
+    assert len(connection.calls) == 2
+    assert "vacancy_location_exclusions" in connection.calls[1][0]
