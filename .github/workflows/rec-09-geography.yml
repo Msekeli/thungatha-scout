@@ -71,6 +71,7 @@ jobs:
         run: >-
           python -m pytest -q
           test-suites/unit-tests/test_location_resolution.py
+          test-suites/unit-tests/test_remote_location_detection.py
           test-suites/unit-tests/test_international_country_detection.py
           test-suites/unit-tests/test_geographic_reference_import.py
           test-suites/unit-tests/test_vacancy_location_persistence.py
