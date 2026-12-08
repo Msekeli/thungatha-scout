@@ -19,7 +19,10 @@ def import_aliases(connection, path: Path) -> tuple[int, int]:
             connection.execute(
                 """INSERT INTO geographic_location_aliases
                 (geoname_id, alias_name, normalized_alias, language_code, auto_resolvable)
-                VALUES (%s,%s,%s,%s,TRUE) ON CONFLICT DO UPDATE SET
+                VALUES (%s,%s,%s,%s,TRUE)
+                ON CONFLICT (
+                    geoname_id, normalized_alias, (COALESCE(language_code, ''))
+                ) DO UPDATE SET
                 alias_name=EXCLUDED.alias_name, normalized_alias=EXCLUDED.normalized_alias,
                 language_code=EXCLUDED.language_code, auto_resolvable=TRUE""",
                 (
