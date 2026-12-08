@@ -86,7 +86,11 @@ def test_remote_only_location_remains_excluded():
 
 
 def test_remote_working_phrases_are_excluded():
-    for raw in ("Work remotely in South Africa", "Remote anywhere in ZA"):
+    for raw in (
+        "Work remotely in South Africa",
+        "Remote anywhere in ZA",
+        "Work-from-anywhere",
+    ):
         assert resolve_location(raw, REFERENCES).status == "excluded_remote"
 
 
