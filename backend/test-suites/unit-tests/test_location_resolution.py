@@ -39,6 +39,12 @@ def test_ambiguous_name_requires_review():
     assert resolve_location("Brooklyn", REFERENCES).status == "ambiguous"
 
 
+def test_conflicting_province_does_not_resolve_place():
+    result = resolve_location("Cape Town, Gauteng", REFERENCES)
+    assert result.status == "unresolved"
+    assert result.geoname_ids == ()
+
+
 def test_international_location_is_rejected():
     assert (
         resolve_location("London, United Kingdom", REFERENCES).status
