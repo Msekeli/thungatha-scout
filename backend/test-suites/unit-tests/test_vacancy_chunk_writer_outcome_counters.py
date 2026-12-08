@@ -58,7 +58,7 @@ def test_writer_keeps_locations_and_counts_freshness_exclusions(monkeypatch):
     monkeypatch.setattr(persistence_module, "VacancyRepository", Vacancies)
     monkeypatch.setattr(persistence_module, "ExtractionRunRepository", Runs)
     monkeypatch.setattr(
-        writer_module, "is_vacancy_fresh", lambda published, *_: published != "old"
+        persistence_module, "is_vacancy_fresh", lambda published, *_: published != "old"
     )
     monkeypatch.setattr(
         enrichment_module, "enrich_vacancies", lambda _factory, items: items
