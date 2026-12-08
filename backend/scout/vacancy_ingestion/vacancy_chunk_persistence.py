@@ -37,7 +37,11 @@ async def persist_vacancy_chunk(writer, chunk):
                 chunk,
                 now=now,
             )
-            unchanged = len(chunk) - freshness_excluded - inserted - updated
+            writer.excluded_location += repository.excluded_location
+            unchanged = (
+                len(chunk) - freshness_excluded - writer.excluded_location
+                - inserted - updated
+            )
         writer.received += len(chunk)
         writer.inserted += inserted
         writer.updated += updated
