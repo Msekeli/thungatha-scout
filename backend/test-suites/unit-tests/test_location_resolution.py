@@ -83,3 +83,11 @@ def test_remote_only_location_remains_excluded():
         resolve_location("Remote | Work from anywhere", REFERENCES).status
         == "excluded_remote"
     )
+
+
+def test_approved_alias_resolves_with_alias_evidence():
+    references = [LocationReference(5, "Gqeberha", "Eastern Cape", ("port elizabeth",))]
+    result = resolve_location("Port Elizabeth", references)
+    assert result.status == "resolved"
+    assert result.geoname_ids == (5,)
+    assert result.evidence == ("approved_alias",)
