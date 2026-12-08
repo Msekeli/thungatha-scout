@@ -1,5 +1,3 @@
-import base64
-import gzip
 import json
 import re
 import unicodedata
@@ -10,7 +8,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from scout.geography.location_resolution import LocationReference
 
-_COUNTRIES_PATH = Path(__file__).with_name("iso-country-data.json.gz.b64")
+_COUNTRIES_PATH = Path(__file__).with_name("iso-country-data.tsv")
 
 
 def normalize_location(value: str) -> str:
@@ -20,19 +18,14 @@ def normalize_location(value: str) -> str:
 
 @lru_cache(maxsize=1)
 def _country_reference() -> tuple[set[str], set[str]]:
-    compressed = base64.b64decode(_COUNTRIES_PATH.read_bytes())
-    data = json.loads(gzip.decompress(compressed))
+    rows = _COUNTRIES_PATH.read_text(encoding="utf-8").splitlines()
+    countries = [line.split("\t", 1) for line in rows if "\t" in line]
     names = {
         normalize_location(name)
-        for country in data["countries"]
-        if country["alpha_2"] != "ZA"
-        for name in country["names"]
+        for code, name in countries
+        if code != "ZAF"
     }
-    codes = {
-        country["alpha_3"]
-        for country in data["countries"]
-        if country["alpha_2"] != "ZA"
-    }
+    codes = {code for code, _ in countries if code != "ZAF"}
     return names, codes
 
 
@@ -77,9 +70,7 @@ def explicit_provinces(part: str) -> set[str]:
 
 
 def contains_remote(value: str) -> bool:
-    return bool(
-        re.search(r"\b(remote|remotely|fully remote|work from anywhere)\b", value, re.I)
-    )
+    return bool(re.search(r"\b(remote|remotely|fully remote|work from anywhere)\b", value, re.I))
 
 
 def has_foreign_country(parts: list[str]) -> bool:
@@ -88,9 +79,9 @@ def has_foreign_country(parts: list[str]) -> bool:
         normalized = normalize_location(part)
         if any(normalized.endswith(name) for name in names):
             return True
-        found_codes = re.findall(r"(?:^|[,\s])([A-Z]{2,3})(?:$|[,\s])", part)
-        if any(code in codes or code in {"US", "UK"} for code in found_codes):
+        found_codes = re.findall(r"(?:^|[,\s])([A-Z]{3})(?:$|[,\s])", part)
+        if any(code in codes for code in found_codes):
             return True
-        if re.search(r"(?:^|[,\s])UK(?:$|[,\s])", part, re.I):
+        if re.search(r"(?:^|[,\s])(?:US|UK)(?:$|[,\s])", part, re.I):
             return True
     return False
