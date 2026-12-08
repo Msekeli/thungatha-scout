@@ -18,11 +18,20 @@ Scout has three distinct workflow responsibilities:
 
 1. **Onboarding and initial extraction** — registers a company and its source, resolves source configuration and performs the initial extraction.
 2. **Recurring extraction** — retrieves vacancies from already-registered sources and inserts eligible new records. It does not clean or update existing vacancies.
-3. **Post-extraction** — classifies extracted vacancies, routes ineligible records to the cleanup queue, and sends only eligible records to mandatory AI cleaning.
+3. **Post-extraction** — independently classifies the stored Scout vacancy population, routes ineligible records to the cleanup queue, and sends eligible records requiring cleaning to mandatory AI cleaning. It does not alter the onboarding or initial-extraction workflow.
 
 Post-extraction may run after initial or recurring extraction, and it must also support an initial backfill over vacancies already stored before this milestone exists. It remains independent of extraction completion: it may process safely persisted records from a partial extraction, but must never infer that unreturned vacancies disappeared from an incomplete run.
 
 Post-extraction operates on the Scout vacancy database, not merely the rows returned by the latest extraction. Its first rollout must classify existing stored vacancies, including older records that were not touched by the latest run. After that backfill, routine runs must be incremental: select new, changed, unclassified or explicitly retried records rather than resubmitting the full database.
+
+## Extraction handoff and boundaries
+
+- Onboarding and initial extraction are unchanged and outside this milestone's implementation scope. Post-extraction may process their safely persisted records through its independent backfill/run mechanism; this does not require changing onboarding.
+- Recurring extraction is a separate, insert-only workflow for new source/job identities. It does not update existing vacancies, run AI cleaning, operate the cleanup queue or publish directly.
+- Post-extraction consumes the stored Scout vacancy population, not just the latest extraction response. It can process safely persisted rows after a partial extraction, but must never infer that an unreturned vacancy disappeared.
+- The strict South African populated-place resolver runs before persistence for new ingestion. Post-extraction applies that same policy to legacy/already-stored rows; it is not a second, looser admission policy.
+- A cleaning failure never changes the extraction result, rolls back inserted vacancies or triggers deletion.
+- Post-extraction may be run independently for backfill and incremental work. The exact automatic trigger/orchestration after recurring extraction is not defined by the recurring-extraction schedule and must be agreed before implementation.
 
 ## Mandatory processing order
 
@@ -52,9 +61,15 @@ Do not send a vacancy to AI before deterministic eligibility checks have complet
 
 ### Stage 3 — Geographic classification
 
-- Vacancies outside South Africa are classified **Outside South Africa** and excluded from AI.
-- Do not automatically delete these records. Keep them in the cleanup queue for user review and bulk deletion.
-- The exact location evidence and handling of ambiguous, remote, nationwide and multi-location vacancies must be specified before implementation. Do not invent a location or silently classify ambiguous vacancies as South African.
+Apply the same strict geographic policy recorded in the Source of Truth on 5 December 2026. A vacancy is geographically eligible only when its own work-location evidence resolves to a recognised South African populated place.
+
+- A town/city match is sufficient; province and country fields are not required.
+- Country-only and province-only values are insufficient.
+- Explicit remote vacancies are excluded, even when the advertisement mentions South Africa.
+- Verified international, missing, unknown and ambiguous locations are ineligible. Never infer location from employer headquarters, employer address or unrelated description text.
+- Resolve every supplied location independently. A verified South African populated place may qualify a multi-location vacancy, but preserve all other locations and their outcomes.
+- New ingestion paths must apply this gate before persistence. This post-extraction stage applies the same rule to legacy/already-stored vacancies that predate the shared gate.
+- Keep geographically ineligible legacy records in the cleanup queue for user review; do not automatically delete them.
 
 ### Stage 4 — Mandatory AI cleaning
 
@@ -77,7 +92,7 @@ AI must preserve source meaning and facts. It must not invent qualifications, sk
 - Validate AI output against the required structure and concise-description objective.
 - Reject or retry invalid output under bounded retry rules.
 - Ensure benefits are absent and unsupported claims have not been introduced.
-- Preserve original source content and distinguish it from AI-cleaned content.
+- Preserve the original normalized source description and its provenance separately from AI-cleaned output. Do not retain full HTML/page snapshots by default; retain additional raw evidence only under an explicitly bounded diagnostic/audit policy.
 - Record per-vacancy outcomes and cleaning-run progress.
 - If AI cleaning fails, classify the vacancy as **Cleaning failed**. Do not silently mark it clean or delete it.
 
@@ -89,7 +104,7 @@ Required categories:
 
 - **Duplicate** — an identity already exists or has already been handled; retain a single canonical record.
 - **Expired** — effective date is older than 35 days; this is an age-based cleanup category, not proof of lifecycle closure.
-- **Outside South Africa** — geographic eligibility check excludes the vacancy.
+- **Geographically ineligible** — the shared location policy excludes the vacancy; retain the specific reason (remote, verified international, country/province-only, missing/unknown or ambiguous location).
 - **Unknown date** — neither publication date nor fallback source update date is usable.
 - **Cleaning failed** — AI or output validation did not complete successfully.
 
@@ -149,11 +164,12 @@ The workflow must minimise AI calls and token usage without skipping mandatory c
 
 ### CLEAN-01 — Policy and classification rules
 
-- Define the source of truth for South African scope (company location, job location, or both).
-- Define handling for remote, nationwide, multi-location and ambiguous-location vacancies.
-- Confirm the reference time/timezone for the 35-day calculation.
-- Define duplicate identity history and tombstone retention.
+- Reuse the 5 December 2026 vacancy-location rule: the vacancy's own work location must resolve to a recognised South African populated place. Do not define a separate company-location or broad South African-scope rule.
+- Confirm the reference instant/timezone for the 35-day calculation and ensure it matches recurring extraction's date-selection policy.
+- Define duplicate identity history and tombstone retention; the tombstone is not an archived vacancy and must not retain full deleted content.
 - Define exact category semantics and whether any record can have multiple categories.
+- Decide whether successful AI cleaning is a hard prerequisite for publication, or whether original source description may be used when cleaning fails. Until decided, do not implement a publication dependency based on assumption.
+- Define how post-extraction is triggered after recurring extraction. Do not treat the recurring-extraction scheduler as an approved cleaning scheduler.
 
 **Acceptance:** Explicit, testable duplicate, freshness and geographic classification rules, including ambiguous cases.
 
@@ -224,3 +240,10 @@ The workflow must minimise AI calls and token usage without skipping mandatory c
 Recurring extraction remains responsible only for retrieving and inserting eligible new vacancies. Its 35-day rule is an admission check on incoming records. It must finish and report its own outcome without waiting for post-extraction processing.
 
 Post-extraction applies a separate 35-day cleanup classification to the existing Scout vacancy population, including vacancies created before the current extraction and vacancies not returned by it. The cleanup category does not itself mutate lifecycle status or delete records. Post-extraction performs an initial deterministic backfill, then incremental deterministic classification and AI selection. AI cleaning is mandatory only for eligible new/changed content that lacks a successful result for the current content fingerprint and prompt/schema version. Unchanged successfully cleaned vacancies are skipped, regardless of how many extraction runs occur. Queue classification and user-initiated deletion must not be folded into recurring extraction.
+
+
+## Publication and scheduling boundaries
+
+AI cleaning is not publication approval. Only the existing deterministic publication policy can authorize a record to reach Thungatha; AI cannot bypass or satisfy that gate by itself. Whether successful AI cleaning is a mandatory precondition for publication remains an explicit unresolved policy decision in CLEAN-01. Do not publish raw Scout operational data or assume that a cleaning failure may be bypassed.
+
+Recurring extraction's future schedule is two starts per day at 06:00 and 18:00 Africa/Johannesburg, 12 hours apart, with a one-hour maximum run duration. Scheduling remains deferred until the application is hosted and the scheduler/worker is implemented, tested and accepted. The schedule invokes recurring extraction; it does not, by itself, define or activate post-extraction scheduling.
