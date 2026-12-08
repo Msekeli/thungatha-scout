@@ -1,17 +1,6 @@
 SOUTH_AFRICAN_LOCATION_TERMS = (
-    "south africa",
-    "za",
-    "zaf",
-    "western cape",
-    "eastern cape",
-    "northern cape",
-    "kwazulu natal",
-    "kwa zulu natal",
-    "free state",
-    "gauteng",
-    "north west",
-    "limpopo",
-    "mpumalanga",
+    # Recognizable populated places only. Country and province labels are not
+    # sufficient evidence that a vacancy is tied to a specific location.
     "cape town",
     "stellenbosch",
     "durbanville",
