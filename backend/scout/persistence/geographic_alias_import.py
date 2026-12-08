@@ -21,7 +21,7 @@ def import_aliases(connection, path: Path) -> tuple[int, int]:
                 (geoname_id, alias_name, normalized_alias, language_code, auto_resolvable)
                 VALUES (%s,%s,%s,%s,TRUE) ON CONFLICT DO UPDATE SET
                 alias_name=EXCLUDED.alias_name, normalized_alias=EXCLUDED.normalized_alias,
-                auto_resolvable=TRUE""",
+                language_code=EXCLUDED.language_code, auto_resolvable=TRUE""",
                 (
                     int(row["geoname_id"]),
                     alias,
