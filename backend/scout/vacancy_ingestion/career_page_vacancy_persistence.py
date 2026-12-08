@@ -34,14 +34,17 @@ def persist_crawl_vacancies(
     )
     with factory() as connection, connection.transaction():
         inserted, updated = (0, 0)
+        location_excluded = 0
         if vacancies:
-            inserted, updated = VacancyRepository(connection).upsert_batch(
+            repository = VacancyRepository(connection)
+            inserted, updated = repository.upsert_batch(
                 source["employer_id"],
                 source_id,
                 source["source_url"],
                 vacancies,
                 now=now,
             )
+            location_excluded = getattr(repository, "excluded_location", 0)
         return ExtractionRunRepository(connection).finish(
             run_id,
             outcome,
@@ -50,8 +53,9 @@ def persist_crawl_vacancies(
             updated,
             complete,
             detail,
-            len(vacancies) - freshness_excluded - inserted - updated,
+            len(vacancies) - freshness_excluded - location_excluded - inserted - updated,
             freshness_excluded,
+            diagnostics={"location_excluded": location_excluded},
         )
 
 
