@@ -1,12 +1,13 @@
 from dataclasses import dataclass
-from typing import Any
+
+from psycopg.types.json import Jsonb
 
 from scout.geography.location_resolution import LocationReference, resolve_location
 
 
 @dataclass(frozen=True)
 class VacancyLocationAdmission:
-    decision: Any
+    decision: object
     admitted: bool
 
 
@@ -25,11 +26,11 @@ def evaluate_vacancy_location(connection, raw_text: str | None) -> VacancyLocati
     )
 
 
-def location_persistence_values(admission: VacancyLocationAdmission) -> dict[str, Any]:
+def location_persistence_values(admission: VacancyLocationAdmission) -> dict:
     decision = admission.decision
     return {
         "location_resolution_status": decision.status,
-        "resolved_geoname_ids": list(decision.geoname_ids),
-        "location_resolution_evidence": {"reasons": list(decision.evidence)},
+        "resolved_geoname_ids": decision.geoname_ids,
+        "location_resolution_evidence": Jsonb({"reasons": decision.evidence}),
         "vacancy_status": "active" if decision.status == "resolved" else "needs_review",
     }
