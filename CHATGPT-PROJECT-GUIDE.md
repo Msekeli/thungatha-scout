@@ -125,3 +125,14 @@ For `SPECIAL-AI-RUN-OPERATIONS`, do not limit the AI audit to vacancy enrichment
 Scout admits a vacancy only when its own work-location evidence resolves reliably to a recognised South African populated place. A town/city name alone is sufficient; the employer need not supply province or country. Country-only (`South Africa`, `ZA`, `ZAF`) and province-only labels are insufficient. Explicit remote vacancies, verified international locations, and missing/unknown/ambiguous locations are not admitted. Never infer vacancy location from employer headquarters or unrelated description text.
 
 Use the GeoNames South Africa-only `ZA.zip` extract as the initial offline reference. Filter to relevant populated-place records and necessary alternative names, measure the compact import's actual database footprint, and avoid the worldwide dump or per-vacancy external geocoding calls. Exact names and verified aliases can resolve automatically; fuzzy matches may suggest candidates but cannot approve ambiguous locations. Preserve raw location and resolution evidence. A shared backend eligibility gate must run before persistence across all ingestion paths. See REC-09 in the special recurring-extraction milestone and the dated decision in the source of truth.
+
+
+## Location search proximity policy (decision: 8 December 2026)
+
+- Vacancy eligibility and location search are separate concerns. The South African populated-place gate determines whether a vacancy may be ingested; proximity search only determines which already-eligible vacancies are returned for a location query.
+- A location search uses the selected recognised place as its centre and a configurable proximity radius. The agreed default radius is **100 kilometres**.
+- The 100 km radius is a search default, not a hardcoded eligibility rule. Keep it configurable so the product can change the default or allow a narrower/wider selection without changing ingestion rules.
+- Include vacancies whose resolved place coordinates fall within the selected centre's radius. Do not include a separate place merely because it is commonly associated with the same metro or region.
+- Preserve and display each vacancy's actual resolved place. A vacancy in Stellenbosch or Durbanville must not be relabelled as Cape Town; where included by distance, it remains identified by its own location.
+- Use the locally stored geographic coordinates from the South African reference data. Do not add per-search or per-vacancy calls to the GeoNames service.
+- This search policy does not relax the location eligibility rules, infer missing locations, or change the shared pre-persistence gate.
