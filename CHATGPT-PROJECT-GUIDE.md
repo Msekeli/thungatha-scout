@@ -18,7 +18,7 @@ V1 vacancy scope: South Africa-wide under the recognised-populated-place rule; G
 - Scout operational database: a dedicated Supabase PostgreSQL project.
 - Thungatha destination: the existing Thungatha Supabase PostgreSQL project.
 - Do not use MongoDB or Azure Table Storage in the current v1 architecture.
-- Do not put Scout's raw/uncleaned/exception/history data in Thungatha. Publish only clean records passing the deterministic gates.
+- Do not put Scout's raw operational, rejected, unresolved or exception/history records in Thungatha. Publish only the validated public-facing projection that passes deterministic gates. Whether successful AI cleaning is a hard publication prerequisite remains unresolved and must be decided before implementation.
 - Follow the active ATS sequence in the source of truth and `IMPLEMENTATION-PLAN.md`: Workable first, Workday second, then investigate SuccessFactors employer by employer. Existing Greenhouse, Lever and Teamtailor work must be preserved. Do not silently add providers beyond the approved registry.
 - `placement_partner` is a separate recruitment/staffing pipeline, not a direct-employer ATS adapter.
 - The Azure for Students credit is exhausted. Never assume Azure hosting/storage is free. Do not upgrade subscriptions or provision paid Azure resources without explicit user approval and a cost estimate.
