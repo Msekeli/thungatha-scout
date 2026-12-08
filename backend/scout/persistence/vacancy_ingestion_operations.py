@@ -95,11 +95,11 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
                     "WHERE source_id = %s AND external_job_id = %s",
                     (
                         values["raw_payload"],
+                        fingerprint,
                         values["vacancy_status"],
                         values["location_resolution_status"],
                         values["resolved_geoname_ids"],
                         values["location_resolution_evidence"],
-                        fingerprint,
                         source_id,
                         vacancy.external_job_id,
                     ),
