@@ -11,8 +11,10 @@ def main() -> None:
     parser.add_argument("--aliases", type=Path)
     args = parser.parse_args()
     counts = import_reference(args.csv_path, args.version, args.aliases)
-    print(f"Imported locations={counts[0]} rejected={counts[1]} "
-          f"aliases={counts[2]} alias_rejected={counts[3]}")
+    print(
+        f"Imported locations={counts[0]} rejected={counts[1]} "
+        f"aliases={counts[2]} alias_rejected={counts[3]}"
+    )
 
 
 if __name__ == "__main__":

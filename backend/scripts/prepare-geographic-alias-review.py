@@ -2,16 +2,27 @@ import argparse
 import csv
 from pathlib import Path
 
-FIELDS = ["geoname_id", "alias_name", "language_code", "is_preferred",
-          "is_short", "is_colloquial", "is_historic", "review_status",
-          "auto_resolvable"]
+FIELDS = [
+    "geoname_id",
+    "alias_name",
+    "language_code",
+    "is_preferred",
+    "is_short",
+    "is_colloquial",
+    "is_historic",
+    "review_status",
+    "auto_resolvable",
+]
 
 
 def approved_ids(path: Path) -> set[str]:
     with path.open(encoding="utf-8-sig", newline="") as source:
-        return {row["geoname_id"] for row in csv.DictReader(source)
-                if row.get("review_status") == "approved"
-                and row.get("category") == "populated_place"}
+        return {
+            row["geoname_id"]
+            for row in csv.DictReader(source)
+            if row.get("review_status") == "approved"
+            and row.get("category") == "populated_place"
+        }
 
 
 def write_candidates(source_path: Path, places_path: Path, output_path: Path) -> int:
@@ -31,13 +42,19 @@ def write_candidates(source_path: Path, places_path: Path, output_path: Path) ->
                     continue
                 if language not in ("", "en"):
                     continue
-                writer.writerow({
-                    "geoname_id": fields[1], "alias_name": alias,
-                    "language_code": language, "is_preferred": fields[4],
-                    "is_short": fields[5], "is_colloquial": colloquial,
-                    "is_historic": historic, "review_status": "pending",
-                    "auto_resolvable": "false",
-                })
+                writer.writerow(
+                    {
+                        "geoname_id": fields[1],
+                        "alias_name": alias,
+                        "language_code": language,
+                        "is_preferred": fields[4],
+                        "is_short": fields[5],
+                        "is_colloquial": colloquial,
+                        "is_historic": historic,
+                        "review_status": "pending",
+                        "auto_resolvable": "false",
+                    }
+                )
                 count += 1
     return count
 
@@ -48,7 +65,9 @@ def main() -> None:
     parser.add_argument("approved_places", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    print(f"Wrote {write_candidates(args.alternate_names, args.approved_places, args.output)} pending alias candidates.")
+    print(
+        f"Wrote {write_candidates(args.alternate_names, args.approved_places, args.output)} pending alias candidates."
+    )
 
 
 if __name__ == "__main__":
