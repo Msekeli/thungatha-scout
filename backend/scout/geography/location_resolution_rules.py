@@ -74,8 +74,10 @@ def has_foreign_country(parts: list[str]) -> bool:
         codes = re.findall(r"(?:^|[,\s])([A-Z]{2,3})(?:$|[,\s])", part)
         if any(
             code not in {"ZA", "ZAF"}
-            and pycountry.countries.get(alpha_2=code)
-            or pycountry.countries.get(alpha_3=code)
+            and (
+                pycountry.countries.get(alpha_2=code)
+                or pycountry.countries.get(alpha_3=code)
+            )
             for code in codes
         ):
             return True
