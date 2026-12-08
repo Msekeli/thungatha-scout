@@ -5,6 +5,7 @@ from uuid import UUID
 
 from scout.geography.persistence_gate import (
     evaluate_vacancy_location,
+    load_location_references,
     location_persistence_values,
 )
 from scout.persistence.vacancy_description_operations import DescriptionOperations
@@ -34,9 +35,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
                 current_time,
             ):
                 continue
-            admission = evaluate_vacancy_location(
-                self._connection, vacancy.location_text
-            )
+            admission = evaluate_vacancy_location(vacancy.location_text, references)
             if not admission.admitted:
                 continue
             raw = json.dumps(vacancy.raw_payload, sort_keys=True, separators=(",", ":"))
