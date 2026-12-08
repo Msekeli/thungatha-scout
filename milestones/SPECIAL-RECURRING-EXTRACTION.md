@@ -409,7 +409,7 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 5. Country-only, country-code-only, province-only, missing, unknown, ambiguous and verified international values do not qualify.
 6. Fuzzy matching never auto-resolves.
 7. Persist every fresh incoming vacancy with `active` or `excluded_location`, its overall resolution status, resolved GeoNames IDs and per-component evidence. Maintain the separate exclusion-evidence table for currently excluded records; clear that row when a subsequent upsert resolves the vacancy.
-8. The incoming 35-day freshness admission rule remains separate from post-extraction classification of the stored population.
+8. The incoming 35-day freshness admission rule remains separate from post-extraction classification of the stored population. A valid `published_at` date is authoritative; `source_updated_at` is used only when the publication date is missing or invalid. The 35-day boundary is inclusive, and vacancies with no usable dates are admitted but diagnosed as undated.
 
 **Integration boundaries**
 
