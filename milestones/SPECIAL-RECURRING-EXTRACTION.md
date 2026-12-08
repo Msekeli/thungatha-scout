@@ -376,7 +376,7 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 
 ### REC-09 — South African geographic verification and admission gate
 
-**Status:** In progress; implementation and focused verification are on `dev`. Production reference-data import, storage measurement, full backend verification and existing-data impact analysis remain outstanding. Do not mark accepted or complete until evidence is recorded and the user approves.
+**Status:** In progress; implementation and focused verification are on `dev`. The full backend suite has run but is not green because of one pre-existing extraction-batch read assertion and five protected line-limit violations. Production reference-data import, storage measurement and existing-data impact analysis remain outstanding. Do not mark accepted or complete until the remaining evidence is recorded and the user approves.
 
 **Purpose:** Prevent vacancies without reliable South African work-location evidence from becoming eligible, while retaining all fresh incoming vacancies and their geography outcomes for auditability.
 
