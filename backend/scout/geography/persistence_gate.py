@@ -11,12 +11,16 @@ class VacancyLocationAdmission:
     admitted: bool
 
 
-def evaluate_vacancy_location(connection, raw_text: str | None) -> VacancyLocationAdmission:
+def evaluate_vacancy_location(
+    connection, raw_text: str | None
+) -> VacancyLocationAdmission:
     rows = connection.execute(
         "SELECT geoname_id, canonical_name, province_name FROM geographic_locations"
     ).fetchall()
     references = [
-        LocationReference(row["geoname_id"], row["canonical_name"], row["province_name"])
+        LocationReference(
+            row["geoname_id"], row["canonical_name"], row["province_name"]
+        )
         for row in rows
     ]
     decision = resolve_location(raw_text, references)

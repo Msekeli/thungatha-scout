@@ -3,7 +3,10 @@ import json
 from datetime import UTC, datetime
 from uuid import UUID
 
-from scout.geography.persistence_gate import evaluate_vacancy_location, location_persistence_values
+from scout.geography.persistence_gate import (
+    evaluate_vacancy_location,
+    location_persistence_values,
+)
 from scout.persistence.vacancy_description_operations import DescriptionOperations
 from scout.persistence.vacancy_freshness_policy import is_vacancy_fresh
 from scout.persistence.vacancy_location_upsert_policy import LOCATION_UPSERT_SQL
@@ -30,7 +33,9 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
                 current_time,
             ):
                 continue
-            admission = evaluate_vacancy_location(self._connection, vacancy.location_text)
+            admission = evaluate_vacancy_location(
+                self._connection, vacancy.location_text
+            )
             if not admission.admitted:
                 continue
             raw = json.dumps(vacancy.raw_payload, sort_keys=True, separators=(",", ":"))

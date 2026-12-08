@@ -39,7 +39,11 @@ def resolve_location(
     matches: dict[int, LocationReference] = {}
     ambiguous = False
     for part in parts:
-        if normalize_location(part) in {"south africa", "za", "zaf"} | _explicit_provinces(part):
+        if normalize_location(part) in {
+            "south africa",
+            "za",
+            "zaf",
+        } | _explicit_provinces(part):
             continue
         found = _match_part(part, references)
         if len(found) > 1:

@@ -4,7 +4,10 @@ from datetime import UTC, datetime
 from typing import NamedTuple
 from uuid import UUID
 
-from scout.geography.persistence_gate import evaluate_vacancy_location, location_persistence_values
+from scout.geography.persistence_gate import (
+    evaluate_vacancy_location,
+    location_persistence_values,
+)
 from scout.persistence.vacancy_freshness_policy import (
     effective_vacancy_date,
     is_vacancy_fresh,
@@ -41,7 +44,9 @@ class VacancyInsertOnlyOperations:
             ):
                 excluded += 1
                 continue
-            admission = evaluate_vacancy_location(self._connection, vacancy.location_text)
+            admission = evaluate_vacancy_location(
+                self._connection, vacancy.location_text
+            )
             if not admission.admitted:
                 excluded_location += 1
                 continue
@@ -78,4 +83,6 @@ class VacancyInsertOnlyOperations:
             else:
                 inserted += 1
                 unknown += effective_date is None
-        return InsertOnlyBatchResult(inserted, skipped, excluded, unknown, excluded_location)
+        return InsertOnlyBatchResult(
+            inserted, skipped, excluded, unknown, excluded_location
+        )
