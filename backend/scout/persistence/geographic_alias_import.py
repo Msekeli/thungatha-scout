@@ -3,6 +3,7 @@ from pathlib import Path
 
 from scout.geography.location_resolution_rules import normalize_location
 
+
 def approved_alias_rows(path: Path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         for row in csv.DictReader(source):
