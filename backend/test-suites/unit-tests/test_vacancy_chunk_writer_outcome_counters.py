@@ -39,7 +39,7 @@ def test_writer_keeps_locations_and_counts_freshness_exclusions(monkeypatch):
     progress = []
 
     class Vacancies:
-        excluded_location = 0
+        excluded_location = 1
 
         def __init__(self, _connection):
             pass
@@ -84,8 +84,12 @@ def test_writer_keeps_locations_and_counts_freshness_exclusions(monkeypatch):
 
     asyncio.run(run())
     assert writer.received == 4
-    assert writer.unchanged == 3
+    assert writer.unchanged == 2
+    assert writer.excluded_location == 1
     assert writer.excluded_freshness == 1
+    persistence = writer.diagnostics()["persistence"]
+    assert persistence["location_excluded"] == 1
+    assert persistence["freshness_excluded"] == 1
     assert persisted_locations == [
         "Cape Town",
         "London, United Kingdom",
