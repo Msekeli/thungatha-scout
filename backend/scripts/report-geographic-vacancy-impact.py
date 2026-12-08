@@ -33,8 +33,11 @@ def build_report(connection) -> dict:
             }
         )
     sizes = connection.execute(
-        """SELECT relname, pg_total_relation_size(oid) AS total_bytes
-        FROM pg_class WHERE relname = ANY(%s) ORDER BY relname""",
+        """SELECT relation.relname, pg_total_relation_size(relation.oid) AS total_bytes
+        FROM pg_class relation
+        JOIN pg_namespace namespace ON namespace.oid = relation.relnamespace
+        WHERE namespace.nspname = current_schema()
+        AND relation.relname = ANY(%s) ORDER BY relation.relname""",
         (
             [
                 "geographic_locations",
