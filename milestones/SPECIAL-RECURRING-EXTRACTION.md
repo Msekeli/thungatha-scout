@@ -451,6 +451,16 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 6. Review existing stored vacancies separately and propose any cleanup only after reporting counts and obtaining explicit approval.
 7. Update source-of-truth and technical documentation with actual implementation evidence; do not mark REC-09 complete until checks have run.
 
+## Location search proximity policy (decision: 8 December 2026)
+
+- Vacancy eligibility and location search are separate concerns. The South African populated-place gate determines whether a vacancy may be ingested; proximity search only determines which already-eligible vacancies are returned for a location query.
+- A location search uses the selected recognised place as its centre and a configurable proximity radius. The agreed default radius is **100 kilometres**.
+- The 100 km radius is a search default, not a hardcoded eligibility rule. Keep it configurable so the product can change the default or allow a narrower/wider selection without changing ingestion rules.
+- Include vacancies whose resolved place coordinates fall within the selected centre's radius. Do not include a separate place merely because it is commonly associated with the same metro or region.
+- Preserve and display each vacancy's actual resolved place. A vacancy in Stellenbosch or Durbanville must not be relabelled as Cape Town; where included by distance, it remains identified by its own location.
+- Use the locally stored geographic coordinates from the South African reference data. Do not add per-search or per-vacancy calls to the GeoNames service.
+- This search policy does not relax the location eligibility rules, infer missing locations, or change the shared pre-persistence gate.
+
 ### REC-09 implementation checkpoints — execution plan (5 December 2026)
 
 The checkpoints below make the dependency order explicit. Complete and verify each checkpoint before starting the next. REC-09 remains Planned until implementation evidence is recorded.
@@ -467,6 +477,7 @@ The checkpoints below make the dependency order explicit. Complete and verify ea
 **Cross-checkpoint constraints**
 
 - C01 is the first active task. Do not design tables or implement matching before inspecting the actual extract and all current `dev` ingestion paths.
+- The 100 km configurable proximity-search default is a separate search concern; it does not expand REC-09 ingestion eligibility or alter the six checkpoint sequence.
 - The current repository's source-of-truth decision supersedes older Cape Town-only and broad country/province matching statements. Stale contributor instructions must be corrected before code changes so future agents do not reintroduce the old rule.
 - Keep the resolver deterministic and offline at extraction time. No paid service, live geocoding call, global gazetteer import or new runtime dependency is approved.
 - Do not edit applied migrations. Add a new numbered migration only after C01/C02 establish the schema and measured storage impact.
