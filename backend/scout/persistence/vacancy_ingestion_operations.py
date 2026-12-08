@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from scout.geography.persistence_gate import (
+    clear_excluded_location,
     evaluate_vacancy_location,
     load_location_references,
     location_persistence_values,
@@ -39,7 +40,11 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
             if references is None:
                 references = load_location_references(self._connection)
             admission = evaluate_vacancy_location(vacancy.location_text, references)
-            if not admission.admitted:
+            if admission.admitted:
+                clear_excluded_location(
+                    self._connection, source_id, vacancy.external_job_id
+                )
+            else:
                 record_excluded_location(
                     self._connection, source_id, vacancy.external_job_id, admission
                 )
