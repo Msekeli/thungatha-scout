@@ -279,7 +279,7 @@ REC-09 is added to `milestones/SPECIAL-RECURRING-EXTRACTION.md` as a planned che
 
 **Sequence:** inspect dataset → filter/import and measure → define resolver contract → audit all ATS and career-page persistence paths → integrate shared pre-persistence gate → add deterministic tests → report existing-record impact separately. No existing vacancy bulk deletion or mutation is authorized by REC-09.
 
-**Status:** Planned. No implementation, migration, database import, test run or cleanup is claimed by this documentation update. REC-09 remains In review until implementation evidence and checks are recorded and the user accepts it.
+**Status:** In progress on `dev`. The deterministic resolver, shared persistence gate, exclusion evidence, reference schema/importer and regression tests have been implemented. Production migrations/import, disposable-PostgreSQL verification, full test execution and the read-only existing-data impact report remain outstanding. No existing vacancy rows have been bulk-mutated or deleted. REC-09 remains unaccepted until evidence is complete and the user reviews it.
 
 ## Location search proximity policy (decision: 8 December 2026)
 
