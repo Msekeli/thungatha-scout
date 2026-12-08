@@ -15,19 +15,16 @@ Out of scope for the initial release: a public job-search frontend duplicating T
 
 ## Geography and discovery rules
 
-- The product's initial vacancy relevance scope is **Cape Town only**; do not silently expand to all Western Cape or Stellenbosch.
-- Do not use an employer's headquarters, registered address, city, province or country to determine whether its vacancies are relevant. Employer location is not a Companies-directory field or approval requirement.
-- Register employers across industries and sizes when there is a credible basis to expect them to recruit for Cape Town roles, including historical Cape Town vacancy activity. Do not require a currently open Cape Town vacancy at registration time.
-- Do not filter employer discovery by industry, company size, or job title.
-- Company registration and source management are broad; vacancy-location relevance is evaluated per vacancy. Scout admin provides three vacancy location views: Cape Town, Western Cape and South Africa. Backend matching recognizes common location abbreviations and verified Cape Town suburbs; abbreviations are not shown in the UI. These admin filters do not independently change publication eligibility, which remains restricted to the separately configured publication geography.
-- Only companies deliberately added by the administrator are registered. Adding a company is the complete inclusion decision; no separate employer approval, identity verification, Cape Town presence confirmation, source verification, permission approval or activation is required.
-- A careers page may redirect to an ATS if the relationship to the company is evidenced.
-
-- Employer discovery uses two complementary channels: broad careers-page discovery and a separately measured ATS-footprint discovery process. ATS discovery improves coverage but does not replace employer-first verification.
-- Initial ATS investigation priorities are Greenhouse, Workday, Lever, Breezy HR and Ashby. This is not a claim that all adapters are implemented or approved.
-- Measure unique employer candidates and registered employers separately from ATS board counts and vacancy counts; high job volume from one employer is not broad employer coverage.
-- Do not assume an ATS vendor exposes a public global customer directory. Discover board identifiers from multiple public footprints and third-party lead sources.
-- Report search failure separately from a successful search returning no results.
+- The supported vacancy catalogue is South Africa-wide. Vacancy eligibility is based on the vacancy's own verifiable work-location evidence, not the employer's headquarters, registered address or general company location.
+- A recognised South African populated place is sufficient; the source does not need to provide a province or country. Country-only and province-only values are insufficient.
+- Explicit remote vacancies, verified international locations, missing locations and ambiguous/unresolved locations are not admitted as normal vacancies. Preserve raw location evidence and the resolver outcome; never guess.
+- Resolve every supplied location independently. A verified South African populated place may qualify a multi-location vacancy, but all other supplied locations remain represented accurately.
+- Apply the shared deterministic geographic gate after source-specific extraction/normalisation and before vacancy persistence across all ingestion paths. Admin filters and publication filters do not replace this gate.
+- Employer discovery and company registration remain broad across industries and sizes. Do not filter employer discovery by job title, industry or company size.
+- Only companies deliberately added by the administrator are registered. Adding a company is the complete inclusion decision; every registered source is included in extraction automatically. No employer/source approval, verification, permission or activation gate exists.
+- A careers page may redirect to an ATS when the relationship to the company is evidenced.
+- Employer discovery uses broad careers-page discovery and a separately measured ATS-footprint discovery process. ATS identifiers and third-party directories are leads; the official employer website must support the claimed relationship.
+- Measure unique employer candidates and registered employers separately from ATS board counts and vacancy counts. Report search failure separately from a successful search returning no results.
 
 ## Organization classification
 
@@ -49,11 +46,26 @@ Company registration does not require a review state. Vacancy publication is gov
 
 ## Scheduling
 
-Company discovery: weekly while coverage is growing; reduce to monthly/on-demand when yield becomes low. Vacancy extraction: twice daily at 06:00 and 18:00 in the `Africa/Johannesburg` timezone. Each run starts at its scheduled time and may finish earlier when its work is complete; it must not be kept running merely to fill the time window. One hour is the maximum execution duration, not a target. A run that completes in 15 or 30 minutes exits normally. Enforce a hard one-hour timeout, prevent overlapping runs, and use bounded retries. Publish qualifying records after successful batches and run recovery for failed publication attempts. Reconcile lifecycle only from sufficiently complete successful extraction results; a failed/partial run must not expire vacancies. Schedules and execution limits must remain configurable.
+- Vacancy extraction target: two scheduled starts per day, 12 hours apart, at 06:00 and 18:00 in the `Africa/Johannesburg` timezone.
+- The schedule is not active in the current manual-first workflow. Activate it only after the application is hosted and the scheduler/worker has been implemented, tested and explicitly accepted.
+- The future scheduler must invoke the same recurring-extraction workflow used by the existing manual trigger; it must not introduce a second extraction implementation.
+- Each run has a maximum execution duration of one hour, not a target runtime. Exit when assigned work is complete, prevent overlapping runs, use bounded retries and keep the schedule/limits configurable.
+- Recurring extraction and post-extraction cleaning are separate workflows. Extraction persists eligible new vacancies; post-extraction consumes safely persisted records. Cleaning failure must not change or roll back the extraction outcome.
+- Post-extraction may be run independently for backfill and incremental processing. Its automatic trigger/orchestration is not implied by the recurring-extraction schedule and must be specified separately before implementation.
+- Publishing and lifecycle reconciliation remain separate downstream responsibilities. Failed or partial extraction must not expire vacancies; lifecycle reconciliation requires sufficiently complete successful inventory evidence.
 
 ## AI principles
 
-Ollama is the default local inference runtime during development and testing. Qwen 3.5 4B is the initial local model candidate; validate output quality, structured-JSON reliability, latency and local resource use. Gemini and Groq are hosted providers used occasionally during development for comparison and provider-integration tests, then evaluated for hosted workloads. Keep provider priority configurable. Use AI selectively for ambiguous classification and difficult extraction/normalization. Deterministic code remains authoritative for URLs, identity, deduplication, lifecycle/status changes, scheduling, hard quality gates, database writes and publishing. Validate structured AI output against schemas and source evidence; low-confidence results go to exception review. AI alone cannot approve or publish records. Verify current models, API quotas, student/free-tier eligibility, data-use terms and costs before enabling hosted usage.
+- Ollama is the default local inference runtime during development and testing. Qwen 3.5 4B is the initial local model candidate. Gemini and Groq are hosted providers behind a replaceable interface; configure a primary and optional fallback rather than calling both for every record.
+- General AI-assisted extraction, classification and ambiguous-data resolution remain selective: use AI where deterministic extraction is insufficient or the source is genuinely difficult to interpret.
+- The dedicated post-extraction cleaning workflow has a separate mandatory rule: every geographically and date-eligible vacancy that requires cleaning must receive AI cleaning unless a successful result already exists for the same relevant normalized-content fingerprint and cleaning prompt/schema version.
+- A changed fingerprint, prompt/schema version change or explicit retry/reprocess can require another cleaning call. Extraction frequency, batch IDs and observation timestamps alone must not invalidate a successful cleaning result.
+- Post-extraction AI cleaning produces only a short role description, essential **Requirements**, and desirable **Nice-to-have requirements**. Benefits are excluded. Preserve source meaning and facts; do not invent vacancy details.
+- Deterministic code remains authoritative for source/job identity, geographic eligibility, freshness, deduplication, lifecycle/status, scheduling, hard quality gates, authorization, database writes and publishing. AI cannot approve sources, bypass hard gates or publish.
+- Preserve the original normalized source description separately from AI-cleaned output. Do not retain full HTML/page snapshots by default. Send only relevant vacancy fields and normalized source text to AI.
+- Validate structured AI output against its schema and source evidence. Bound input, output tokens, latency, concurrency and retries. Record model/provider and validation outcomes without logging secrets or unnecessary personal information.
+- AI unavailability or invalid output is a visible cleaning failure for an eligible vacancy; it must not be silently treated as successful cleaning or cause deletion.
+- Verify current models, API quotas, student/free-tier eligibility, data-use terms and costs before enabling hosted usage.
 
 ## Cost and security
 
@@ -569,3 +581,19 @@ Exact normalized names and verified aliases may establish a match. Fuzzy matchin
 The existing vacancy population must not be bulk-deleted or rewritten under this decision without a separately reviewed impact report and explicit approval. This is a geographic eligibility rule, not permission for destructive cleanup.
 
 Implementation is tracked in `milestones/SPECIAL-RECURRING-EXTRACTION.md`, checkpoint REC-09. This decision does not change company/source registration or source-discovery behavior.
+
+
+## Decision record — recurring extraction and post-extraction workflow boundaries (8 December 2026)
+
+This decision aligns the existing recurring-extraction and post-extraction-cleaning milestones. It does not change employer onboarding or the existing onboarding/initial-extraction workflow.
+
+- **Onboarding and initial extraction:** existing workflow; explicitly outside the scope of the recurring-extraction and post-extraction milestones. Do not restructure, replace or route it through recurring extraction as part of this work.
+- **Recurring extraction:** currently initiated manually. It uses already registered source configuration, retrieves vacancies, applies the shared freshness and geographic admission rules, and inserts eligible new source/job identities. It skips existing identities and does not update them, run AI cleaning, classify the stored population, delete records or publish directly.
+- **Post-extraction:** a separate Scout-database workflow. It classifies the stored vacancy population, including a one-time deterministic backfill of existing records, then incrementally processes new, unclassified or otherwise eligible work. It does not infer that a vacancy disappeared because it was absent from an extraction response.
+- **Geography:** the strict 5 December 2026 recognised-South-African-populated-place rule applies before persistence to all new ingestion paths. Post-extraction geographic classification is needed for legacy/already-stored records and must use the same rule; it must not define a looser South African scope.
+- **Freshness:** the conditional publication-date/update-date precedence and inclusive 35-day boundary are shared. Recurring extraction uses the result as an admission decision for incoming records. Post-extraction uses it to classify the stored population. Unknown dates may retain the existing recurring admission behavior, but post-extraction classifies them as Unknown date and excludes them from AI.
+- **AI cleaning:** mandatory for every eligible vacancy requiring cleaning, subject only to the successful fingerprint plus prompt/schema-version cache. This dedicated rule does not make all other AI-assisted extraction/classification tasks mandatory.
+- **Evidence:** retain the original normalized source description and provenance separately from AI-cleaned output. Full raw HTML is not retained by default. AI-cleaned text is derived content, not source evidence and not an independent publication approval.
+- **Failure isolation:** extraction and cleaning have separate outcomes. A cleaning failure cannot retroactively fail, undo or delete successfully persisted extraction data.
+- **Scheduling:** after hosting and explicit scheduler acceptance, the scheduler will start the same recurring-extraction workflow as the manual trigger at 06:00 and 18:00 Africa/Johannesburg, 12 hours apart. The maximum run duration is one hour. This decision does not activate the scheduler or settle the post-extraction trigger mechanism.
+- **Unresolved before implementation:** define whether successful AI cleaning is a hard prerequisite for publication or whether a vacancy may publish using its original description when cleaning fails. Also define the retention period for minimal deleted-identity tombstones. Do not infer either policy from the cleaning or extraction milestones.
