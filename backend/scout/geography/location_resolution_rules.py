@@ -11,7 +11,12 @@ _COUNTRIES_PATH = Path(__file__).with_name("iso-country-data.tsv")
 
 
 def normalize_location(value: str) -> str:
-    folded = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
+    decomposed = unicodedata.normalize("NFKD", value)
+    spaced = "".join(
+        " " if unicodedata.category(char).startswith("P") else char
+        for char in decomposed
+    )
+    folded = spaced.encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", " ", folded.casefold()).strip()
 
 
