@@ -66,8 +66,7 @@ def has_foreign_country(parts: list[str]) -> bool:
                 continue
             names = (country.name, getattr(country, "official_name", ""))
             if any(
-                name and normalized.endswith(normalize_location(name))
-                for name in names
+                name and normalized.endswith(normalize_location(name)) for name in names
             ):
                 return True
         if re.search(r"(?:^|[,\s])(?:UK|USA|U\.S\.|GB|GBR)(?:$|[,\s])", part):
