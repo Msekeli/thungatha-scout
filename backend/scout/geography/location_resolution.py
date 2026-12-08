@@ -39,6 +39,8 @@ def resolve_location(
     matches: dict[int, LocationReference] = {}
     ambiguous = False
     for part in parts:
+        if normalize_location(part) in {"south africa", "za", "zaf"} | _explicit_provinces(part):
+            continue
         found = _match_part(part, references)
         if len(found) > 1:
             provinces = _explicit_provinces(part)
@@ -118,7 +120,10 @@ def _has_foreign_country(parts: list[str]) -> bool:
         "nigeria",
         "zimbabwe",
     }
-    return any(normalize_location(part) in countries for part in parts)
+    return any(
+        any(normalize_location(part).endswith(country) for country in countries)
+        for part in parts
+    )
 
 
 def _decision(
