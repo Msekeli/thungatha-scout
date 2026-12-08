@@ -1,13 +1,7 @@
 import csv
-import re
 from pathlib import Path
 
-NORMALIZE = re.compile(r"[^a-z0-9]+")
-
-
-def normalized(value: str) -> str:
-    return NORMALIZE.sub(" ", value.casefold()).strip()
-
+from scout.geography.location_resolution_rules import normalize_location
 
 def approved_alias_rows(path: Path):
     with path.open(encoding="utf-8-sig", newline="") as source:
@@ -32,7 +26,7 @@ def import_aliases(connection, path: Path) -> tuple[int, int]:
                 (
                     int(row["geoname_id"]),
                     alias,
-                    normalized(alias),
+                    normalize_location(alias),
                     row.get("language_code") or None,
                     row.get("auto_resolvable", "").casefold() == "true",
                 ),
