@@ -58,3 +58,27 @@ def test_missing_location_is_unresolved():
 
 def test_unrelated_text_does_not_match_substrings():
     assert resolve_location("New Cape Townish", REFERENCES).status == "unresolved"
+
+
+def test_multi_location_resolves_each_segment_and_preserves_evidence():
+    result = resolve_location(
+        "Cape Town | London, United Kingdom | Remote", REFERENCES
+    )
+    assert result.status == "resolved"
+    assert result.geoname_ids == (1,)
+    assert [part.status for part in result.components] == [
+        "resolved",
+        "rejected_international",
+        "excluded_remote",
+    ]
+
+
+def test_multiple_verified_south_african_places_are_preserved():
+    result = resolve_location("Cape Town; Stellenbosch", REFERENCES)
+    assert result.status == "resolved"
+    assert result.geoname_ids == (1, 2)
+    assert len(result.components) == 2
+
+
+def test_remote_only_location_remains_excluded():
+    assert resolve_location("Remote | Work from anywhere", REFERENCES).status == "excluded_remote"
