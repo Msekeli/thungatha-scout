@@ -16,7 +16,11 @@ def normalized(value: str) -> str:
 def approved_rows(path: Path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         for row in csv.DictReader(source):
-            if row.get("review_status") == "approved" and row.get("category") == "populated_place" and row.get("feature_code") in FEATURE_CODES:
+            if (
+                row.get("review_status") == "approved"
+                and row.get("category") == "populated_place"
+                and row.get("feature_code") in FEATURE_CODES
+            ):
                 yield row
 
 
@@ -27,10 +31,18 @@ def import_reference(path: Path, version: str) -> tuple[int, int]:
         connection.execute("DELETE FROM geographic_locations")
         for row in approved_rows(path):
             try:
-                values = (int(row["geoname_id"]), row["name"], normalized(row["name"]),
-                    row["province_name"], row["province_code"], row["feature_code"],
-                    float(row["latitude"]), float(row["longitude"]),
-                    int(row["population"] or 0), version)
+                values = (
+                    int(row["geoname_id"]),
+                    row["name"],
+                    normalized(row["name"]),
+                    row["province_name"],
+                    row["province_code"],
+                    row["feature_code"],
+                    float(row["latitude"]),
+                    float(row["longitude"]),
+                    int(row["population"] or 0),
+                    version,
+                )
                 connection.execute(
                     """INSERT INTO geographic_locations
                     (geoname_id, canonical_name, normalized_name, province_name,
@@ -44,7 +56,9 @@ def import_reference(path: Path, version: str) -> tuple[int, int]:
                     feature_code=EXCLUDED.feature_code,
                     latitude=EXCLUDED.latitude, longitude=EXCLUDED.longitude,
                     population=EXCLUDED.population, source_version=EXCLUDED.source_version,
-                    imported_at=NOW()""", values)
+                    imported_at=NOW()""",
+                    values,
+                )
                 accepted += 1
             except (KeyError, TypeError, ValueError):
                 rejected += 1
@@ -55,5 +69,7 @@ def import_reference(path: Path, version: str) -> tuple[int, int]:
             ON CONFLICT (source_name) DO UPDATE SET
             source_version=EXCLUDED.source_version, source_sha256=EXCLUDED.source_sha256,
             imported_rows=EXCLUDED.imported_rows, rejected_rows=EXCLUDED.rejected_rows,
-            imported_at=NOW()""", (version, digest, accepted, rejected))
+            imported_at=NOW()""",
+            (version, digest, accepted, rejected),
+        )
     return accepted, rejected
