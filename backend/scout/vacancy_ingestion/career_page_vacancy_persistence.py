@@ -53,7 +53,11 @@ def persist_crawl_vacancies(
             updated,
             complete,
             detail,
-            len(vacancies) - freshness_excluded - location_excluded - inserted - updated,
+            len(vacancies)
+            - freshness_excluded
+            - location_excluded
+            - inserted
+            - updated,
             freshness_excluded,
             diagnostics={"location_excluded": location_excluded},
         )

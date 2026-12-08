@@ -45,7 +45,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
                 )
                 excluded_location += 1
                 continue
-                
+
             raw = json.dumps(vacancy.raw_payload, sort_keys=True, separators=(",", ":"))
             fingerprint = hashlib.sha256(raw.encode()).hexdigest()
             values = map_normalized_vacancy(

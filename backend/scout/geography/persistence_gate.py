@@ -60,7 +60,10 @@ def record_excluded_location(
         resolution_status = EXCLUDED.resolution_status,
         evidence = EXCLUDED.evidence, last_seen_at = NOW()""",
         (
-            source_id, external_job_id, decision.raw_text, decision.status,
+            source_id,
+            external_job_id,
+            decision.raw_text,
+            decision.status,
             Jsonb({"reasons": decision.evidence}),
         ),
     )
