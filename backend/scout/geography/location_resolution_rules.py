@@ -54,7 +54,7 @@ def explicit_provinces(part: str) -> set[str]:
 
 
 def contains_remote(value: str) -> bool:
-    return bool(re.search(r"\b(remote|fully remote|work from anywhere)\b", value, re.I))
+    return bool(re.search(r"\b(remote|remotely|fully remote|work from anywhere)\b", value, re.I))
 
 
 def has_foreign_country(parts: list[str]) -> bool:
