@@ -8,6 +8,7 @@ from scout.geography.persistence_gate import (
     evaluate_vacancy_location,
     load_location_references,
     location_persistence_values,
+    record_excluded_location,
 )
 from scout.persistence.vacancy_freshness_policy import (
     effective_vacancy_date,
