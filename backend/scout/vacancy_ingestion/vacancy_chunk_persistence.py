@@ -23,6 +23,7 @@ async def persist_vacancy_chunk(writer, chunk):
                 result.skipped_existing,
             )
             writer.skipped_existing += result.skipped_existing
+            writer.excluded_location += result.excluded_location
             writer.unknown_dates += result.unknown_dates
         else:
             freshness_excluded = sum(
