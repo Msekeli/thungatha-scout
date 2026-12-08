@@ -137,7 +137,7 @@ Preserve original normalized source content and provenance separately from the A
 
 ### Deterministic publication
 
-Publication remains a separate downstream responsibility. Only records passing deterministic quality and geographic publication gates may be sent idempotently to Thungatha. AI cannot approve or publish a vacancy. Whether successful AI cleaning is a hard precondition for publication remains unresolved and must not be inferred from this architecture summary.
+Publication remains a separate downstream responsibility. Only records passing deterministic quality and geographic publication gates may be sent idempotently to Thungatha. A vacancy needs a stable source-scoped identity, meaningful title and description, employer identity, a recognised South African populated-place location, a usable application destination, valid content/schema/URLs, acceptable freshness/lifecycle state and no unresolved high-confidence duplicate. Explicit remote, country-only, province-only, international, missing and ambiguous locations do not pass the geographic gate. Hard failures are suppressed with a reason; uncertain cases remain in the appropriate review/exception path. AI cannot approve or publish a vacancy. General AI-assisted extraction/classification remains selective, while the dedicated post-extraction cleaning workflow mandates AI cleaning for every eligible vacancy requiring cleaning. Whether successful AI cleaning is a hard precondition for publication remains unresolved and must not be inferred from this architecture summary.
 
 ```text
 Registered sources
@@ -169,7 +169,7 @@ Thungatha
 - Match source-level vacancies by `(source_id, external_job_id)`.
 - Normalise HTML/whitespace and hash meaningful fields with SHA-256.
 - Unchanged records update last-seen metadata without creating a new version.
-- Material changes create a version and are re-evaluated. If the change is uncertain or potentially harmful, hold the new version for exception review while preserving the last published version.
+- The target versioning policy creates a version when a separately authorized update path persists material changed content; uncertain or potentially harmful changes are re-evaluated while preserving the last published version. The current recurring-extraction workflow is explicitly insert-only and skips existing identities without updating content or creating changed-content versions.
 - Failed/partial extraction never implies vacancy removal or expiry.
 - Only sufficiently complete successful inventories can support missing-vacancy reconciliation.
 - Do not cross-employer deduplicate on title alone.
