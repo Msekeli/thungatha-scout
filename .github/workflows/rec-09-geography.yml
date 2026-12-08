@@ -1,0 +1,62 @@
+name: REC-09 Geography Verification
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - "backend/database-migrations/**"
+      - "backend/scout/geography/**"
+      - "backend/scout/persistence/geographic_*.py"
+      - "backend/scout/persistence/vacancy_*operations.py"
+      - "backend/test-suites/unit-tests/test_*geograph*.py"
+      - "backend/test-suites/unit-tests/test_location_resolution.py"
+      - "backend/test-suites/unit-tests/test_vacancy_location_*.py"
+      - "backend/test-suites/unit-tests/test_vacancy_insert_only_operations.py"
+      - "backend/test-suites/unit-tests/test_unchanged_vacancy_upsert.py"
+      - "backend/scripts/verify-geographic-migrations.py"
+      - "backend/pyproject.toml"
+      - ".github/workflows/rec-09-geography.yml"
+  workflow_dispatch:
+
+jobs:
+  geography:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: scout_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d scout_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend test dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Apply all migrations and verify REC-09 schema
+        env:
+          SCOUT_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/scout_test
+        run: python scripts/verify-geographic-migrations.py
+      - name: Run REC-09 resolver and persistence regression tests
+        run: >-
+          python -m pytest -q
+          test-suites/unit-tests/test_location_resolution.py
+          test-suites/unit-tests/test_international_country_detection.py
+          test-suites/unit-tests/test_geographic_reference_import.py
+          test-suites/unit-tests/test_vacancy_location_persistence.py
+          test-suites/unit-tests/test_vacancy_location_exclusion_cleanup.py
+          test-suites/unit-tests/test_vacancy_insert_only_operations.py
+          test-suites/unit-tests/test_unchanged_vacancy_upsert.py
