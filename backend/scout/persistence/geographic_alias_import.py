@@ -4,33 +4,26 @@ from pathlib import Path
 from scout.geography.location_resolution_rules import normalize_location
 
 
-def approved_alias_rows(path: Path):
+def alias_rows(path: Path):
     with path.open(encoding="utf-8-sig", newline="") as source:
-        for row in csv.DictReader(source):
-            if (
-                row.get("review_status") == "approved"
-                and row.get("alias_name", "").strip()
-            ):
-                yield row
+        yield from csv.DictReader(source)
 
 
 def import_aliases(connection, path: Path) -> tuple[int, int]:
     accepted = rejected = 0
-    for row in approved_alias_rows(path):
+    for row in alias_rows(path):
         try:
             alias = row["alias_name"].strip()
+            if not alias:
+                continue
             connection.execute(
                 """INSERT INTO geographic_location_aliases
                 (geoname_id, alias_name, normalized_alias, language_code, auto_resolvable)
-                VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO UPDATE SET
-                alias_name=EXCLUDED.alias_name, auto_resolvable=EXCLUDED.auto_resolvable""",
-                (
-                    int(row["geoname_id"]),
-                    alias,
-                    normalize_location(alias),
-                    row.get("language_code") or None,
-                    row.get("auto_resolvable", "").casefold() == "true",
-                ),
+                VALUES (%s,%s,%s,%s,TRUE) ON CONFLICT DO UPDATE SET
+                alias_name=EXCLUDED.alias_name, normalized_alias=EXCLUDED.normalized_alias,
+                auto_resolvable=TRUE""",
+                (int(row["geoname_id"]), alias, normalize_location(alias),
+                 row.get("language_code") or None),
             )
             accepted += 1
         except (KeyError, TypeError, ValueError):
