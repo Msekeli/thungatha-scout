@@ -14,6 +14,9 @@ class FakeCursor:
     def fetchone(self):
         return self._row
 
+    def fetchall(self):
+        return [{"geoname_id": 1, "canonical_name": "Cape Town", "province_name": "Western Cape", "aliases": []}]
+
 
 class RecordingConnection:
     def __init__(self):
