@@ -1,6 +1,9 @@
 import csv
 
-from scout.persistence.geographic_reference_import import eligible_populated_place_rows, normalized
+from scout.persistence.geographic_reference_import import (
+    eligible_populated_place_rows,
+    normalized,
+)
 from scout.persistence.geographic_alias_import import alias_rows
 
 
@@ -21,7 +24,11 @@ def test_import_yields_supported_populated_places_without_review(tmp_path):
         writer = csv.writer(output)
         writer.writerow(fields)
         writer.writerows(records)
-    assert [row["name"] for row in eligible_populated_place_rows(path)] == ["Cape Town", "Pending Town", "Unclassified"]
+    assert [row["name"] for row in eligible_populated_place_rows(path)] == [
+        "Cape Town",
+        "Pending Town",
+        "Unclassified",
+    ]
 
 
 def test_alias_import_has_no_manual_approval_fields(tmp_path):

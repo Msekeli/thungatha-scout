@@ -24,7 +24,9 @@ def eligible_populated_place_rows(path: Path):
 def import_reference(path: Path, version: str, aliases_path: Path | None = None):
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     with get_database_connection() as connection, connection.transaction():
-        accepted, rejected = _import_locations(connection, eligible_populated_place_rows(path), version)
+        accepted, rejected = _import_locations(
+            connection, eligible_populated_place_rows(path), version
+        )
         _record_import(
             connection,
             "reviewed-location-classification-csv",
