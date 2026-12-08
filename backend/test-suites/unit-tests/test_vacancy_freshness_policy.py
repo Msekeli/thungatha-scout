@@ -22,11 +22,11 @@ def test_recent_publication_date_is_primary_even_if_update_is_old():
     assert is_vacancy_fresh(recent, old, NOW)
 
 
-def test_old_publication_uses_recent_update_date():
+def test_old_publication_takes_precedence_over_recent_update_date():
     old = NOW - timedelta(days=90)
     recent = NOW - timedelta(days=2)
-    assert effective_vacancy_date(old, recent, NOW) == recent
-    assert is_vacancy_fresh(old, recent, NOW)
+    assert effective_vacancy_date(old, recent, NOW) == old
+    assert not is_vacancy_fresh(old, recent, NOW)
 
 
 def test_old_publication_without_recent_update_remains_old():
