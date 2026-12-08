@@ -28,7 +28,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
     ) -> tuple[int, int]:
         inserted = updated = 0
         current_time = now or datetime.now(UTC)
-        references = load_location_references(self._connection)
+        references = None
         for vacancy in vacancies:
             if not is_vacancy_fresh(
                 vacancy.published_at,
@@ -36,6 +36,8 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
                 current_time,
             ):
                 continue
+            if references is None:
+                references = load_location_references(self._connection)
             admission = evaluate_vacancy_location(vacancy.location_text, references)
             if not admission.admitted:
                 record_excluded_location(
