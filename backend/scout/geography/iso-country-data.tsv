@@ -1,3 +1,5 @@
+# ISO 3166-1 country names and alpha-3 codes; generated from pycountry 24.6.1.
+# pycountry source license: LGPL-2.1-only. South Africa is retained but excluded by the resolver.
 AND	Andorra
 ARE	United Arab Emirates
 AFG	Afghanistan
