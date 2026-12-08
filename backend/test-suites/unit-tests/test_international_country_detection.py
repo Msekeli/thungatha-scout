@@ -29,6 +29,7 @@ def test_south_african_country_name_and_codes_are_not_foreign(raw):
 def test_ambiguous_region_code_is_not_treated_as_a_country():
     assert resolve_location("San Francisco, CA", REFERENCES).status == "unresolved"
 
+
 def test_bundled_iso_reference_covers_countries_without_classifying_za_as_foreign():
     from scout.geography.location_resolution_rules import _country_reference
 

@@ -450,14 +450,14 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 
 The implementation is underway on `dev`. Checkpoint evidence is tracked below; no checkpoint is accepted solely because code has been committed.
 
-| Checkpoint | Current state | Remaining evidence |
-| --- | --- | --- |
-| REC-09-C01 — repository and dataset audit | Persistence paths and licensing reviewed | Source-file checksums, coverage/collision record and dataset file inspection remain |
-| REC-09-C02 — reference-data design and import | Schema/importer implemented; migrations verified on disposable PostgreSQL 16 | Import actual GeoNames files and measure table/index footprint; no production import |
-| REC-09-C03 — deterministic resolver | Implemented; focused tests passed | Full backend regression run and final review |
-| REC-09-C04 — shared pre-persistence gate | Integrated and audited | Confirm diagnostics in the full backend run; location and freshness exclusions are separately recorded |
-| REC-09-C05 — tests and regression verification | 44 focused tests passed; dedicated PostgreSQL workflow passed | Full backend suite is running; main architecture gate remains blocked by five untouched line-limit violations |
-| REC-09-C06 — existing-data impact report | Not started | Requires the imported reference dataset and read-only production database access; no row changes permitted |
+| Checkpoint                                     | Current state                                                                | Remaining evidence                                                                                            |
+| ---------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| REC-09-C01 — repository and dataset audit      | Persistence paths and licensing reviewed                                     | Source-file checksums, coverage/collision record and dataset file inspection remain                           |
+| REC-09-C02 — reference-data design and import  | Schema/importer implemented; migrations verified on disposable PostgreSQL 16 | Import actual GeoNames files and measure table/index footprint; no production import                          |
+| REC-09-C03 — deterministic resolver            | Implemented; focused tests passed                                            | Full backend regression run and final review                                                                  |
+| REC-09-C04 — shared pre-persistence gate       | Integrated and audited                                                       | Confirm diagnostics in the full backend run; location and freshness exclusions are separately recorded        |
+| REC-09-C05 — tests and regression verification | 44 focused tests passed; dedicated PostgreSQL workflow passed                | Full backend suite is running; main architecture gate remains blocked by five untouched line-limit violations |
+| REC-09-C06 — existing-data impact report       | Not started                                                                  | Requires the imported reference dataset and read-only production database access; no row changes permitted    |
 
 **Cross-checkpoint constraints**
 
