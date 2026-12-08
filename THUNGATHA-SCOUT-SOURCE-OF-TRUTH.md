@@ -1,7 +1,7 @@
 # Thungatha Scout — Source of Truth
 
 **Status:** Proposed baseline for review  
-**Updated:** 3 December 2026
+**Updated:** 8 December 2026
 
 ## Purpose
 
