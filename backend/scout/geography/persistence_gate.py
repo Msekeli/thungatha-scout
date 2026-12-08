@@ -2,27 +2,32 @@ from dataclasses import dataclass
 
 from psycopg.types.json import Jsonb
 
-from scout.geography.location_resolution import LocationReference, resolve_location
+from scout.geography.location_resolution import (
+    LocationDecision,
+    LocationReference,
+    resolve_location,
+)
 
 
 @dataclass(frozen=True)
 class VacancyLocationAdmission:
-    decision: object
+    decision: LocationDecision
     admitted: bool
 
 
-def evaluate_vacancy_location(
-    connection, raw_text: str | None
-) -> VacancyLocationAdmission:
+def load_location_references(connection) -> list[LocationReference]:
     rows = connection.execute(
         "SELECT geoname_id, canonical_name, province_name FROM geographic_locations"
     ).fetchall()
-    references = [
-        LocationReference(
-            row["geoname_id"], row["canonical_name"], row["province_name"]
-        )
+    return [
+        LocationReference(row["geoname_id"], row["canonical_name"], row["province_name"])
         for row in rows
     ]
+
+
+def evaluate_vacancy_location(
+    raw_text: str | None, references: list[LocationReference]
+) -> VacancyLocationAdmission:
     decision = resolve_location(raw_text, references)
     return VacancyLocationAdmission(
         decision,
