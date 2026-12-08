@@ -61,7 +61,7 @@ def test_partial_crawl_persists_found_jobs_without_marking_complete(monkeypatch)
         def __init__(self, connection):
             pass
 
-        def finish(self, *args):
+        def finish(self, *args, **kwargs):
             return {"outcome": args[1], "complete": args[5]}
 
     monkeypatch.setattr(vacancies, "VacancyRepository", VacancyStore)
