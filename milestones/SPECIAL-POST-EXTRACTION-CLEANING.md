@@ -156,7 +156,7 @@ The workflow must minimise AI calls and token usage without skipping mandatory c
 - Extraction and post-extraction remain separate. A cleaning failure must not retroactively change extraction outcome.
 - A failed, partial, interrupted or cancelled cleaning run must not cause automatic bulk deletion.
 - Classification and AI processing must be independently observable.
-- Report at least: duplicate skips, expired queue count, outside-South-Africa queue count, unknown-date queue count, AI-eligible count, AI successes, AI failures, validation failures and user-deleted counts.
+- Report at least: duplicate skips, expired queue count, geographically-ineligible queue count (with reason), unknown-date queue count, AI-eligible count, AI successes, AI failures, validation failures and user-deleted counts.
 - Preserve completed safe work when a later record or batch fails.
 - AI unavailability is a cleaning failure for eligible records, not a reason to skip them silently.
 
