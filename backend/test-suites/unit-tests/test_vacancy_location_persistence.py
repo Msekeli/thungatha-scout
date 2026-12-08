@@ -60,7 +60,6 @@ def test_non_verified_location_is_extracted_then_excluded(location, expected):
         uuid4(),
         "https://example.com/careers",
         [_vacancy(location)],
-        cleanup_expired=False,
         now=datetime(2026, 12, 3, tzinfo=UTC),
     )
     assert result == (1, 0)
