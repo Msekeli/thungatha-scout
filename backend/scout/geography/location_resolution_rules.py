@@ -23,7 +23,7 @@ def match_place(part: str, references: list["LocationReference"]) -> list:
         narrowed = [
             item for item in found if item.province_name.casefold() in provinces
         ]
-        return narrowed or found
+        return narrowed
     return found
 
 
