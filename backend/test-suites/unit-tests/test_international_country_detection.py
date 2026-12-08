@@ -10,8 +10,8 @@ REFERENCES = [LocationReference(1, "Cape Town", "Western Cape")]
     [
         "London, United Kingdom",
         "Tokyo, Japan",
-        "Toronto, CA",
-        "New York, US",
+        "Toronto, CAN",
+        "New York, USA",
         "Sydney, AUS",
         "La Paz, Bolivia",
     ],
@@ -24,3 +24,7 @@ def test_international_country_names_and_codes_are_rejected(raw):
 def test_south_african_country_name_and_codes_are_not_foreign(raw):
     result = resolve_location(raw, REFERENCES)
     assert result.status != "rejected_international"
+
+
+def test_ambiguous_region_code_is_not_treated_as_a_country():
+    assert resolve_location("San Francisco, CA", REFERENCES).status == "unresolved"
