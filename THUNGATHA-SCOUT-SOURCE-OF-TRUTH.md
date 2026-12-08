@@ -17,8 +17,10 @@ Out of scope for the initial release: a public job-search frontend duplicating T
 
 - The supported vacancy catalogue is South Africa-wide. Vacancy eligibility is based on the vacancy's own verifiable work-location evidence, not the employer's headquarters, registered address or general company location.
 - A recognised South African populated place is sufficient; the source does not need to provide a province or country. Country-only and province-only values are insufficient.
-- Explicit remote vacancies, verified international locations, missing locations and ambiguous/unresolved locations are not admitted as normal vacancies. Preserve raw location evidence and the resolver outcome; never guess.
-- Resolve every supplied location independently. A verified South African populated place may qualify a multi-location vacancy, but all other supplied locations remain represented accurately.
+- Explicit remote vacancies are rejected, including remote roles labelled as South Africa-based. Verified international locations are rejected.
+- Country-only values (including `South Africa`, `ZA` and `ZAF`) and province-only values are rejected because they do not identify a populated place.
+- Missing, unknown or ambiguous locations are not accepted as eligible vacancies. Preserve the raw location evidence and mark the outcome unresolved/reviewable; never guess or auto-approve using fuzzy similarity alone.
+- Do not infer a vacancy's location from the employer's headquarters, registered address, company country or unrelated job-description text.
 - Apply the shared deterministic geographic gate after source-specific extraction/normalisation and before vacancy persistence across all ingestion paths. Admin filters and publication filters do not replace this gate.
 - Employer discovery and company registration remain broad across industries and sizes. Do not filter employer discovery by job title, industry or company size.
 - Only companies deliberately added by the administrator are registered. Adding a company is the complete inclusion decision; every registered source is included in extraction automatically. No employer/source approval, verification, permission or activation gate exists.
@@ -79,6 +81,23 @@ A recruiter portal may be considered later. Recruiter-submitted jobs require sep
 
 When decisions change, record date, reason, and impact; update affected documents. Inspect the live repository/tests before implementation. Historical Greenhouse-only notes and reports are evidence of prior experiments, not proof of current behavior.
 
+## Decision record — South African vacancy geography (8 December 2026)
+
+The user confirmed that Scout's vacancy catalogue is South Africa-wide, not Cape Town-only. This decision supersedes earlier Cape Town-only vacancy-geography statements.
+
+- A vacancy may qualify when its own work-location evidence resolves to a recognised South African populated place (town/city/locality). The employer does not need to provide the province or country.
+- Country-only values (`South Africa`, `ZA`, `ZAF`) and province-only values do not qualify.
+- Explicit remote vacancies are rejected, including remote roles that mention South Africa. Verified international locations are rejected.
+- Missing, unknown or ambiguous locations are not accepted as eligible vacancies; they remain unresolved/reviewable. Do not guess.
+- Do not infer vacancy location from employer headquarters, employer address, company country or incidental job-description text.
+- Use the GeoNames South Africa country extract (`ZA.zip`) as the initial local reference dataset. Import only relevant populated-place records and the alternative names needed for reliable matching into Scout's existing PostgreSQL database. Resolve locations locally; do not call GeoNames or another external geocoder for every extraction.
+- Preserve the employer-provided location and the evidence/outcome used by the resolver.
+- Apply one shared deterministic geographic eligibility gate to all vacancy-ingestion paths before eligible vacancy persistence. Fuzzy matching may suggest candidates for review but must not auto-approve an uncertain match.
+- Keep the six REC-09 implementation checkpoints intact. REC-09 remains planned; this decision does not authorize implementation, migration, production import or changes to existing vacancy rows.
+- This decision changes vacancy geography only. It does not independently expand or alter employer discovery, company registration or source onboarding rules.
+
+The earlier Cape Town-specific discovery decision remains historical employer-discovery context only; it must not be interpreted as a Cape Town restriction on vacancy eligibility.
+
 ## Decision record — ATS adapter expansion (8 November 2026)
 
 - Greenhouse has been exercised end to end from vacancy extraction through publication to Thungatha, as confirmed by the user. Retain it as the reference adapter and record the exact test evidence in its milestone when available.
@@ -92,7 +111,7 @@ When decisions change, record date, reason, and impact; update affected document
 
 The discovery strategy is clarified to address low unique-employer yield from ATS-only job extraction:
 
-- Keep broad Cape Town employer discovery active across industries and company sizes.
+- This historical employer-discovery decision concerned the geographic focus of employer discovery at that time; it does not limit the South Africa-wide vacancy catalogue established by the 8 December 2026 decision.
 - Add a separate ATS-footprint discovery channel to find candidate employer/board pairs for Greenhouse, Workday, Lever, Breezy HR and Ashby.
 - Treat ATS identifiers and third-party directories as leads. The employer's official website must support the claimed relationship before the source is configured.
 - Report unique employer coverage separately from boards found and vacancies extracted. Do not optimise for job count at the expense of employer diversity.
