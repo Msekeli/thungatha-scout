@@ -10,6 +10,9 @@ class Cursor:
     def fetchone(self):
         return None
 
+    def fetchall(self):
+        return [{"geoname_id": 1, "canonical_name": "Cape Town", "province_name": "Western Cape", "aliases": []}]
+
 
 class UnchangedConnection:
     def __init__(self):
