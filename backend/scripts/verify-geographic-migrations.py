@@ -29,8 +29,11 @@ def main() -> None:
                 )
                 writer.writeheader()
                 writer.writerow(
-                    {"geoname_id": 999999999, "alias_name": "Test Place Alias",
-                     "language_code": ""}
+                    {
+                        "geoname_id": 999999999,
+                        "alias_name": "Test Place Alias",
+                        "language_code": "",
+                    }
                 )
             assert import_aliases(db, aliases) == (1, 0)
             assert import_aliases(db, aliases) == (1, 0)
@@ -45,7 +48,9 @@ def main() -> None:
         ).fetchone()
         assert status_check and "excluded_location" in status_check["definition"]
         assert "0034" in applied, "Geographic alias identity migration was not applied"
-        print(f"Applied {len(applied)} migrations; REC-09 schema and alias upsert verified.")
+        print(
+            f"Applied {len(applied)} migrations; REC-09 schema and alias upsert verified."
+        )
 
 
 if __name__ == "__main__":
