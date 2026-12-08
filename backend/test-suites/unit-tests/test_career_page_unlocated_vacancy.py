@@ -17,7 +17,7 @@ from scout.vacancy_ingestion import career_page_vacancy_persistence as vacancies
         "",
     ],
 )
-def test_location_never_prevents_career_page_vacancy_persistence(monkeypatch, location):
+def test_career_page_passes_every_location_to_shared_persistence(monkeypatch, location):
     persisted = []
 
     class VacancyStore:
@@ -32,7 +32,7 @@ def test_location_never_prevents_career_page_vacancy_persistence(monkeypatch, lo
         def __init__(self, connection):
             pass
 
-        def finish(self, *args):
+        def finish(self, *args, **_kwargs):
             return {
                 "outcome": args[1],
                 "complete": args[5],
