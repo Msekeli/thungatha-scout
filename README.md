@@ -4,9 +4,19 @@ Thungatha Scout is an unattended employer-sourced vacancy ingestion and publishi
 
 ## Product workflow
 
-The administrator manually adds companies already chosen for inclusion and registers their official careers/ATS URLs. Adding a company is the complete inclusion decision; every registered source is immediately included in extraction batches. Scout then automatically retrieves, normalises, validates, deduplicates and publishes qualifying vacancies. Uncertain or incomplete records go to an exception-review queue; routine vacancy-by-vacancy approval is not required.
+The administrator manually adds companies already chosen for inclusion and registers their official careers/ATS URLs. Adding a company is the complete inclusion decision; every registered source is immediately included in extraction batches. Scout's extraction and post-extraction workflows have separate responsibilities. Recurring extraction currently runs from the existing manual button and inserts eligible new vacancies from registered sources. Post-extraction separately classifies the stored Scout vacancy population and applies mandatory AI cleaning to every eligible vacancy that requires cleaning. Publication remains governed by deterministic quality and geographic gates. Uncertain or incomplete records remain reviewable; routine vacancy-by-vacancy approval is not required.
 
 Greenhouse remains the proven reference adapter. South African careers-page crawling and platform investigation now determine adapter priorities. Vacancy export scope: South Africa only; employers remain visible even when they have no qualifying vacancies. Scout is a private admin/operations system, not a public job-search frontend.
+
+## Extraction and post-extraction boundaries
+
+- Onboarding and initial extraction are established workflows and are not being replaced by recurring extraction.
+- Recurring extraction uses saved source configuration, applies freshness and strict South African populated-place admission rules, and inserts new source/job identities only. It does not update existing vacancies or perform AI cleaning.
+- Post-extraction works against stored Scout vacancies, including an initial deterministic backfill and later incremental processing. It applies the same geographic rule to legacy records, classifies freshness/duplicates, and sends every eligible vacancy requiring cleaning through AI.
+- AI cleaning is cached by relevant normalized-content fingerprint and prompt/schema version. Unchanged successfully cleaned content is not sent again.
+- Extraction and cleaning outcomes are independent. A cleaning failure does not undo extraction.
+- The future recurring schedule is 06:00 and 18:00 Africa/Johannesburg, 12 hours apart. It remains inactive until hosting and explicit scheduler acceptance; it will call the same recurring-extraction workflow as the manual button. This schedule does not automatically define a post-extraction trigger.
+- Whether successful AI cleaning is a hard publication prerequisite remains unresolved; deterministic publication gates remain authoritative.
 
 ## Current architecture
 
