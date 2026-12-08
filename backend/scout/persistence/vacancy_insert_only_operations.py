@@ -37,7 +37,7 @@ class VacancyInsertOnlyOperations:
     ) -> InsertOnlyBatchResult:
         inserted = skipped = excluded = unknown = excluded_location = 0
         current_time = now or datetime.now(UTC)
-        references = load_location_references(self._connection)
+        references = None
         for vacancy in vacancies:
             effective_date = effective_vacancy_date(
                 vacancy.published_at, vacancy.source_updated_at
@@ -47,6 +47,8 @@ class VacancyInsertOnlyOperations:
             ):
                 excluded += 1
                 continue
+            if references is None:
+                references = load_location_references(self._connection)
             admission = evaluate_vacancy_location(vacancy.location_text, references)
             if not admission.admitted:
                 record_excluded_location(
