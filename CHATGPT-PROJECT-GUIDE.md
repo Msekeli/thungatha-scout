@@ -6,7 +6,7 @@ Use this document as the operating brief for ChatGPT conversations and implement
 
 Build Thungatha Scout as an unattended employer-sourced vacancy ingestion and publishing system. The administrator manually adds companies they have already researched and chosen to include. Adding a company is the complete inclusion decision; registered sources are immediately included in extraction. Scout should then run without routine vacancy-by-vacancy approval.
 
-V1 scope: Cape Town initial vacancy relevance; Greenhouse reference adapter; existing Lever and Teamtailor work preserved; next adapter sequence is Workable then Workday, followed by employer-specific SuccessFactors investigation; private admin UI; automated extraction, validation, deduplication, exception handling and publishing. Greenhouse is the reference flow already exercised through Thungatha publication. No public job-search frontend and no recruiter self-service.
+V1 vacancy scope: South Africa-wide under the recognised-populated-place rule; Greenhouse reference adapter; existing Lever and Teamtailor work preserved; next adapter sequence is Workable then Workday, followed by employer-specific SuccessFactors investigation; private admin UI; automated extraction, validation, deduplication, exception handling and publishing. Greenhouse is the reference flow already exercised through Thungatha publication. No public job-search frontend and no recruiter self-service.
 
 ## Current decisions — do not silently change
 
@@ -31,15 +31,16 @@ V1 scope: Cape Town initial vacancy relevance; Greenhouse reference adapter; exi
 1. Admin manually adds a company and supplies its official careers/ATS URL.
 2. Backend detects a configured registry adapter, inspects source metadata and returns a preview.
 3. The company and source are immediately included in extraction.
-4. Manual or scheduled workers retrieve vacancies.
-5. Deterministic code normalises, fingerprints, deduplicates and evaluates vacancies.
-6. Gate-passing vacancies publish automatically and idempotently to Thungatha.
-7. Hard failures are suppressed with a reason. Uncertain/incomplete cases enter an exception queue.
-8. Admin can inspect exceptions, correct permitted vacancy fields, retry extraction and delete a company.
+4. The existing manual trigger runs recurring extraction against registered sources; automated scheduling is deferred until after hosting and acceptance.
+5. Recurring extraction applies source-scoped identity, freshness and the strict South African populated-place gate, then inserts eligible new vacancies only. It does not update existing vacancies or perform AI cleaning.
+6. A separate post-extraction workflow classifies the stored Scout population, performs an initial deterministic backfill and then works incrementally.
+7. Every eligible vacancy requiring cleaning receives mandatory AI cleaning, unless a successful result exists for the same relevant content fingerprint and prompt/schema version. Original normalized source text remains separate from cleaned output.
+8. Deterministic publication gates remain authoritative. AI cannot approve or publish; whether successful cleaning is a hard publication prerequisite remains unresolved.
+9. Extraction and cleaning outcomes are independent. Cleanup-queue records remain in Scout for operator review; classification does not automatically delete them.
 
 An official ATS is provenance, not a guarantee of vacancy quality. A vacancy must have a meaningful title/description, credible South African location or explicit South Africa remote eligibility, usable application destination, stable identity, valid content and no unresolved high-confidence duplicate. Unknown location is not automatically Cape Town. Failed/partial extraction never expires jobs.
 
-AI may assist with extraction/classification but cannot invent evidence or bypass deterministic vacancy-quality and geographic rules. Deterministic code owns identity, URLs, deduplication, freshness, state transitions and publishing. Record the reason/evidence/rule version for every automated decision.
+General AI-assisted extraction and classification remain selective for difficult or ambiguous cases. The dedicated post-extraction cleaning workflow is different: AI cleaning is mandatory for every eligible vacancy that requires cleaning, subject to the successful fingerprint and prompt/schema-version cache. Deterministic code owns identity, URLs, geographic eligibility, freshness, deduplication, state transitions and publishing. AI cannot invent evidence or bypass deterministic gates. Record the reason/evidence/rule version for every automated decision.
 
 ## Data boundary
 
