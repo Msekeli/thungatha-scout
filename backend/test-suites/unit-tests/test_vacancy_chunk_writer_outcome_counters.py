@@ -2,6 +2,7 @@ import asyncio
 from contextlib import nullcontext
 from uuid import uuid4
 
+from scout.vacancy_ingestion import vacancy_chunk_persistence as persistence_module
 from scout.vacancy_ingestion import vacancy_chunk_writer as writer_module
 from scout.vacancy_ingestion import vacancy_chunk_writer_enrichment as enrichment_module
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
@@ -38,6 +39,8 @@ def test_writer_keeps_locations_and_counts_freshness_exclusions(monkeypatch):
     progress = []
 
     class Vacancies:
+        excluded_location = 0
+
         def __init__(self, _connection):
             pass
 
@@ -52,8 +55,8 @@ def test_writer_keeps_locations_and_counts_freshness_exclusions(monkeypatch):
         def update_progress(self, *_args):
             progress.append(_args)
 
-    monkeypatch.setattr(writer_module, "VacancyRepository", Vacancies)
-    monkeypatch.setattr(writer_module, "ExtractionRunRepository", Runs)
+    monkeypatch.setattr(persistence_module, "VacancyRepository", Vacancies)
+    monkeypatch.setattr(persistence_module, "ExtractionRunRepository", Runs)
     monkeypatch.setattr(
         writer_module, "is_vacancy_fresh", lambda published, *_: published != "old"
     )
