@@ -397,7 +397,7 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 - Filter relevant populated-place feature-class-P records without population thresholds. The current implementation includes PPL, PPLA, PPLA2, PPLA3, PPLC, PPLF, PPLL and PPLX.
 - Prepare alternate names offline from `alternateNamesV2`; retain English and language-neutral aliases while excluding entries marked colloquial or historical. Exact alias collisions remain ambiguous.
 - Import a compact, versioned reference dataset into Scout PostgreSQL. The importer is upsert-only and records source version and checksum. Measure the actual database footprint before any production import.
-- GeoNames data is available under CC BY 4.0; credit GeoNames with a link/reference and treat the data as provided without warranty. The bundled ISO country-name/code reference is generated from pycountry 24.6.1 data; its provenance and LGPL-2.1-only source license are recorded in the data file. Neither requires a new runtime dependency.
+- GeoNames data is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); credit [GeoNames](https://www.geonames.org/) with a link/reference and treat the data as provided without warranty. The bundled ISO country-name/code reference is generated from pycountry 24.6.1 data; its provenance and LGPL-2.1-only source license are recorded in the data file. Neither requires a new runtime dependency.
 - Do not add live geocoding calls or a new runtime dependency.
 
 **Resolution and admission flow**
@@ -433,7 +433,7 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 1. Obtain the exact GeoNames `ZA.zip` and `alternateNamesV2` source files in the execution environment; record their checksums, selected-row coverage and collision counts. The GeoNames CC BY 4.0 attribution requirement is documented.
 2. Import the filtered reference data into a disposable PostgreSQL database and measure actual table/index footprint. The migration sequence and alias upsert behavior are already verified on an empty PostgreSQL 16 database; no production import is authorized yet.
 3. Complete the full backend test run and record its exact result. The dedicated focused suite currently passes 44 tests.
-4. Produce a read-only existing-vacancy impact report using the approved reference dataset and production read-only access. Do not mutate or delete existing vacancies.
+4. Run `backend/scripts/report-geographic-vacancy-impact.py` after the approved reference dataset is loaded, using read-only database access. The report groups existing vacancies by current status and geography decision and includes geographic table/index sizes. It has not been run because production database access and imported reference data are not available here. Do not mutate or delete existing vacancies.
 5. Record the data checksum, storage measurement, full test evidence and impact report. REC-09 remains in progress until the user reviews and accepts it.
 
 ## Location search proximity policy (decision: 8 December 2026)
