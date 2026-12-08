@@ -85,6 +85,11 @@ def test_remote_only_location_remains_excluded():
     )
 
 
+def test_remote_working_phrases_are_excluded():
+    for raw in ("Work remotely in South Africa", "Remote anywhere in ZA"):
+        assert resolve_location(raw, REFERENCES).status == "excluded_remote"
+
+
 def test_exact_alias_resolves_with_alias_evidence():
     references = [LocationReference(5, "Gqeberha", "Eastern Cape", ("port elizabeth",))]
     result = resolve_location("Port Elizabeth", references)
