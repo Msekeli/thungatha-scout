@@ -3,6 +3,7 @@ from contextlib import nullcontext
 from types import SimpleNamespace
 from uuid import uuid4
 
+from scout.vacancy_ingestion import vacancy_chunk_persistence as persistence
 from scout.vacancy_ingestion import vacancy_chunk_writer as module
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
@@ -44,6 +45,7 @@ def test_retry_replay_skips_vacancies_already_committed(monkeypatch):
             writes.extend(item.external_job_id for item in items)
             return SimpleNamespace(
                 inserted=len(items),
+                excluded_location=0,
                 skipped_existing=0,
                 excluded_freshness=0,
                 unknown_dates=0,
@@ -56,8 +58,8 @@ def test_retry_replay_skips_vacancies_already_committed(monkeypatch):
         def update_progress(self, *_args):
             pass
 
-    monkeypatch.setattr(module, "VacancyRepository", Vacancies)
-    monkeypatch.setattr(module, "ExtractionRunRepository", Runs)
+    monkeypatch.setattr(persistence, "VacancyRepository", Vacancies)
+    monkeypatch.setattr(persistence, "ExtractionRunRepository", Runs)
     writer = module.VacancyChunkWriter(
         Connection,
         {"employer_id": uuid4(), "source_url": "https://example.com"},
