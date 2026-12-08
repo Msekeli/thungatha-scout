@@ -20,7 +20,7 @@ def build_report(connection) -> dict:
     matrix = {}
     for row in rows:
         decision = resolve_location(row["location_text"], references)
-        key = f'{row["status"]}:{decision.status}'
+        key = f"{row['status']}:{decision.status}"
         matrix[key] = matrix.get(key, 0) + row["vacancy_count"]
         locations.append(
             {
@@ -35,12 +35,14 @@ def build_report(connection) -> dict:
     sizes = connection.execute(
         """SELECT relname, pg_total_relation_size(oid) AS total_bytes
         FROM pg_class WHERE relname = ANY(%s) ORDER BY relname""",
-        ([
-            "geographic_locations",
-            "geographic_location_aliases",
-            "geographic_reference_imports",
-            "vacancy_location_exclusions",
-        ],),
+        (
+            [
+                "geographic_locations",
+                "geographic_location_aliases",
+                "geographic_reference_imports",
+                "vacancy_location_exclusions",
+            ],
+        ),
     ).fetchall()
     return {
         "generated_at": datetime.now(UTC).isoformat(),
@@ -54,7 +56,9 @@ def build_report(connection) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Read-only REC-09 vacancy impact report")
+    parser = argparse.ArgumentParser(
+        description="Read-only REC-09 vacancy impact report"
+    )
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     with get_database_connection() as connection:
