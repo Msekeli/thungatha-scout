@@ -10,7 +10,9 @@ REFERENCES = [
 ]
 
 
-@pytest.mark.parametrize("raw", ["Cape Town", "Cape Town, South Africa", "Stellenbosch"])
+@pytest.mark.parametrize(
+    "raw", ["Cape Town", "Cape Town, South Africa", "Stellenbosch"]
+)
 def test_resolves_exact_populated_place(raw):
     assert resolve_location(raw, REFERENCES).status == "resolved"
 
@@ -21,7 +23,10 @@ def test_country_and_province_only_are_unresolved():
 
 
 def test_remote_is_excluded_even_when_sa_is_mentioned():
-    assert resolve_location("Remote - South Africa", REFERENCES).status == "excluded_remote"
+    assert (
+        resolve_location("Remote - South Africa", REFERENCES).status
+        == "excluded_remote"
+    )
 
 
 def test_explicit_province_disambiguates_collision():
@@ -35,7 +40,10 @@ def test_ambiguous_name_requires_review():
 
 
 def test_international_location_is_rejected():
-    assert resolve_location("London, United Kingdom", REFERENCES).status == "rejected_international"
+    assert (
+        resolve_location("London, United Kingdom", REFERENCES).status
+        == "rejected_international"
+    )
 
 
 def test_missing_location_is_unresolved():
