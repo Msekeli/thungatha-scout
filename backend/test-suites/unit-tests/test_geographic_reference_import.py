@@ -78,6 +78,7 @@ def test_alias_import_is_idempotent_for_neutral_language_names(tmp_path):
     assert import_aliases(connection, path) == (2, 0)
     assert len(connection.calls) == 2
     query, first = connection.calls[0]
-    assert "ON CONFLICT DO UPDATE" in query
+    assert "ON CONFLICT (" in query
+    assert "COALESCE(language_code, '')" in query
     assert "auto_resolvable=TRUE" in query
     assert first == (1, "Port Elizabeth", "port elizabeth", None)
