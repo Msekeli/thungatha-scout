@@ -3,8 +3,11 @@ from dataclasses import dataclass
 from typing import Literal
 
 from scout.geography.location_resolution_rules import (
-    contains_remote, explicit_provinces, has_foreign_country,
-    match_place, normalize_location,
+    contains_remote,
+    explicit_provinces,
+    has_foreign_country,
+    match_place,
+    normalize_location,
 )
 
 ResolutionStatus = Literal[
@@ -37,16 +40,22 @@ class LocationDecision:
     components: tuple[LocationComponent, ...] = ()
 
 
-def resolve_location(raw_text: str | None, references: list[LocationReference]) -> LocationDecision:
+def resolve_location(
+    raw_text: str | None, references: list[LocationReference]
+) -> LocationDecision:
     if not raw_text or not raw_text.strip():
         return _decision(raw_text, "unresolved", "missing_location")
     parts = [p.strip() for p in re.split(r"[|;\n]+", raw_text) if p.strip()]
     components = tuple(_resolve_part(p, references) for p in parts)
-    resolved = {i for part in components if part.status == "resolved" for i in part.geoname_ids}
+    resolved = {
+        i for part in components if part.status == "resolved" for i in part.geoname_ids
+    }
     ambiguous = any(part.status == "ambiguous" for part in components)
     status = _overall_status(components, resolved, ambiguous)
     reasons = tuple(dict.fromkeys(r for part in components for r in part.evidence))
-    return LocationDecision(raw_text, status, tuple(sorted(resolved)), reasons, components)
+    return LocationDecision(
+        raw_text, status, tuple(sorted(resolved)), reasons, components
+    )
 
 
 def _overall_status(components, resolved, ambiguous) -> ResolutionStatus:
@@ -64,8 +73,12 @@ def _overall_status(components, resolved, ambiguous) -> ResolutionStatus:
 def _resolve_part(part: str, references: list[LocationReference]) -> LocationComponent:
     if contains_remote(part):
         return LocationComponent(part, "excluded_remote", (), ("explicit_remote",))
-    if normalize_location(part) in {"south africa", "za", "zaf"} | explicit_provinces(part):
-        return LocationComponent(part, "unresolved", (), ("insufficient_location_detail",))
+    if normalize_location(part) in {"south africa", "za", "zaf"} | explicit_provinces(
+        part
+    ):
+        return LocationComponent(
+            part, "unresolved", (), ("insufficient_location_detail",)
+        )
     found = match_place(part, references)
     ids = tuple(sorted({item.geoname_id for item, _ in found}))
     if len(ids) > 1:
@@ -74,7 +87,9 @@ def _resolve_part(part: str, references: list[LocationReference]) -> LocationCom
         method = found[0][1]
         return LocationComponent(part, "resolved", ids, (method,))
     if has_foreign_country([part]):
-        return LocationComponent(part, "rejected_international", (), ("foreign_country",))
+        return LocationComponent(
+            part, "rejected_international", (), ("foreign_country",)
+        )
     return LocationComponent(part, "unresolved", (), ("no_exact_reference_match",))
 
 

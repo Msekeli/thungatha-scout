@@ -22,7 +22,11 @@ def match_place(part: str, references: list["LocationReference"]) -> list:
             found.append((item, method))
     provinces = explicit_provinces(part)
     if provinces:
-        found = [(item, method) for item, method in found if normalize_location(item.province_name) in provinces]
+        found = [
+            (item, method)
+            for item, method in found
+            if normalize_location(item.province_name) in provinces
+        ]
     return found
 
 
@@ -33,8 +37,17 @@ def _contains(text: str, name: str) -> bool:
 
 def explicit_provinces(part: str) -> set[str]:
     text = normalize_location(part)
-    names = ("western cape", "gauteng", "eastern cape", "northern cape",
-             "kwazulu natal", "free state", "north west", "limpopo", "mpumalanga")
+    names = (
+        "western cape",
+        "gauteng",
+        "eastern cape",
+        "northern cape",
+        "kwazulu natal",
+        "free state",
+        "north west",
+        "limpopo",
+        "mpumalanga",
+    )
     return {name for name in names if re.search(rf"(^| ){name}( |$)", text)}
 
 
@@ -43,7 +56,22 @@ def contains_remote(value: str) -> bool:
 
 
 def has_foreign_country(parts: list[str]) -> bool:
-    countries = {"united kingdom", "uk", "usa", "united states", "canada",
-                 "australia", "new zealand", "india", "ireland", "germany",
-                 "france", "netherlands", "singapore", "kenya", "nigeria", "zimbabwe"}
+    countries = {
+        "united kingdom",
+        "uk",
+        "usa",
+        "united states",
+        "canada",
+        "australia",
+        "new zealand",
+        "india",
+        "ireland",
+        "germany",
+        "france",
+        "netherlands",
+        "singapore",
+        "kenya",
+        "nigeria",
+        "zimbabwe",
+    }
     return any(normalize_location(p).endswith(c) for p in parts for c in countries)
