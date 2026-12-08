@@ -12,6 +12,9 @@ class Cursor:
     def fetchone(self):
         return self.row
 
+    def fetchall(self):
+        return [{"geoname_id": 1, "canonical_name": "Cape Town", "province_name": "Western Cape"}]
+
 
 class Connection:
     def __init__(self, returned_rows):
@@ -20,7 +23,8 @@ class Connection:
 
     def execute(self, query, parameters=None):
         self.calls.append((query, parameters))
-        return Cursor(next(self.returned_rows))
+        row = None if query.lstrip().startswith("SELECT") else next(self.returned_rows)
+        return Cursor(row)
 
 
 def vacancy(title="Engineer", published_at=None, source_updated_at=None):
@@ -44,10 +48,12 @@ def test_insert_only_persistence_reports_insert_and_source_url():
     result = VacancyRepository(connection).insert_new_batch(
         uuid4(), uuid4(), source_url, [vacancy()], now=datetime.now(UTC)
     )
-    query, parameters = connection.calls[0]
+    query, parameters = connection.calls[1]
     assert result.inserted == 1
     assert result.skipped_existing == result.excluded_freshness == 0
     assert result.unknown_dates == 1
+    assert result.excluded_location == 0
+    assert parameters["vacancy_status"] == "active"
     assert "%(source_url)s" in query
     assert parameters["source_url"] == source_url
     assert "ON CONFLICT (source_id, external_job_id) DO NOTHING" in query
@@ -59,7 +65,7 @@ def test_existing_identity_is_counted_without_follow_up_mutation():
     result = VacancyRepository(connection).insert_new_batch(
         uuid4(), uuid4(), "https://jobs.example/careers", [vacancy("Changed title")]
     )
-    query, _ = connection.calls[0]
+    query, _ = connection.calls[1]
     assert result.inserted == 0
     assert result.skipped_existing == 1
     assert result.excluded_freshness == result.unknown_dates == 0
@@ -79,4 +85,4 @@ def test_stale_vacancy_is_rejected_before_database_write():
     )
     assert result.excluded_freshness == 1
     assert result.inserted == result.skipped_existing == result.unknown_dates == 0
-    assert connection.calls == []
+    assert len(connection.calls) == 0
