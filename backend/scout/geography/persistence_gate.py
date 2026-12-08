@@ -91,3 +91,11 @@ def record_excluded_location(connection, source_id, external_job_id, admission):
             ),
         ),
     )
+
+
+def clear_excluded_location(connection, source_id, external_job_id):
+    connection.execute(
+        """DELETE FROM vacancy_location_exclusions
+        WHERE source_id = %s AND external_job_id = %s""",
+        (source_id, external_job_id),
+    )
