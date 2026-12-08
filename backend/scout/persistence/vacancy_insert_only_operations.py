@@ -49,6 +49,9 @@ class VacancyInsertOnlyOperations:
                 continue
             admission = evaluate_vacancy_location(vacancy.location_text, references)
             if not admission.admitted:
+                record_excluded_location(
+                    self._connection, source_id, vacancy.external_job_id, admission
+                )
                 excluded_location += 1
                 continue
             raw = json.dumps(vacancy.raw_payload, sort_keys=True, separators=(",", ":"))
