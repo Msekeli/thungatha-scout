@@ -65,7 +65,7 @@ Use the repository-root `AGENTS.md` plus `.github/copilot-instructions.md`. Copi
 - Keep AI behind a small provider interface so Gemini and Groq can be substituted.
 - Use deterministic logic for URLs, deduplication, timestamps, state transitions and publication eligibility.
 - AI may suggest a company classification or extract candidate fields, but must retain evidence and confidence/uncertainty.
-- AI cannot bypass deterministic vacancy-quality or geographic publication rules.
+- AI cannot bypass deterministic vacancy-quality or geographic publication rules. General AI-assisted extraction/classification remains selective; the dedicated post-extraction cleaning workflow requires AI cleaning for every eligible vacancy that needs cleaning, subject to the successful content-fingerprint and prompt/schema-version cache. AI cleaning is not publication approval.
 - Avoid sending secrets or unnecessary personal data to external AI providers.
 - Handle quota exhaustion, timeouts and malformed responses without corrupting existing data.
 
