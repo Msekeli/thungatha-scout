@@ -4,7 +4,6 @@ from uuid import uuid4
 
 from scout.vacancy_ingestion import vacancy_chunk_persistence as persistence_module
 from scout.vacancy_ingestion import vacancy_chunk_writer as writer_module
-from scout.vacancy_ingestion import vacancy_chunk_writer_enrichment as enrichment_module
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 
@@ -60,9 +59,6 @@ def test_writer_keeps_locations_and_counts_freshness_exclusions(monkeypatch):
     monkeypatch.setattr(
         persistence_module, "is_vacancy_fresh", lambda published, *_: published != "old"
     )
-    monkeypatch.setattr(
-        enrichment_module, "enrich_vacancies", lambda _factory, items: items
-    )
     writer = writer_module.VacancyChunkWriter(
         Connection,
         {"employer_id": uuid4(), "source_url": "https://example.com"},
@@ -80,7 +76,6 @@ def test_writer_keeps_locations_and_counts_freshness_exclusions(monkeypatch):
                 vacancy("missing", None),
             ]
         )
-        await writer.finish()
 
     asyncio.run(run())
     assert writer.received == 4
