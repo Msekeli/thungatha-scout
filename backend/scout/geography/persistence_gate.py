@@ -45,3 +45,22 @@ def location_persistence_values(admission: VacancyLocationAdmission) -> dict:
         "location_resolution_evidence": Jsonb({"reasons": decision.evidence}),
         "vacancy_status": "active" if decision.status == "resolved" else "needs_review",
     }
+
+
+def record_excluded_location(
+    connection, source_id, external_job_id: str, admission: VacancyLocationAdmission
+) -> None:
+    decision = admission.decision
+    connection.execute(
+        """INSERT INTO vacancy_location_exclusions
+        (source_id, external_job_id, location_text, resolution_status, evidence)
+        VALUES (%s, %s, %s, %s, %s)
+        ON CONFLICT (source_id, external_job_id) DO UPDATE SET
+        location_text = EXCLUDED.location_text,
+        resolution_status = EXCLUDED.resolution_status,
+        evidence = EXCLUDED.evidence, last_seen_at = NOW()""",
+        (
+            source_id, external_job_id, decision.raw_text, decision.status,
+            Jsonb({"reasons": decision.evidence}),
+        ),
+    )
