@@ -35,7 +35,7 @@ def test_explicit_province_disambiguates_collision():
     assert result.geoname_ids == (3,)
 
 
-def test_ambiguous_name_requires_review():
+def test_name_collision_remains_ambiguous_without_province():
     assert resolve_location("Brooklyn", REFERENCES).status == "ambiguous"
 
 
@@ -85,9 +85,9 @@ def test_remote_only_location_remains_excluded():
     )
 
 
-def test_approved_alias_resolves_with_alias_evidence():
+def test_exact_alias_resolves_with_alias_evidence():
     references = [LocationReference(5, "Gqeberha", "Eastern Cape", ("port elizabeth",))]
     result = resolve_location("Port Elizabeth", references)
     assert result.status == "resolved"
     assert result.geoname_ids == (5,)
-    assert result.evidence == ("approved_alias",)
+    assert result.evidence == ("exact_alias",)
