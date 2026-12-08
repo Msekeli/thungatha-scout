@@ -1,9 +1,17 @@
 import re
+import unicodedata
+from typing import TYPE_CHECKING
 
-from scout.geography.location_resolution import LocationReference, normalize_location
+if TYPE_CHECKING:
+    from scout.geography.location_resolution import LocationReference
 
 
-def match_place(part: str, references: list[LocationReference]) -> list[LocationReference]:
+def normalize_location(value: str) -> str:
+    folded = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", " ", folded.casefold()).strip()
+
+
+def match_place(part: str, references: list["LocationReference"]) -> list:
     text = normalize_location(part)
     found = [
         item for item in references
