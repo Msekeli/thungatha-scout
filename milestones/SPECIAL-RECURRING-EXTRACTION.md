@@ -473,7 +473,6 @@ The checkpoints below make the dependency order explicit. Complete and verify ea
 - A location-resolution failure must not be disguised as a successful eligible vacancy. Define how rejected and unresolved counts are surfaced in extraction diagnostics before C04 is considered complete.
 - The existing database population is read-only throughout REC-09. C06 is an impact report, not a cleanup operation.
 
-
 ## Operating schedule and hosting boundary
 
 The current recurring-extraction workflow is manually initiated by the existing admin button. Automated scheduling is deferred until the application is hosted and a scheduler/worker has been implemented, tested and explicitly accepted.

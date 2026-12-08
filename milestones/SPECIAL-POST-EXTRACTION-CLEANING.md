@@ -241,7 +241,6 @@ Recurring extraction remains responsible only for retrieving and inserting eligi
 
 Post-extraction applies a separate 35-day cleanup classification to the existing Scout vacancy population, including vacancies created before the current extraction and vacancies not returned by it. The cleanup category does not itself mutate lifecycle status or delete records. Post-extraction performs an initial deterministic backfill, then incremental deterministic classification and AI selection. AI cleaning is mandatory only for eligible new/changed content that lacks a successful result for the current content fingerprint and prompt/schema version. Unchanged successfully cleaned vacancies are skipped, regardless of how many extraction runs occur. Queue classification and user-initiated deletion must not be folded into recurring extraction.
 
-
 ## Publication and scheduling boundaries
 
 AI cleaning is not publication approval. Only the existing deterministic publication policy can authorize a record to reach Thungatha; AI cannot bypass or satisfy that gate by itself. Whether successful AI cleaning is a mandatory precondition for publication remains an explicit unresolved policy decision in CLEAN-01. Do not publish raw Scout operational data or assume that a cleaning failure may be bypassed.

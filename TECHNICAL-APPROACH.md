@@ -164,7 +164,6 @@ Deterministic publication gate (separate)
 Thungatha
 ```
 
-
 ## 7. Versioning and lifecycle
 
 - Match source-level vacancies by `(source_id, external_job_id)`.

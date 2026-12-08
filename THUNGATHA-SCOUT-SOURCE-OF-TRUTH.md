@@ -582,7 +582,6 @@ The existing vacancy population must not be bulk-deleted or rewritten under this
 
 Implementation is tracked in `milestones/SPECIAL-RECURRING-EXTRACTION.md`, checkpoint REC-09. This decision does not change company/source registration or source-discovery behavior.
 
-
 ## Decision record — recurring extraction and post-extraction workflow boundaries (8 December 2026)
 
 This decision aligns the existing recurring-extraction and post-extraction-cleaning milestones. It does not change employer onboarding or the existing onboarding/initial-extraction workflow.
