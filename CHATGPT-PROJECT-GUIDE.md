@@ -10,11 +10,11 @@ V1 vacancy scope: South Africa-wide under the recognised-populated-place rule; G
 
 ## Current decisions — do not silently change
 
-- Frontend: React + TypeScript + Vite + Tailwind CSS v3. Hosting is deferred pending local verification.
-- Backend: FastAPI (Python) HTTP API plus separately executable scheduled/background processing. Keep provider-portable; hosting provider remains undecided.
+- Frontend: React + TypeScript + Vite + Tailwind CSS v3; Vercel is the selected first frontend host.
+- Backend: FastAPI (Python) HTTP API plus separately executable scheduled/background processing. Heroku is the selected initial backend host; keep core application services provider-portable.
 - Frontend styling: Tailwind CSS v3 for layout and responsive structure; global CSS design tokens and semantic component classes in `frontend/src/styles/` own colours, surfaces, borders, shadows and status treatments. Avoid hardcoded visual palette utilities inside components.
 - Admin authentication: Supabase Auth, restricted to the one configured administrator email. Public sign-up/registration is disabled. Backend independently validates JWTs and checks the email allowlist for every protected operation; store the allowlisted email server-side. Browser uses only the Supabase URL and publishable/anon key.
-- Hosting: deliberately undecided until the application is implemented and verified locally. Keep FastAPI and scheduled/background processing provider-portable; choose hosting after measuring actual runtime, scraping dependencies, scheduling, reliability and cost. Do not add provider-specific infrastructure or paid resources before that decision.
+- Initial hosting: Vercel for the frontend and Heroku for the FastAPI backend. The first deployed workflow remains manually operated; automated scheduling is deferred until after hosting and explicit scheduler acceptance. Do not provision additional paid resources or change hosting without cost review and approval.
 - Scout operational database: a dedicated Supabase PostgreSQL project.
 - Thungatha destination: the existing Thungatha Supabase PostgreSQL project.
 - Do not use MongoDB or Azure Table Storage in the current v1 architecture.
@@ -38,7 +38,7 @@ V1 vacancy scope: South Africa-wide under the recognised-populated-place rule; G
 8. Deterministic publication gates remain authoritative. AI cannot approve or publish; whether successful cleaning is a hard publication prerequisite remains unresolved.
 9. Extraction and cleaning outcomes are independent. Cleanup-queue records remain in Scout for operator review; classification does not automatically delete them.
 
-An official ATS is provenance, not a guarantee of vacancy quality. A vacancy must have a meaningful title/description, credible South African location or explicit South Africa remote eligibility, usable application destination, stable identity, valid content and no unresolved high-confidence duplicate. Unknown location is not automatically Cape Town. Failed/partial extraction never expires jobs.
+An official ATS is provenance, not a guarantee of vacancy quality. A vacancy must have a meaningful title/description, employer identity, a recognised South African populated-place work location, usable application destination, stable identity, valid content and no unresolved high-confidence duplicate. Explicit remote vacancies, country-only/province-only labels, verified international locations and missing/ambiguous locations are not eligible. Failed/partial extraction never expires jobs.
 
 General AI-assisted extraction and classification remain selective for difficult or ambiguous cases. The dedicated post-extraction cleaning workflow is different: AI cleaning is mandatory for every eligible vacancy that requires cleaning, subject to the successful fingerprint and prompt/schema-version cache. Deterministic code owns identity, URLs, geographic eligibility, freshness, deduplication, state transitions and publishing. AI cannot invent evidence or bypass deterministic gates. Record the reason/evidence/rule version for every automated decision.
 
