@@ -13,6 +13,7 @@ REFERENCES = [LocationReference(1, "Cape Town", "Western Cape")]
         "Toronto, CA",
         "New York, US",
         "Sydney, AUS",
+        "La Paz, Bolivia",
     ],
 )
 def test_international_country_names_and_codes_are_rejected(raw):
