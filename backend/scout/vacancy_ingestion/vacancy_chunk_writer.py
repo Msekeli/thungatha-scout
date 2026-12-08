@@ -25,7 +25,7 @@ class VacancyChunkWriter:
         self.seen_ids: set[str] = set()
         self.received = self.inserted = self.updated = self.duplicates = 0
         self.unchanged = self.excluded_freshness = 0
-        self.skipped_existing = self.unknown_dates = 0
+        self.skipped_existing = self.unknown_dates = self.excluded_location = 0
         self.quality = VacancyExtractionQualityDiagnostics()
 
     async def write(self, vacancies: list[NormalizedVacancy]) -> None:
@@ -52,6 +52,7 @@ class VacancyChunkWriter:
                 "inserted": self.inserted,
                 "skipped_existing": self.skipped_existing,
                 "freshness_excluded": self.excluded_freshness,
+                "location_excluded": self.excluded_location,
                 "unknown_date_inserts": self.unknown_dates,
                 "duplicate_or_invalid_ids": self.duplicates,
             },
