@@ -29,7 +29,7 @@ def import_reference(path: Path, version: str, aliases_path: Path | None = None)
         )
         _record_import(
             connection,
-            "reviewed-location-classification-csv",
+            "geonames-populated-places-csv",
             version,
             digest,
             accepted,
@@ -40,7 +40,7 @@ def import_reference(path: Path, version: str, aliases_path: Path | None = None)
             alias_digest = hashlib.sha256(aliases_path.read_bytes()).hexdigest()
             _record_import(
                 connection,
-                "reviewed-location-aliases-csv",
+                "geonames-aliases-csv",
                 version,
                 alias_digest,
                 *aliases,
