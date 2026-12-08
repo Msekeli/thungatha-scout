@@ -45,11 +45,22 @@ def test_conflicting_province_does_not_resolve_place():
     assert result.geoname_ids == ()
 
 
-def test_international_location_is_rejected():
-    assert (
-        resolve_location("London, United Kingdom", REFERENCES).status
-        == "rejected_international"
-    )
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "London, United Kingdom",
+        "Tokyo, Japan",
+        "Toronto, CA",
+        "New York, US",
+        "Sydney, AUS",
+    ],
+)
+def test_international_location_is_rejected(raw):
+    assert resolve_location(raw, REFERENCES).status == "rejected_international"
+
+
+def test_south_african_country_code_is_not_foreign():
+    assert resolve_location("ZA", REFERENCES).status == "unresolved"
 
 
 def test_missing_location_is_unresolved():
