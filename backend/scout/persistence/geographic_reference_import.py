@@ -17,11 +17,7 @@ def normalized(value: str) -> str:
 def approved_rows(path: Path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         for row in csv.DictReader(source):
-            if (
-                row.get("review_status") == "approved"
-                and row.get("category") == "populated_place"
-                and row.get("feature_code") in FEATURE_CODES
-            ):
+            if row.get("feature_code") in FEATURE_CODES:
                 yield row
 
 
