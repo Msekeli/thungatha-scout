@@ -9,6 +9,7 @@ from scout.persistence.geographic_alias_import import alias_rows, import_aliases
 
 def test_normalized_name_is_stable():
     assert normalized("  Cape-Town, South Africa ") == "cape town south africa"
+    assert normalized("Côte d’Ivoire") == "cote d ivoire"
 
 
 def test_import_yields_supported_populated_places_without_review(tmp_path):
