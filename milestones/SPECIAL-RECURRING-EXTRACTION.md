@@ -67,6 +67,22 @@ Prefer existing tested functions over new implementations. If an existing functi
 
 Known configured ATS sources should not be crawled or platform-detected again on every recurring run. A source-specific retrieval failure must be reported as a failure/partial result, not disguised as a successful empty extraction.
 
+## Handoff to post-extraction
+
+Recurring extraction ends when its own retrieval, admission, persistence and run-reporting work is complete. It does not invoke AI cleaning or take ownership of the stored-vacancy cleanup queue.
+
+Its persisted output is the input population for the separate post-extraction workflow:
+
+- Newly inserted vacancy rows are available for deterministic post-extraction classification.
+- Existing source/job identities are skipped without updating their stored content. This milestone therefore does not capture changed content for an existing identity.
+- The post-extraction workflow may also process previously stored vacancies through its one-time backfill and later incremental sweeps.
+- A post-extraction failure does not alter the extraction run outcome or remove successfully persisted vacancies.
+- Post-extraction must not infer that an existing vacancy disappeared because it was not returned by the current extraction response.
+
+Changed-content cleaning is supported only when changed normalized content has been persisted through a separately authorized path. Do not silently add update/version behavior to recurring extraction to make that possible.
+
+The exact automatic trigger/orchestration between recurring extraction and post-extraction is not implemented or approved by this milestone. Keep the workflows separate; do not imply that the recurring scheduler also schedules cleaning.
+
 ## Freshness admission policy
 
 - A vacancy dated exactly 35 days before the extraction reference time is eligible.
@@ -89,6 +105,19 @@ Decision examples (35-day window):
 - This is an admission rule for vacancies returned by the current extraction only. It is not a retention, cleanup or deletion rule for records already stored in Scout.
 - Existing vacancies are not re-admitted or rejected by this check when an extraction encounters the same identity; recurring extraction skips the existing identity without changing it.
 - Post-extraction applies its own 35-day cleanup classification to the stored vacancy population, including records created before the current extraction and records not returned by the current source response. That classification is a cleanup-queue decision, not an extraction action.
+
+### Geographic admission
+
+All new vacancies must pass the strict geographic resolver decision dated 5 December 2026 before persistence:
+
+- A unique recognised South African populated-place match qualifies, even if the source provides only the town/city name.
+- Country-only and province-only values do not qualify.
+- Explicit remote vacancies are excluded, including roles that mention South Africa.
+- Verified international, missing, unknown and ambiguous locations are not admitted. Preserve the raw location and resolution evidence; do not guess.
+- Resolve multi-location entries independently. A verified South African populated place may qualify the vacancy while all other supplied locations remain represented accurately.
+- Use the shared backend resolver and reference data. Do not implement adapter-specific interpretations of South African eligibility.
+
+This pre-persistence gate applies to new recurring-extraction records. The post-extraction milestone may apply the same rule to legacy vacancies already stored before the shared gate was enforced; it must not introduce a broader geographic rule.
 
 ## Identity, duplicates and existing vacancies
 
@@ -443,3 +472,12 @@ The checkpoints below make the dependency order explicit. Complete and verify ea
 - Do not edit applied migrations. Add a new numbered migration only after C01/C02 establish the schema and measured storage impact.
 - A location-resolution failure must not be disguised as a successful eligible vacancy. Define how rejected and unresolved counts are surfaced in extraction diagnostics before C04 is considered complete.
 - The existing database population is read-only throughout REC-09. C06 is an impact report, not a cleanup operation.
+
+
+## Operating schedule and hosting boundary
+
+The current recurring-extraction workflow is manually initiated by the existing admin button. Automated scheduling is deferred until the application is hosted and a scheduler/worker has been implemented, tested and explicitly accepted.
+
+The approved target is two starts per day, 12 hours apart: 06:00 and 18:00 in `Africa/Johannesburg`. Each run has a maximum duration of one hour, is protected against overlap and exits as soon as its work is complete. The future scheduler must invoke the same recurring-extraction workflow as the manual button. This milestone does not activate scheduling or define an automatic post-extraction trigger.
+
+Onboarding and initial extraction remain unchanged and out of scope.
