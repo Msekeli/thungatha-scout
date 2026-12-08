@@ -35,11 +35,15 @@ ON CONFLICT (source_id, external_job_id) DO UPDATE SET
 WHERE ROW(
     vacancies.title, vacancies.description, vacancies.location_text,
     vacancies.department, vacancies.office, vacancies.application_url,
-    vacancies.published_at, vacancies.source_updated_at
+    vacancies.published_at, vacancies.source_updated_at, vacancies.status,
+    vacancies.location_resolution_status, vacancies.resolved_geoname_ids,
+    vacancies.location_resolution_evidence
 ) IS DISTINCT FROM ROW(
     EXCLUDED.title, EXCLUDED.description, {LOCATION_UPSERT_SQL},
     EXCLUDED.department, EXCLUDED.office, EXCLUDED.application_url,
-    EXCLUDED.published_at, EXCLUDED.source_updated_at
+    EXCLUDED.published_at, EXCLUDED.source_updated_at, EXCLUDED.status,
+    EXCLUDED.location_resolution_status, EXCLUDED.resolved_geoname_ids,
+    EXCLUDED.location_resolution_evidence
 )
 RETURNING (xmax = 0) AS inserted
 """
