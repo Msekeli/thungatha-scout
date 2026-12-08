@@ -76,7 +76,9 @@ def test_existing_identity_is_counted_without_follow_up_mutation():
     assert result.skipped_existing == 1
     assert result.excluded_freshness == result.unknown_dates == 0
     assert "UPDATE vacancies" not in query
-    assert len(connection.calls) == 1
+    assert len(connection.calls) == 2
+    assert connection.calls[0][0].lstrip().startswith("SELECT")
+    assert connection.calls[1][0].lstrip().startswith("INSERT INTO vacancies")
 
 
 def test_stale_vacancy_is_rejected_before_database_write():
