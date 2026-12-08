@@ -114,3 +114,14 @@ A name is not better merely because it is longer. It is better when it is accura
 - Test that failed extraction cannot mark a vacancy closed and records failing publication gates cannot be published.
 - Record commands actually run and observed results in the relevant checkpoint.
 - A passing unit suite alone does not prove source permission, live integration, security or user acceptance.
+
+
+## Location search proximity policy (decision: 8 December 2026)
+
+- Vacancy eligibility and location search are separate concerns. The South African populated-place gate determines whether a vacancy may be ingested; proximity search only determines which already-eligible vacancies are returned for a location query.
+- A location search uses the selected recognised place as its centre and a configurable proximity radius. The agreed default radius is **100 kilometres**.
+- The 100 km radius is a search default, not a hardcoded eligibility rule. Keep it configurable so the product can change the default or allow a narrower/wider selection without changing ingestion rules.
+- Include vacancies whose resolved place coordinates fall within the selected centre's radius. Do not include a separate place merely because it is commonly associated with the same metro or region.
+- Preserve and display each vacancy's actual resolved place. A vacancy in Stellenbosch or Durbanville must not be relabelled as Cape Town; where included by distance, it remains identified by its own location.
+- Use the locally stored geographic coordinates from the South African reference data. Do not add per-search or per-vacancy calls to the GeoNames service.
+- This search policy does not relax the location eligibility rules, infer missing locations, or change the shared pre-persistence gate.
