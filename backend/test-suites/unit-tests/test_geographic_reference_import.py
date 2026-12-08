@@ -1,6 +1,7 @@
 import csv
 
 from scout.persistence.geographic_reference_import import approved_rows, normalized
+from scout.persistence.geographic_alias_import import approved_alias_rows
 
 
 def test_normalized_name_is_stable():
@@ -24,8 +25,6 @@ def test_import_only_yields_reviewed_populated_places(tmp_path):
 
 
 def test_alias_import_requires_approval_and_auto_resolve_is_explicit(tmp_path):
-    from scout.persistence.geographic_reference_import import approved_alias_rows
-
     path = tmp_path / "aliases.csv"
     fields = [
         "geoname_id",
