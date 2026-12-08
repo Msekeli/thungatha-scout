@@ -26,7 +26,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
         vacancies: list[NormalizedVacancy],
         now: datetime | None = None,
     ) -> tuple[int, int]:
-        inserted = updated = 0
+        inserted = updated = excluded_location = 0
         current_time = now or datetime.now(UTC)
         references = None
         for vacancy in vacancies:
@@ -43,6 +43,7 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
                 record_excluded_location(
                     self._connection, source_id, vacancy.external_job_id, admission
                 )
+                excluded_location += 1
                 continue
                 
             raw = json.dumps(vacancy.raw_payload, sort_keys=True, separators=(",", ":"))
@@ -75,4 +76,5 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
                 inserted += 1
             else:
                 updated += 1
+        self.excluded_location = excluded_location
         return inserted, updated
