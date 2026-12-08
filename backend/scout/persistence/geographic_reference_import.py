@@ -14,7 +14,7 @@ def normalized(value: str) -> str:
     return NORMALIZE.sub(" ", value.casefold()).strip()
 
 
-def approved_rows(path: Path):
+def eligible_populated_place_rows(path: Path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         for row in csv.DictReader(source):
             if row.get("feature_code") in FEATURE_CODES:
@@ -24,7 +24,7 @@ def approved_rows(path: Path):
 def import_reference(path: Path, version: str, aliases_path: Path | None = None):
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     with get_database_connection() as connection, connection.transaction():
-        accepted, rejected = _import_locations(connection, approved_rows(path), version)
+        accepted, rejected = _import_locations(connection, eligible_populated_place_rows(path), version)
         _record_import(
             connection,
             "reviewed-location-classification-csv",
