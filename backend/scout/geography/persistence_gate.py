@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from psycopg.types.json import Jsonb
+
 from scout.geography.location_exclusion_operations import (
     clear_excluded_location,
     record_excluded_location,
