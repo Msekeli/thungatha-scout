@@ -44,7 +44,6 @@ class VacancyIngestionOperations(VacancyRetentionOperations, DescriptionOperatio
                     self._connection, source_id, vacancy.external_job_id, admission
                 )
                 excluded_location += 1
-                continue
 
             raw = json.dumps(vacancy.raw_payload, sort_keys=True, separators=(",", ":"))
             fingerprint = hashlib.sha256(raw.encode()).hexdigest()
