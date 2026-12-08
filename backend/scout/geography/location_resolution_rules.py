@@ -2,6 +2,8 @@ import re
 import unicodedata
 from typing import TYPE_CHECKING
 
+import pycountry
+
 if TYPE_CHECKING:
     from scout.geography.location_resolution import LocationReference
 
@@ -56,22 +58,26 @@ def contains_remote(value: str) -> bool:
 
 
 def has_foreign_country(parts: list[str]) -> bool:
-    countries = {
-        "united kingdom",
-        "uk",
-        "usa",
-        "united states",
-        "canada",
-        "australia",
-        "new zealand",
-        "india",
-        "ireland",
-        "germany",
-        "france",
-        "netherlands",
-        "singapore",
-        "kenya",
-        "nigeria",
-        "zimbabwe",
-    }
-    return any(normalize_location(p).endswith(c) for p in parts for c in countries)
+    countries = tuple(pycountry.countries)
+    for part in parts:
+        normalized = normalize_location(part)
+        for country in countries:
+            if country.alpha_2 == "ZA":
+                continue
+            names = (country.name, getattr(country, "official_name", ""))
+            if any(
+                name and normalized.endswith(normalize_location(name))
+                for name in names
+            ):
+                return True
+        if re.search(r"(?:^|[,\s])(?:UK|USA|U\.S\.|GB|GBR)(?:$|[,\s])", part):
+            return True
+        codes = re.findall(r"(?:^|[,\s])([A-Z]{2,3})(?:$|[,\s])", part)
+        if any(
+            code not in {"ZA", "ZAF"}
+            and pycountry.countries.get(alpha_2=code)
+            or pycountry.countries.get(alpha_3=code)
+            for code in codes
+        ):
+            return True
+    return False
