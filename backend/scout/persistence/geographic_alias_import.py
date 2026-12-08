@@ -12,8 +12,10 @@ def normalized(value: str) -> str:
 def approved_alias_rows(path: Path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         for row in csv.DictReader(source):
-            if (row.get("review_status") == "approved"
-                    and row.get("alias_name", "").strip()):
+            if (
+                row.get("review_status") == "approved"
+                and row.get("alias_name", "").strip()
+            ):
                 yield row
 
 
@@ -27,9 +29,13 @@ def import_aliases(connection, path: Path) -> tuple[int, int]:
                 (geoname_id, alias_name, normalized_alias, language_code, auto_resolvable)
                 VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO UPDATE SET
                 alias_name=EXCLUDED.alias_name, auto_resolvable=EXCLUDED.auto_resolvable""",
-                (int(row["geoname_id"]), alias, normalized(alias),
-                 row.get("language_code") or None,
-                 row.get("auto_resolvable", "").casefold() == "true"),
+                (
+                    int(row["geoname_id"]),
+                    alias,
+                    normalized(alias),
+                    row.get("language_code") or None,
+                    row.get("auto_resolvable", "").casefold() == "true",
+                ),
             )
             accepted += 1
         except (KeyError, TypeError, ValueError):

@@ -17,9 +17,11 @@ def normalized(value: str) -> str:
 def approved_rows(path: Path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         for row in csv.DictReader(source):
-            if (row.get("review_status") == "approved"
-                    and row.get("category") == "populated_place"
-                    and row.get("feature_code") in FEATURE_CODES):
+            if (
+                row.get("review_status") == "approved"
+                and row.get("category") == "populated_place"
+                and row.get("feature_code") in FEATURE_CODES
+            ):
                 yield row
 
 
@@ -27,13 +29,24 @@ def import_reference(path: Path, version: str, aliases_path: Path | None = None)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     with get_database_connection() as connection, connection.transaction():
         accepted, rejected = _import_locations(connection, approved_rows(path), version)
-        _record_import(connection, "reviewed-location-classification-csv",
-                       version, digest, accepted, rejected)
+        _record_import(
+            connection,
+            "reviewed-location-classification-csv",
+            version,
+            digest,
+            accepted,
+            rejected,
+        )
         aliases = import_aliases(connection, aliases_path) if aliases_path else (0, 0)
         if aliases_path:
             alias_digest = hashlib.sha256(aliases_path.read_bytes()).hexdigest()
-            _record_import(connection, "reviewed-location-aliases-csv",
-                           version, alias_digest, *aliases)
+            _record_import(
+                connection,
+                "reviewed-location-aliases-csv",
+                version,
+                alias_digest,
+                *aliases,
+            )
     return accepted, rejected, *aliases
 
 
@@ -41,10 +54,18 @@ def _import_locations(connection, rows, version):
     accepted = rejected = 0
     for row in rows:
         try:
-            values = (int(row["geoname_id"]), row["name"], normalized(row["name"]),
-                      row["province_name"], row["province_code"], row["feature_code"],
-                      float(row["latitude"]), float(row["longitude"]),
-                      int(row["population"] or 0), version)
+            values = (
+                int(row["geoname_id"]),
+                row["name"],
+                normalized(row["name"]),
+                row["province_name"],
+                row["province_code"],
+                row["feature_code"],
+                float(row["latitude"]),
+                float(row["longitude"]),
+                int(row["population"] or 0),
+                version,
+            )
             connection.execute(_LOCATION_UPSERT, values)
             accepted += 1
         except (KeyError, TypeError, ValueError):
