@@ -16,7 +16,7 @@ def match_place(part: str, references: list["LocationReference"]) -> list:
     found = []
     for item in references:
         names = [(item.name, "exact_canonical_name")]
-        names.extend((alias, "approved_alias") for alias in item.aliases)
+        names.extend((alias, "exact_alias") for alias in item.aliases)
         method = next((kind for name, kind in names if _contains(text, name)), None)
         if method:
             found.append((item, method))
