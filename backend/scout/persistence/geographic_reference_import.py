@@ -16,16 +16,21 @@ def normalized(value: str) -> str:
 def approved_rows(path: Path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         for row in csv.DictReader(source):
-            if (row.get("review_status") == "approved"
-                    and row.get("category") == "populated_place"
-                    and row.get("feature_code") in FEATURE_CODES):
+            if (
+                row.get("review_status") == "approved"
+                and row.get("category") == "populated_place"
+                and row.get("feature_code") in FEATURE_CODES
+            ):
                 yield row
 
 
 def approved_alias_rows(path: Path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         for row in csv.DictReader(source):
-            if row.get("review_status") == "approved" and row.get("alias_name", "").strip():
+            if (
+                row.get("review_status") == "approved"
+                and row.get("alias_name", "").strip()
+            ):
                 yield row
 
 
@@ -40,9 +45,13 @@ def import_aliases(connection, path: Path) -> tuple[int, int]:
                 VALUES (%s, %s, %s, %s, %s)
                 ON CONFLICT DO UPDATE SET alias_name=EXCLUDED.alias_name,
                 auto_resolvable=EXCLUDED.auto_resolvable""",
-                (int(row["geoname_id"]), alias, normalized(alias),
-                 row.get("language_code") or None,
-                 row.get("auto_resolvable", "").casefold() == "true"),
+                (
+                    int(row["geoname_id"]),
+                    alias,
+                    normalized(alias),
+                    row.get("language_code") or None,
+                    row.get("auto_resolvable", "").casefold() == "true",
+                ),
             )
             accepted += 1
         except (KeyError, TypeError, ValueError):
@@ -56,10 +65,18 @@ def import_reference(path: Path, version: str, aliases_path: Path | None = None)
     with get_database_connection() as connection, connection.transaction():
         for row in approved_rows(path):
             try:
-                values = (int(row["geoname_id"]), row["name"], normalized(row["name"]),
-                          row["province_name"], row["province_code"], row["feature_code"],
-                          float(row["latitude"]), float(row["longitude"]),
-                          int(row["population"] or 0), version)
+                values = (
+                    int(row["geoname_id"]),
+                    row["name"],
+                    normalized(row["name"]),
+                    row["province_name"],
+                    row["province_code"],
+                    row["feature_code"],
+                    float(row["latitude"]),
+                    float(row["longitude"]),
+                    int(row["population"] or 0),
+                    version,
+                )
                 connection.execute(
                     """INSERT INTO geographic_locations
                     (geoname_id, canonical_name, normalized_name, province_name,
@@ -70,7 +87,9 @@ def import_reference(path: Path, version: str, aliases_path: Path | None = None)
                     province_name=EXCLUDED.province_name, province_code=EXCLUDED.province_code,
                     feature_code=EXCLUDED.feature_code, latitude=EXCLUDED.latitude,
                     longitude=EXCLUDED.longitude, population=EXCLUDED.population,
-                    source_version=EXCLUDED.source_version, imported_at=NOW()""", values)
+                    source_version=EXCLUDED.source_version, imported_at=NOW()""",
+                    values,
+                )
                 accepted += 1
             except (KeyError, TypeError, ValueError):
                 rejected += 1
