@@ -9,7 +9,7 @@ Scout is an unattended employer-sourced vacancy ingestion and publishing system 
 
 Routine human approval of every vacancy is not part of the operating model. Human attention is reserved for exceptions and administrative control.
 
-Greenhouse remains the reference adapter; Lever and Teamtailor work is retained. The next adapter sequence is Workable, then Workday, followed by an employer-specific SAP SuccessFactors investigation. Initial geography is Cape Town. Scout is not a public job-search frontend and has no recruiter self-service.
+Greenhouse remains the reference adapter; Lever and Teamtailor work is retained. The next adapter sequence is Workable, then Workday, followed by an employer-specific SAP SuccessFactors investigation. Vacancy ingestion and publication scope is South Africa-wide under the strict recognised-populated-place rule. Scout is not a public job-search frontend and has no recruiter self-service.
 
 ## 2. Deployment architecture
 
@@ -31,7 +31,8 @@ The backend owns business rules and all privileged database writes. The React cl
 
 - Employers and their manually registered company details.
 - Employer sources and adapter configuration.
-- Retrieved vacancy observations and normalised vacancies.
+- Retrieved vacancy observations and normalized source descriptions/provenance.
+- AI-cleaned vacancy descriptions stored separately from original source content.
 - Meaningful vacancy versions and content hashes.
 - Extraction runs, diagnostics and source health.
 - Quality outcomes, exceptions, admin corrections and audit events.
@@ -120,52 +121,49 @@ The registry currently has a candidate slug configuration but no verified endpoi
 
 `placement_partner` is separately catalogued for recruitment/staffing sources. It is not part of the direct-employer ATS adapter set and must remain a separate ingestion path.
 
-## 6. Automated vacancy pipeline
+## 6. Extraction, post-extraction and publication pipeline
+
+The workflows have separate ownership. Onboarding and initial extraction remain unchanged; recurring extraction is not a replacement for them.
+
+### Recurring extraction
+
+The existing manual trigger starts recurring extraction for registered sources using their saved configuration. It retrieves and normalizes vacancies, validates source-scoped identity, applies the shared freshness policy and strict South African populated-place gate before persistence, and inserts eligible new identities only. It skips existing identities without updating their stored content. It does not run AI cleaning, operate the cleanup queue or publish directly.
+
+### Post-extraction cleaning
+
+Post-extraction is a separate Scout-database workflow. It performs a deterministic backfill over the existing stored population, then processes new, unclassified or otherwise eligible work incrementally. It uses the same geographic policy as ingestion to classify legacy records, applies the stored-population 35-day cleanup classification, and sends every eligible vacancy requiring cleaning through AI. Successful cleaning is reused only when both the relevant normalized-content fingerprint and prompt/schema version match.
+
+Preserve original normalized source content and provenance separately from the AI-cleaned description. Do not retain full HTML snapshots by default. A cleaning failure remains a cleaning failure and does not undo extraction.
+
+### Deterministic publication
+
+Publication remains a separate downstream responsibility. Only records passing deterministic quality and geographic publication gates may be sent idempotently to Thungatha. AI cannot approve or publish a vacancy. Whether successful AI cleaning is a hard precondition for publication remains unresolved and must not be inferred from this architecture summary.
 
 ```text
-Administrator-triggered manual retrieval (first release); scheduled retrieval is deferred
-        |
-        v
-Persist source observation and run outcome
-        |
-        v
-Normalize fields and content
-        |
-        v
-Resolve source-scoped identity and duplicates
-        |
-        v
-Apply deterministic quality gates
-        |
-        +---- Hard failure -> suppress/reject with reason
-        |
-        +---- Uncertainty -> exception queue
-        |
-        v
-Qualifying vacancy
-        |
-        v
-Idempotent publish to Thungatha
-        |
-        v
-Record destination result and audit event
+Registered sources
+       |
+       v
+Recurring extraction (manual now; scheduled after hosting/acceptance)
+       |
+       v
+Freshness + geographic admission -> insert eligible new identities
+       |
+       v
+Stored Scout vacancy population
+       |
+       v
+Post-extraction deterministic classification/backfill
+       |
+       v
+Mandatory AI cleaning for eligible records requiring cleaning
+       |
+       v
+Deterministic publication gate (separate)
+       |
+       v
+Thungatha
 ```
 
-### Automatic publication gates
-
-A vacancy is eligible only if:
-
-1. Stable source-scoped external identity exists.
-2. Title, meaningful description, employer, credible location or remote arrangement and usable application destination are present.
-3. Vacancy location satisfies the configured publication geography; unknown location is not assumed eligible.
-4. It is not a confirmed or unresolved high-confidence duplicate.
-5. Freshness and lifecycle checks pass.
-6. Schema, URL and content validation pass.
-7. The destination payload and stable idempotency key are valid.
-
-Missing application URLs, poor or incomplete content, ambiguous location, possible duplicates, malformed or suspicious content and low-confidence classification are handled as exceptions. Hard failures are suppressed with a reason; uncertainty is held for review. These are vacancy-quality decisions, not employer/source approval checks.
-
-AI may help extract or classify ambiguous content, but it cannot bypass hard gates, invent evidence or directly publish. Deterministic code owns URL validation, identity, deduplication, freshness, state transitions and publishing.
 
 ## 7. Versioning and lifecycle
 
@@ -186,7 +184,7 @@ Admin can also reject/unpublish a published vacancy, pause/resume a source, edit
 
 ## 9. Scheduling and resilience
 
-Use a hosted scheduler/worker mechanism appropriate to the chosen backend host. The initial vacancy extraction schedule is 06:00 and 18:00 in the `Africa/Johannesburg` timezone. Each run has a maximum execution duration of one hour (06:00–07:00 and 18:00–19:00); this is a hard ceiling, not a target runtime. The worker must exit immediately when its assigned work is complete, whether that takes 15 minutes, 30 minutes or the full hour. Never add artificial waiting to consume the window. Prevent overlapping executions with a durable lock/lease. Apply bounded per-source timeouts, retries, exponential backoff and rate-limit handling. Persist progress and outcomes per source so completed work is not needlessly repeated. Record run completeness, counts, actual duration and sanitised diagnostics. A timeout or failed/partial source must not be treated as a complete inventory or mass-suppress/expire vacancies. Keep the schedule and one-hour ceiling configurable; measure actual runtime after the full workflow is implemented.
+The target recurring-extraction schedule is two starts per day, 12 hours apart: 06:00 and 18:00 in `Africa/Johannesburg`. Scheduling remains deferred until the application is hosted and the scheduler/worker is implemented, tested and explicitly accepted. The future scheduler must invoke the same recurring-extraction workflow as the existing manual button. Each run has a maximum duration of one hour, not a target runtime; exit when work completes, prevent overlap with a durable lock/lease, and use bounded per-source timeouts, retries and backoff. This schedule does not itself schedule post-extraction cleaning. Persist progress and outcomes honestly; failed/partial runs must not be treated as complete inventories or expire vacancies.
 
 Publishing is idempotent and retryable. Keep a Scout-side publication ledger and reconcile destination state without copying operational history.
 
@@ -213,7 +211,7 @@ Unit tests cover URL parsing, adapters, config validation, normalisation, hashin
 Critical safety tests:
 
 - Missing application URL cannot auto-publish.
-- Uncertain location cannot silently pass Cape Town scope.
+- Country-only, province-only, remote, international, missing or ambiguous locations cannot pass the South African populated-place ingestion gate.
 - Duplicate candidates are held/suppressed correctly.
 - Failed/partial extraction cannot expire vacancies.
 - Unchanged content does not create a new version.
