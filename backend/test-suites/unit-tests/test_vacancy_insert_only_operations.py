@@ -13,7 +13,13 @@ class Cursor:
         return self.row
 
     def fetchall(self):
-        return [{"geoname_id": 1, "canonical_name": "Cape Town", "province_name": "Western Cape"}]
+        return [
+            {
+                "geoname_id": 1,
+                "canonical_name": "Cape Town",
+                "province_name": "Western Cape",
+            }
+        ]
 
 
 class Connection:

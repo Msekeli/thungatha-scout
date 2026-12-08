@@ -14,12 +14,15 @@ def normalize_location(value: str) -> str:
 def match_place(part: str, references: list["LocationReference"]) -> list:
     text = normalize_location(part)
     found = [
-        item for item in references
+        item
+        for item in references
         if re.search(rf"(^| ){re.escape(normalize_location(item.name))}( |$)", text)
     ]
     provinces = explicit_provinces(part)
     if provinces:
-        narrowed = [item for item in found if item.province_name.casefold() in provinces]
+        narrowed = [
+            item for item in found if item.province_name.casefold() in provinces
+        ]
         return narrowed or found
     return found
 
@@ -27,8 +30,15 @@ def match_place(part: str, references: list["LocationReference"]) -> list:
 def explicit_provinces(part: str) -> set[str]:
     text = normalize_location(part)
     names = (
-        "western cape", "gauteng", "eastern cape", "northern cape",
-        "kwazulu natal", "free state", "north west", "limpopo", "mpumalanga",
+        "western cape",
+        "gauteng",
+        "eastern cape",
+        "northern cape",
+        "kwazulu natal",
+        "free state",
+        "north west",
+        "limpopo",
+        "mpumalanga",
     )
     return {name for name in names if re.search(rf"(^| ){name}( |$)", text)}
 
@@ -39,9 +49,22 @@ def contains_remote(value: str) -> bool:
 
 def has_foreign_country(parts: list[str]) -> bool:
     countries = {
-        "united kingdom", "uk", "usa", "united states", "canada",
-        "australia", "new zealand", "india", "ireland", "germany",
-        "france", "netherlands", "singapore", "kenya", "nigeria", "zimbabwe",
+        "united kingdom",
+        "uk",
+        "usa",
+        "united states",
+        "canada",
+        "australia",
+        "new zealand",
+        "india",
+        "ireland",
+        "germany",
+        "france",
+        "netherlands",
+        "singapore",
+        "kenya",
+        "nigeria",
+        "zimbabwe",
     }
     return any(
         any(normalize_location(part).endswith(country) for country in countries)

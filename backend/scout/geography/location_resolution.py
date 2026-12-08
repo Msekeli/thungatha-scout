@@ -41,19 +41,29 @@ def resolve_location(
     matches: dict[int, LocationReference] = {}
     ambiguous = False
     for part in parts:
-        if normalize_location(part) in {"south africa", "za", "zaf"} | explicit_provinces(part):
+        if normalize_location(part) in {
+            "south africa",
+            "za",
+            "zaf",
+        } | explicit_provinces(part):
             continue
         found = match_place(part, references)
         ambiguous = ambiguous or len(found) > 1
         matches.update({item.geoname_id: item for item in found})
     if ambiguous:
-        return LocationDecision(raw_text, "ambiguous", tuple(sorted(matches)), ("name_collision",))
+        return LocationDecision(
+            raw_text, "ambiguous", tuple(sorted(matches)), ("name_collision",)
+        )
     if matches:
-        return LocationDecision(raw_text, "resolved", tuple(sorted(matches)), ("exact_canonical_name",))
+        return LocationDecision(
+            raw_text, "resolved", tuple(sorted(matches)), ("exact_canonical_name",)
+        )
     if has_foreign_country(parts):
         return _decision(raw_text, "rejected_international", "foreign_country")
     return _decision(raw_text, "unresolved", "no_exact_reference_match")
 
 
-def _decision(raw: str | None, status: ResolutionStatus, reason: str) -> LocationDecision:
+def _decision(
+    raw: str | None, status: ResolutionStatus, reason: str
+) -> LocationDecision:
     return LocationDecision(raw, status, (), (reason,))

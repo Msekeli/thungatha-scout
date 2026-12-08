@@ -39,12 +39,18 @@ def _vacancy(location):
     )
 
 
-@pytest.mark.parametrize("location", ["South Africa", "ZA", "ZAF", "Western Cape", None, ""])
+@pytest.mark.parametrize(
+    "location", ["South Africa", "ZA", "ZAF", "Western Cape", None, ""]
+)
 def test_unresolved_location_is_retained_for_review(location):
     connection = RecordingConnection()
     inserted, updated = VacancyRepository(connection).upsert_batch(
-        uuid4(), uuid4(), "https://example.com/careers", [_vacancy(location)],
-        cleanup_expired=False, now=datetime(2026, 12, 3, tzinfo=UTC),
+        uuid4(),
+        uuid4(),
+        "https://example.com/careers",
+        [_vacancy(location)],
+        cleanup_expired=False,
+        now=datetime(2026, 12, 3, tzinfo=UTC),
     )
     query, parameters = connection.calls[1]
     assert (inserted, updated) == (1, 0)
@@ -58,8 +64,12 @@ def test_unresolved_location_is_retained_for_review(location):
 def test_remote_and_international_locations_are_not_persisted(location):
     connection = RecordingConnection()
     result = VacancyRepository(connection).upsert_batch(
-        uuid4(), uuid4(), "https://example.com/careers", [_vacancy(location)],
-        cleanup_expired=False, now=datetime(2026, 12, 3, tzinfo=UTC),
+        uuid4(),
+        uuid4(),
+        "https://example.com/careers",
+        [_vacancy(location)],
+        cleanup_expired=False,
+        now=datetime(2026, 12, 3, tzinfo=UTC),
     )
     assert result == (0, 0)
     assert len(connection.calls) == 1
