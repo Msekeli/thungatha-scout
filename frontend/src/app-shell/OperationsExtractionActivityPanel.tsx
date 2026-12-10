@@ -45,6 +45,7 @@ export function OperationsExtractionActivityPanel({
               <option value="pending">Waiting</option>
               <option value="succeeded">Completed</option>
               <option value="failed">Failed / attention</option>
+              <option value="stopped">Cancelled / interrupted</option>
             </select>
           </div>
         )}
