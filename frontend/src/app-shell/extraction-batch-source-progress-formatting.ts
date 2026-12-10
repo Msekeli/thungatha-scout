@@ -18,6 +18,7 @@ const sourceLabels: Record<string, string> = {
   pending: "Waiting",
   running: "Running",
   succeeded: "Completed",
+  empty: "Empty result",
   partial: "Partial",
   cancelled: "Cancelled",
   interrupted: "Interrupted",
