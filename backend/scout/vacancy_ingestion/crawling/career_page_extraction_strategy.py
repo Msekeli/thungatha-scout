@@ -27,6 +27,7 @@ async def observe_with_fallback(context, body, too_large, settings: Settings):
     except Exception as error:  # noqa: BLE001
         return replace(
             observation,
+            outcome="partial",
             detail=f"AI fallback unavailable: {safe_exception_detail(error)}",
         )
 
