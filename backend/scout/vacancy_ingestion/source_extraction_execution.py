@@ -12,7 +12,6 @@ from scout.vacancy_ingestion.source_extraction_finalization import (
     finish_failed_source_extraction,
     finish_source_extraction,
 )
-from scout.settings import get_settings
 from scout.vacancy_ingestion.recurring_adapter_retrieval import (
     retrieve_recurring_adapter,
 )
@@ -24,7 +23,7 @@ from scout.vacancy_ingestion.source_extraction_errors import UnsupportedAdapterE
 from scout.vacancy_ingestion.source_extraction_run_start import (
     start_source_extraction_run,
 )
-from scout.vacancy_ingestion.vacancy_chunk_writer import VacancyChunkWriter
+from scout.vacancy_ingestion.source_extraction_pipeline import create_vacancy_writer
 
 
 async def execute_source_extraction(
@@ -49,14 +48,7 @@ async def execute_source_extraction(
     run_id = await asyncio.to_thread(
         start_source_extraction_run, factory, source_id, batch_id, batch_source_id
     )
-    writer = VacancyChunkWriter(
-        factory,
-        source,
-        source_id,
-        run_id,
-        get_settings().extraction_persistence_chunk_size,
-        insert_only=batch_id is not None,
-    )
+    writer = create_vacancy_writer(factory, source, source_id, run_id, batch_id)
     try:
         if batch_id is not None:
             result = await retrieve_recurring_adapter(
