@@ -55,6 +55,7 @@ def test_browser_fallback_never_retries_blocked_pages(monkeypatch):
     )
     result = CareerPageCrawlResult((page,), False, (), ())
     settings = SimpleNamespace(crawler_browser_fallback_enabled=True)
-    assert asyncio.run(
-        run_browser_fallback(result, "https://example.com", settings)
-    ) is result
+    assert (
+        asyncio.run(run_browser_fallback(result, "https://example.com", settings))
+        is result
+    )

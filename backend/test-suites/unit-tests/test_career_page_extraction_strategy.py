@@ -6,8 +6,11 @@ from scout.vacancy_ingestion.crawling import career_page_extraction_strategy as 
 
 def _observation(outcome="success"):
     return SimpleNamespace(
-        outcome=outcome, vacancies=(), platform_key=None,
-        final_url="https://example.com/careers", detail=None,
+        outcome=outcome,
+        vacancies=(),
+        platform_key=None,
+        final_url="https://example.com/careers",
+        detail=None,
     )
 
 

@@ -3,7 +3,8 @@ from urllib.parse import urljoin, urlparse
 
 _JOB_PATH = re.compile(
     r"/(?:job|jobs|vacancy|vacancies|position|positions|opening|openings|"
-    r"opportunity|opportunities)(?:/|$)", re.I
+    r"opportunity|opportunities)(?:/|$)",
+    re.I,
 )
 _SKIP = {"browse", "search", "list", "all"}
 

@@ -118,7 +118,6 @@ For each employer/platform pair record the official careers URL, final URL, fing
 
 M4-SA-A acceptance requires bounded local crawling, explicit outcomes and provenance, known ATS handoff without duplicate retrieval, generic-page fixture coverage, shared persistence/pipeline integration, safe partial-run semantics, and mandatory repository quality checks. Live employer evidence is a separately recorded smoke test. No hosted recurring workload or paid usage is enabled by this plan.
 
-
 ## 9. Implementation checkpoint — REC-SHARED-02 (10 December 2026)
 
 **Status:** Implemented on `dev`; verification pending. This is a partial delivery of the generic extraction strategy, not completion of M4-SA-A.

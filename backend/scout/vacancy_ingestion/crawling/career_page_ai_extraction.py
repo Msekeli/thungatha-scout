@@ -91,4 +91,3 @@ def extract_vacancies_with_ai(
             )
         )
     return jobs
-
