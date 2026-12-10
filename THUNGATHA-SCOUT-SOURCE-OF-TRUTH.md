@@ -17,7 +17,7 @@ Out of scope for the initial release: a public job-search frontend duplicating T
 
 - The supported vacancy catalogue is South Africa-wide. Vacancy eligibility is based on the vacancy's own verifiable work-location evidence, not the employer's headquarters, registered address or general company location.
 - A recognised South African populated place is sufficient; the source does not need to provide a province or country. Country-only and province-only values are insufficient.
-- Explicit remote vacancies are rejected, including remote roles labelled as South Africa-based. Verified international locations are rejected.
+- Remote vacancies qualify only when the stated remote work location is anchored to a recognised South African populated place (for example, `Remote - Cape Town`). Country-wide or unanchored remote locations such as `Remote - South Africa` and `Remote - Worldwide` are excluded. Verified international locations are rejected.
 - Country-only values (including `South Africa`, `ZA` and `ZAF`) and province-only values are rejected because they do not identify a populated place.
 - Missing, unknown or ambiguous locations are not accepted as eligible vacancies. Preserve the raw location evidence and mark the outcome unresolved/reviewable; never guess or auto-approve using fuzzy similarity alone.
 - Do not infer a vacancy's location from the employer's headquarters, registered address, company country or unrelated job-description text.
@@ -87,7 +87,7 @@ The user confirmed that Scout's vacancy catalogue is South Africa-wide, not Cape
 
 - A vacancy may qualify when its own work-location evidence resolves to a recognised South African populated place (town/city/locality). The employer does not need to provide the province or country.
 - Country-only values (`South Africa`, `ZA`, `ZAF`) and province-only values do not qualify.
-- Explicit remote vacancies are rejected, including remote roles that mention South Africa. Verified international locations are rejected.
+- A remote role qualifies only when its stated work location resolves to a recognised South African populated place (for example, `Remote - Cape Town`). Country-wide or unanchored remote locations such as `Remote - South Africa` and `Remote - Worldwide` are excluded.
 - Missing, unknown or ambiguous locations are not accepted as eligible vacancies; they are automatically persisted as `excluded_location` with structured evidence. There is no human approval, pending state or manual review queue.
 - Do not infer vacancy location from employer headquarters, employer address, company country or incidental job-description text.
 - Use the GeoNames South Africa country extract (`ZA.zip`) as the initial local reference dataset. Include relevant populated-place feature-class-P records without population thresholds and eligible English/language-neutral aliases. Resolve locations locally; do not call GeoNames or another external geocoder during extraction.
@@ -607,7 +607,7 @@ This decision supersedes earlier geographic rules that accepted broad country/pr
 
 Use the GeoNames South Africa country-specific extract (`ZA.zip`) as the initial local reference dataset. Do not download the worldwide GeoNames dump. Filter offline to relevant populated-place records (feature class `P`) and the alternative names needed for matching; exclude unrelated geographic features. Inspect actual coverage, collisions, source version and attribution requirements before import. Store only the compact processed reference data in Scout's existing PostgreSQL database, record its source/version/import date, and measure its storage footprint against the 500 MB Supabase allowance. Do not add a live geocoding API or per-vacancy external lookup. Do not assume GeoNames fully covers suburbs or municipality relationships; supplement only where measured gaps justify it.
 
-Exact normalized names and verified aliases may establish a match. Fuzzy matching may suggest candidates but cannot independently approve ambiguous locations. Country/province-only, remote, missing and ambiguous values must not be treated as South African populated places.
+Exact normalized names and verified aliases may establish a match. Fuzzy matching may suggest candidates but cannot independently approve ambiguous locations. Country/province-only, unanchored remote, missing and ambiguous values must not be treated as South African populated places.
 
 The existing vacancy population must not be bulk-deleted or rewritten under this decision without a separately reviewed impact report and explicit approval. This is a geographic eligibility rule, not permission for destructive cleanup.
 
