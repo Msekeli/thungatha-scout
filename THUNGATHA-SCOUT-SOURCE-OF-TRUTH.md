@@ -637,4 +637,3 @@ This decision clarifies the rollout sequence for the existing South African popu
 - Every location included in the supplied reference dataset is accepted as reference data. There is no manual approval, pending status or classification-review workflow for these records.
 - Geographic reference CSVs contain only the reference fields required for import: `geoname_id`, `name`, `province_name`, `province_code`, `feature_code`, `latitude`, `longitude` and `population`. Do not add `category`, `review_status` or `review_notes`.
 - This phased rollout supersedes the assumption that the complete national GeoNames dataset must be imported before the first geographic validation. The national South African coverage remains the target; province expansion is staged.
-
