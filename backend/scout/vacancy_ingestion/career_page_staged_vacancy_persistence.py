@@ -15,7 +15,9 @@ from scout.vacancy_ingestion.career_page_vacancy_staging_repository import (
 from scout.vacancy_ingestion.crawling.career_page_observation import (
     CareerPageCrawlResult,
 )
-from scout.vacancy_ingestion.extraction_error_diagnostics import safe_exception_detail
+from scout.vacancy_ingestion.extraction_error_diagnostics import (
+    safe_exception_detail,
+)
 from scout.vacancy_ingestion.source_extraction_pipeline import create_vacancy_writer
 
 __all__ = ["finish_crawl_run", "persist_staged_crawl"]
