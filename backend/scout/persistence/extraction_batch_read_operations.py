@@ -48,27 +48,29 @@ class ExtractionBatchReadOperations:
             "COALESCE(employer.name, snapshot.employer_name) AS employer_name, "
             "COALESCE(source.adapter_key, snapshot.adapter_key) AS adapter_key, "
             "COALESCE(source.source_url, snapshot.source_url) AS source_url, "
-            "CASE WHEN run.id IS NULL THEN 'pending' "
+            "CASE WHEN run.id IS NULL AND batch.state IN ('cancelled', 'interrupted') "
+            "THEN batch.state WHEN run.id IS NULL THEN 'pending' "
             "WHEN run.outcome = 'running' THEN 'running' "
             "WHEN run.complete AND run.outcome IN ('success', 'empty') "
             "THEN 'succeeded' ELSE run.outcome END AS status, "
             "run.jobs_received, run.jobs_inserted, run.jobs_updated, run.jobs_unchanged, "
-            "run.jobs_excluded_freshness, "
+            "run.jobs_excluded_freshness, run.diagnostics, "
             "run.detail, run.started_at, run.finished_at "
             "FROM jsonb_to_recordset((SELECT source_snapshot "
             "FROM extraction_batches WHERE id = %s)) "
             "AS snapshot(id UUID, adapter_key TEXT, source_url TEXT, employer_name TEXT) "
+            "LEFT JOIN extraction_batches batch ON batch.id = %s "
             "LEFT JOIN employer_sources source ON source.id = snapshot.id "
             "LEFT JOIN employers employer ON employer.id = source.employer_id "
             "LEFT JOIN LATERAL (SELECT id, outcome, complete, jobs_received, "
             "jobs_inserted, jobs_updated, jobs_unchanged, jobs_excluded_freshness, "
-            "detail, started_at, finished_at "
+            "diagnostics, detail, started_at, finished_at "
             "FROM extraction_runs WHERE batch_id = %s "
             "AND batch_source_id = snapshot.id "
             "ORDER BY started_at DESC, id DESC LIMIT 1) run ON TRUE "
             "ORDER BY CASE WHEN run.outcome = 'running' THEN 0 "
             "WHEN run.id IS NULL THEN 1 ELSE 2 END, employer_name, source_url",
-            (batch_id, batch_id),
+            (batch_id, batch_id, batch_id),
         ).fetchall()
 
     def list_registered_sources(self) -> list[dict]:
