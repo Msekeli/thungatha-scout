@@ -33,7 +33,9 @@ export function ExtractionBatchSourceProgressRow({
             {source.adapter_key} · {source.source_url}
           </p>
           {source.detail && (
-            <p title={source.detail} className="truncate text-destructive">{source.detail}</p>
+            <p title={source.detail} className="truncate text-destructive">
+              {source.detail}
+            </p>
           )}
           <ExtractionBatchSourceDiagnostics source={source} />
         </div>
@@ -45,9 +47,7 @@ export function ExtractionBatchSourceProgressRow({
       <span className="tabular-nums">
         {source.jobs_received ?? "—"} received · {source.jobs_inserted ?? 0} new
       </span>
-      <span className="tabular-nums text-muted-foreground">
-        {sourceProgressElapsed(source)}
-      </span>
+      <span className="tabular-nums text-muted-foreground">{sourceProgressElapsed(source)}</span>
     </div>
   );
 }

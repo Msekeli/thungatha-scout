@@ -1,4 +1,8 @@
-import type { Employer, EmployerSource, ExtractionBatchSourceProgress as SourceProgress } from "../api";
+import type {
+  Employer,
+  EmployerSource,
+  ExtractionBatchSourceProgress as SourceProgress,
+} from "../api";
 import { ExtractionBatchSourceProgressRow } from "./extraction-batch-source-progress-row";
 import { matchesSourceProgressFilters } from "./extraction-batch-source-progress-formatting";
 
