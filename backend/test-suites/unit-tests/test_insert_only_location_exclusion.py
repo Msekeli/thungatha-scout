@@ -6,8 +6,13 @@ from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVac
 
 class Cursor:
     def fetchall(self):
-        return [{"geoname_id": 1, "canonical_name": "Cape Town",
-                 "province_name": "Western Cape"}]
+        return [
+            {
+                "geoname_id": 1,
+                "canonical_name": "Cape Town",
+                "province_name": "Western Cape",
+            }
+        ]
 
 
 class Connection:
@@ -22,10 +27,16 @@ class Connection:
 def test_remote_vacancy_is_recorded_as_excluded_but_not_inserted():
     connection = Connection()
     vacancy = NormalizedVacancy(
-        external_job_id="remote-1", title="Engineer", description="Description",
-        location_text="Remote - Cape Town", department=None, office=None,
-        application_url="https://example.com/apply", published_at=None,
-        source_updated_at=None, raw_payload={"id": "remote-1"},
+        external_job_id="remote-1",
+        title="Engineer",
+        description="Description",
+        location_text="Remote - Cape Town",
+        department=None,
+        office=None,
+        application_url="https://example.com/apply",
+        published_at=None,
+        source_updated_at=None,
+        raw_payload={"id": "remote-1"},
     )
 
     result = VacancyRepository(connection).insert_new_batch(
