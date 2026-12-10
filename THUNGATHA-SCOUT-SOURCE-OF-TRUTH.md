@@ -231,7 +231,7 @@ This decision supersedes conflicting v1 implementation statements above and in o
 A vacancy may auto-publish only when:
 
 1. A stable source-scoped vacancy identity exists.
-2. Required fields are present: meaningful title, employer identity, useful description, credible location or explicit remote arrangement, and a working/recognised application destination.
+2. Required fields are present: meaningful title, employer identity, useful description, credible South African work location, and a working/recognised application destination.
 3. Location and initial Cape Town scope are supported by evidence; unknown location is not silently treated as Cape Town.
 4. It is not a confirmed or unresolved high-confidence duplicate.
 5. Freshness and lifecycle checks pass without treating a failed/partial extraction as evidence of removal.
@@ -637,3 +637,14 @@ This decision clarifies the rollout sequence for the existing South African popu
 - Every location included in the supplied reference dataset is accepted as reference data. There is no manual approval, pending status or classification-review workflow for these records.
 - Geographic reference CSVs contain only the reference fields required for import: `geoname_id`, `name`, `province_name`, `province_code`, `feature_code`, `latitude`, `longitude` and `population`. Do not add `category`, `review_status` or `review_notes`.
 - This phased rollout supersedes the assumption that the complete national GeoNames dataset must be imported before the first geographic validation. The national South African coverage remains the target; province expansion is staged.
+
+
+## Decision record — exclude all remote vacancies (10 December 2026)
+
+The user reversed the earlier allowance for remote roles tied to a South African city. Thungatha Scout now excludes remote vacancies completely to avoid admitting ambiguous or broad remote listings.
+
+- Any explicit remote designation excludes the entire vacancy, including `Remote - Cape Town`, `Remote - South Africa`, `Remote - Worldwide`, and remote/hybrid combinations.
+- A listing that includes both a recognised South African office location and an explicit remote option is excluded. A resolved city must never override a remote component.
+- The shared resolver must give any remote component precedence over resolved, ambiguous, country or province evidence.
+- This is an ingestion eligibility rule applied before persistence across all ingestion paths. It does not authorise deletion or mutation of existing vacancy rows.
+- The previous 10 December allowance for remote roles anchored to a recognised South African place is superseded.
