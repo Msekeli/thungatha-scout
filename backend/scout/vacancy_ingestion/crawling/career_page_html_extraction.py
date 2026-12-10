@@ -5,7 +5,10 @@ from parsel import Selector
 
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
-_JOB_PATH = re.compile(r"/(?:job|jobs|vacancy|vacancies|position|positions|opening|openings|opportunity|opportunities)(?:/|$)", re.I)
+_JOB_PATH = re.compile(
+    r"/(?:job|jobs|vacancy|vacancies|position|positions|opening|openings|opportunity|opportunities)(?:/|$)",
+    re.I,
+)
 _SKIP_PATH = re.compile(r"/(?:jobs?|careers?|vacancies?)/?$", re.I)
 _LOCATION = ("location", "勤務地", "job-location", "joblocation")
 _DESCRIPTION = ("description", "summary", "excerpt")
@@ -32,17 +35,26 @@ def parse_html_vacancies(html: str, page_url: str) -> list[NormalizedVacancy]:
 
 
 def _job_card(anchor):
-    return anchor.xpath(
-        "ancestor::*[self::article or self::li or "
-        "contains(translate(@class, 'JOB', 'job'), 'job') or "
-        "contains(translate(@class, 'CARD', 'card'), 'card')][1]"
-    ).get() or anchor.get()
+    return (
+        anchor.xpath(
+            "ancestor::*[self::article or self::li or "
+            "contains(translate(@class, 'JOB', 'job'), 'job') or "
+            "contains(translate(@class, 'CARD', 'card'), 'card')][1]"
+        ).get()
+        or anchor.get()
+    )
 
 
 def _card_title(card):
     node = Selector(text=card)
-    for selector in ("h1::text", "h2::text", "h3::text", "h4::text",
-                     "[itemprop='title']::text", "[class*='title']::text"):
+    for selector in (
+        "h1::text",
+        "h2::text",
+        "h3::text",
+        "h4::text",
+        "[itemprop='title']::text",
+        "[class*='title']::text",
+    ):
         value = node.css(selector).get()
         if _valid_title(value):
             return value.strip()
@@ -78,7 +90,9 @@ def _labelled_text(node, labels):
 
 
 def _text(node):
-    return " ".join(part.strip() for part in node.css("::text").getall() if part.strip())
+    return " ".join(
+        part.strip() for part in node.css("::text").getall() if part.strip()
+    )
 
 
 def _valid_title(value):
@@ -87,5 +101,6 @@ def _valid_title(value):
     text = value.strip()
     return 5 <= len(text) <= 180 and not re.search(
         r"^(apply|read more|view all|learn more|search|login|register)$",
-        text, re.I,
+        text,
+        re.I,
     )
