@@ -75,12 +75,17 @@ class CareerPageCrawler:
             await crawler.run([safe_start_url])
         except Exception as error:  # noqa: BLE001
             detail = safe_exception_detail(handler_error or error)
-            return CareerPageCrawlResult(
+            result = CareerPageCrawlResult(
                 tuple(observations),
                 False,
                 tuple(failed),
                 tuple(skipped),
                 f"Crawl interrupted: {detail}",
+            )
+            if handler_error:
+                return result
+            return await run_browser_fallback(
+                result, safe_start_url, self._settings, on_batch
             )
 
         complete = bool(observations) and not failed and not skipped
