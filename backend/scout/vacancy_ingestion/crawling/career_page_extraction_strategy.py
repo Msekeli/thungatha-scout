@@ -14,7 +14,9 @@ from scout.vacancy_ingestion.extraction_error_diagnostics import safe_exception_
 
 async def observe_with_fallback(context, body, too_large, settings: Settings):
     observation = observe_page(context, body, too_large)
-    if observation.vacancies or observation.platform_key:
+    if observation.outcome != "success" or observation.vacancies:
+        return observation
+    if observation.platform_key:
         return observation
     try:
         jobs = await asyncio.to_thread(
