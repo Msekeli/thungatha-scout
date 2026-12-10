@@ -46,6 +46,7 @@ def test_ai_output_must_match_source_link_and_exact_page_evidence(monkeypatch):
     )
     assert len(jobs) == 1
     assert jobs[0].location_text == "Cape Town"
+    assert jobs[0].description is None
     assert jobs[0].raw_payload["extraction_method"] == "ai_page_interpretation"
 
 
