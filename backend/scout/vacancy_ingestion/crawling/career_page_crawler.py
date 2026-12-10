@@ -15,6 +15,7 @@ from scout.vacancy_ingestion.crawling.career_page_observation import (
 )
 from scout.vacancy_ingestion.crawling.career_page_extraction_strategy import (
     observe_with_fallback,
+    run_browser_fallback,
 )
 from scout.vacancy_ingestion.crawling.career_page_response_reader import (
     read_bounded_body,
@@ -95,6 +96,9 @@ class CareerPageCrawler:
 
         complete = bool(observations) and not failed and not skipped
         complete = complete and all(item.outcome == "success" for item in observations)
-        return CareerPageCrawlResult(
+        result = CareerPageCrawlResult(
             tuple(observations), complete, tuple(failed), tuple(skipped)
+        )
+        return await run_browser_fallback(
+            result, safe_start_url, self._settings, on_batch
         )
