@@ -56,3 +56,16 @@ def test_discovered_links_are_bounded_per_page() -> None:
         anchors.encode(),
     )
     assert len(observe_page(context, body, False).discovered_links) == 20
+
+
+def test_observer_falls_back_to_html_job_cards():
+    context, body = _context(
+        "https://employer.example/careers",
+        b'<article class="job-card"><h2>Backend Engineer</h2>'
+        b'<p class="job-location">Cape Town</p>'
+        b'<a href="/jobs/123">View role</a></article>',
+    )
+    result = observe_page(context, body, False)
+    assert len(result.vacancies) == 1
+    assert result.vacancies[0].title == "Backend Engineer"
+    assert result.vacancies[0].location_text == "Cape Town"
