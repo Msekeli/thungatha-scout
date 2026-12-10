@@ -112,7 +112,7 @@ All new vacancies must pass the strict geographic resolver decision dated 5 Dece
 
 - A unique recognised South African populated-place match qualifies, even if the source provides only the town/city name.
 - Country-only and province-only values do not qualify.
-- Remote vacancies qualify only when the stated remote work location resolves to a recognised South African populated place (for example, `Remote - Cape Town`). Country-wide or unanchored remote locations such as `Remote - South Africa` and `Remote - Worldwide` are excluded.
+- All explicitly remote vacancies are excluded, including remote roles tied to a South African city and listings that combine an office location with a remote option. Any remote component excludes the entire vacancy.
 - Verified international, missing, unknown and ambiguous locations are not admitted. Preserve the raw location and resolution evidence; do not guess.
 - Resolve multi-location entries independently. A verified South African populated place may qualify the vacancy while all other supplied locations remain represented accurately.
 - Use the shared backend resolver and reference data. Do not implement adapter-specific interpretations of South African eligibility.
@@ -395,10 +395,10 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 
 - A recognised South African populated place is sufficient evidence, regardless of population. The employer does not need to include province or country.
 - Country-only (`South Africa`, `ZA`, `ZAF`) and province-only values are insufficient.
-- Explicit remote vacancies are excluded, including remote roles that mention South Africa. Verified international locations are rejected.
+- All explicitly remote vacancies are excluded, regardless of whether a South African city is also mentioned. Any remote component excludes the entire vacancy. Verified international locations are rejected.
 - Missing, unknown and ambiguous locations do not qualify as active vacancies.
 - There is no human approval, pending state or manual review queue. Extraction continues automatically; every fresh incoming vacancy is persisted with its geography decision. Only a verified South African populated place is stored as `active`; all other geography outcomes are stored as `excluded_location` with structured evidence.
-- For multiple locations, resolve each component independently. Any verified South African place qualifies the vacancy; preserve all components and their individual outcomes. Do not relabel international or remote components as South African.
+- For multiple locations, resolve each component independently and preserve all evidence. Any explicit remote component excludes the entire vacancy, even when another component identifies a recognised South African office location. A remote component must never be overridden by a resolved city.
 - Do not infer vacancy location from employer headquarters, employer address, company country or incidental job-description text.
 - Preserve the employer-provided location and the evidence/outcome used by the resolver.
 
@@ -416,7 +416,7 @@ The user also decided that vacancies in Scout are permanently deleted rather tha
 1. Every active ATS and career-page persistence path uses the shared backend resolver before vacancy persistence.
 2. Exact canonical names and exact eligible aliases are resolved against the local South African registry.
 3. Unique matches qualify regardless of population. Name collisions remain ambiguous unless an explicit province disambiguates them.
-4. Remote detection takes precedence over South African country mentions.
+4. Any explicit remote designation takes precedence over all city, province or country matches and excludes the vacancy.
 5. Country-only, country-code-only, province-only, missing, unknown, ambiguous and verified international values do not qualify.
 6. Fuzzy matching never auto-resolves.
 7. Persist every fresh incoming vacancy with `active` or `excluded_location`, its overall resolution status, resolved GeoNames IDs and per-component evidence. Maintain the separate exclusion-evidence table for currently excluded records; clear that row when a subsequent upsert resolves the vacancy.
