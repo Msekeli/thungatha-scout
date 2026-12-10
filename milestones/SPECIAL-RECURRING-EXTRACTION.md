@@ -112,7 +112,7 @@ All new vacancies must pass the strict geographic resolver decision dated 5 Dece
 
 - A unique recognised South African populated-place match qualifies, even if the source provides only the town/city name.
 - Country-only and province-only values do not qualify.
-- Explicit remote vacancies are excluded, including roles that mention South Africa.
+- Remote vacancies qualify only when the stated remote work location resolves to a recognised South African populated place (for example, `Remote - Cape Town`). Country-wide or unanchored remote locations such as `Remote - South Africa` and `Remote - Worldwide` are excluded.
 - Verified international, missing, unknown and ambiguous locations are not admitted. Preserve the raw location and resolution evidence; do not guess.
 - Resolve multi-location entries independently. A verified South African populated place may qualify the vacancy while all other supplied locations remain represented accurately.
 - Use the shared backend resolver and reference data. Do not implement adapter-specific interpretations of South African eligibility.
