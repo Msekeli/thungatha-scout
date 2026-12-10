@@ -10,14 +10,24 @@ REFERENCES = [
 
 @pytest.mark.parametrize(
     "raw",
-    ["Remote - Cape Town", "Cape Town, Remote", "Remote role based in Stellenbosch"],
+    [
+        "Remote - Cape Town",
+        "Cape Town, Remote",
+        "Remote role based in Stellenbosch",
+        "Remote - South Africa",
+        "Remote - Worldwide",
+        "Remote",
+    ],
 )
-def test_remote_role_with_verified_sa_place_is_eligible(raw):
-    assert resolve_location(raw, REFERENCES).status == "resolved"
-
-
-@pytest.mark.parametrize(
-    "raw", ["Remote - South Africa", "Remote - Worldwide", "Remote"]
-)
-def test_unanchored_remote_location_is_excluded(raw):
+def test_all_remote_vacancies_are_excluded(raw):
     assert resolve_location(raw, REFERENCES).status == "excluded_remote"
+
+
+def test_remote_component_excludes_listing_even_with_sa_office_location():
+    result = resolve_location("Cape Town | Remote", REFERENCES)
+    assert result.status == "excluded_remote"
+    assert result.geoname_ids == (1,)
+    assert [part.status for part in result.components] == [
+        "resolved",
+        "excluded_remote",
+    ]
