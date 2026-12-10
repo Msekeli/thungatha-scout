@@ -7,6 +7,9 @@ from crawlee.crawlers import HttpCrawler, HttpCrawlingContext
 
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
+from scout.vacancy_ingestion.crawling.career_page_crawler_handlers import (
+    register_failure_handlers,
+)
 from scout.vacancy_ingestion.crawling.career_page_observation import (
     CareerPageCrawlResult,
 )
@@ -77,15 +80,7 @@ class CareerPageCrawler:
                 if links:
                     await context.add_requests(links)
 
-        @crawler.failed_request_handler
-        async def handle_failure(
-            context: HttpCrawlingContext, error: Exception
-        ) -> None:
-            failed.append(context.request.url)
-
-        @crawler.on_skipped_request
-        async def handle_skipped(request) -> None:
-            skipped.append(request.url)
+        register_failure_handlers(crawler, failed, skipped)
 
         try:
             await crawler.run([safe_start_url])
@@ -98,6 +93,7 @@ class CareerPageCrawler:
                 tuple(skipped),
                 f"Crawl interrupted: {detail}",
             )
+
         complete = bool(observations) and not failed and not skipped
         complete = complete and all(item.outcome == "success" for item in observations)
         return CareerPageCrawlResult(
