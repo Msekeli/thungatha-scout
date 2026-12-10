@@ -627,3 +627,14 @@ This decision aligns the existing recurring-extraction and post-extraction-clean
 - **Failure isolation:** extraction and cleaning have separate outcomes. A cleaning failure cannot retroactively fail, undo or delete successfully persisted extraction data.
 - **Scheduling:** after hosting and explicit scheduler acceptance, the scheduler will start the same recurring-extraction workflow as the manual trigger at 06:00 and 18:00 Africa/Johannesburg, 12 hours apart. The maximum run duration is one hour. This decision does not activate the scheduler or settle the post-extraction trigger mechanism.
 - **Unresolved before implementation:** define whether successful AI cleaning is a hard prerequisite for publication or whether a vacancy may publish using its original description when cleaning fails. Also define the retention period for minimal deleted-identity tombstones. Do not infer either policy from the cleaning or extraction milestones.
+
+## Decision record — phased geographic reference rollout (10 December 2026)
+
+This decision clarifies the rollout sequence for the existing South African populated-place eligibility policy; it does not narrow the intended national coverage.
+
+- The first geographic reference-data rollout covers **Gauteng and Western Cape** only. These are the initial provinces to validate end-to-end location resolution and vacancy persistence.
+- Add further South African provinces incrementally after the initial two-province coverage is working reliably. The data model, importer and resolution logic must remain province-agnostic so expansion does not require redesign.
+- Every location included in the supplied reference dataset is accepted as reference data. There is no manual approval, pending status or classification-review workflow for these records.
+- Geographic reference CSVs contain only the reference fields required for import: `geoname_id`, `name`, `province_name`, `province_code`, `feature_code`, `latitude`, `longitude` and `population`. Do not add `category`, `review_status` or `review_notes`.
+- This phased rollout supersedes the assumption that the complete national GeoNames dataset must be imported before the first geographic validation. The national South African coverage remains the target; province expansion is staged.
+
