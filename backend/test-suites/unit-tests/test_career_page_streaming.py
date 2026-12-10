@@ -4,7 +4,6 @@ from types import SimpleNamespace
 
 from test_career_page_crawler import _crawler
 
-from scout.vacancy_ingestion.crawling import career_page_crawler as module
 from scout.vacancy_ingestion.crawling import career_page_extraction_strategy
 from scout.vacancy_ingestion.crawling.career_page_observation import (
     CareerPageObservation,
