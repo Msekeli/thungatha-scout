@@ -92,3 +92,25 @@ def test_timeout_returns_incomplete_result(monkeypatch):
     )
     assert result.complete is False
     assert result.detail == "Crawl interrupted (TimeoutError)."
+
+
+def test_batch_handler_error_is_preserved(monkeypatch):
+    monkeypatch.setattr(
+        module,
+        "observe_page",
+        lambda *args: SimpleNamespace(
+            vacancies=[object()], outcome="success", platform_key="workday"
+        ),
+    )
+
+    async def fail_batch(_vacancies):
+        raise RuntimeError("staging database unavailable")
+
+    result = asyncio.run(
+        _crawler(monkeypatch).crawl(
+            "https://example.com/careers", on_batch=fail_batch
+        )
+    )
+
+    assert result.complete is False
+    assert "RuntimeError: staging database unavailable" in result.detail
