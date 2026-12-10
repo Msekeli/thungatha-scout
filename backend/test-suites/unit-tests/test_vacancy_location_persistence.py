@@ -55,19 +55,18 @@ def _vacancy(location):
 )
 def test_non_verified_location_is_extracted_then_excluded(location, expected):
     connection = RecordingConnection()
-    result = VacancyRepository(connection).upsert_batch(
+    repository = VacancyRepository(connection)
+    result = repository.upsert_batch(
         uuid4(),
         uuid4(),
         "https://example.com/careers",
         [_vacancy(location)],
         now=datetime(2026, 12, 3, tzinfo=UTC),
     )
-    assert result == (1, 0)
-    assert len(connection.calls) == 3
+    assert result == (0, 0)
+    assert repository.excluded_location == 1
+    assert len(connection.calls) == 2
     exclusion_query, exclusion_parameters = connection.calls[1]
     assert "vacancy_location_exclusions" in exclusion_query
     assert exclusion_parameters[3] == expected
-    vacancy_query, vacancy_parameters = connection.calls[2]
-    assert "INSERT INTO vacancies" in vacancy_query
-    assert vacancy_parameters["vacancy_status"] == "excluded_location"
-    assert vacancy_parameters["location_resolution_status"] == expected
+    assert all("INSERT INTO vacancies" not in query for query, _ in connection.calls)
