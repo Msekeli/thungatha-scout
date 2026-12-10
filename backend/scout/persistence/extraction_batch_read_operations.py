@@ -67,12 +67,12 @@ class ExtractionBatchReadOperations:
             "LEFT JOIN LATERAL (SELECT id, outcome, complete, jobs_received, "
             "jobs_inserted, jobs_updated, jobs_unchanged, jobs_excluded_freshness, "
             "diagnostics, detail, started_at, finished_at "
-            "FROM extraction_runs WHERE batch_id = %s "
+            "FROM extraction_runs WHERE batch_id = batch.id "
             "AND batch_source_id = snapshot.id "
             "ORDER BY started_at DESC, id DESC LIMIT 1) run ON TRUE "
             "ORDER BY CASE WHEN run.outcome = 'running' THEN 0 "
             "WHEN run.id IS NULL THEN 1 ELSE 2 END, employer_name, source_url",
-            (batch_id, batch_id, batch_id),
+            (batch_id, batch_id),
         ).fetchall()
 
     def list_registered_sources(self) -> list[dict]:
