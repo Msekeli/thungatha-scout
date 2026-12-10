@@ -1,11 +1,11 @@
 from collections.abc import Awaitable, Callable
 from dataclasses import replace
-from datetime import timedelta
-
-from crawlee import ConcurrencySettings
-from crawlee.crawlers import HttpCrawler, HttpCrawlingContext
+from crawlee.crawlers import HttpCrawlingContext
 
 from scout.settings import Settings, get_settings
+from scout.vacancy_ingestion.crawling.career_page_http_crawler import (
+    create_http_crawler,
+)
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.vacancy_ingestion.crawling.career_page_crawler_handlers import (
     register_failure_handlers,
@@ -41,23 +41,7 @@ class CareerPageCrawler:
         safe_start_url = validate_public_career_url(start_url)
         observations, failed, skipped = [], [], []
         handler_error = None
-        crawler = HttpCrawler(
-            max_requests_per_crawl=self._settings.crawler_max_requests_per_run,
-            max_crawl_depth=self._settings.crawler_max_depth,
-            max_request_retries=1,
-            navigation_timeout=timedelta(
-                seconds=self._settings.crawler_request_timeout_seconds
-            ),
-            request_handler_timeout=timedelta(
-                seconds=self._settings.crawler_request_timeout_seconds
-            ),
-            concurrency_settings=ConcurrencySettings(
-                max_concurrency=self._settings.crawler_max_concurrency,
-                desired_concurrency=self._settings.crawler_max_concurrency,
-            ),
-            respect_robots_txt_file=self._settings.crawler_respect_robots_txt,
-            retry_on_blocked=False,
-        )
+        crawler = create_http_crawler(self._settings)
 
         @crawler.router.default_handler
         async def handle_page(context: HttpCrawlingContext) -> None:
