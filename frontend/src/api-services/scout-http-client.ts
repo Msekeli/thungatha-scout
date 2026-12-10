@@ -7,7 +7,8 @@ export const API_BASE = (import.meta.env.VITE_SCOUT_API_URL ?? "http://127.0.0.1
 
 export type ProblemDetails = {
   title?: string;
-  detail?: string | { message?: string };
+  message?: string;
+  detail?: string | { message?: string; detail?: string };
   status?: number;
 };
 
@@ -30,8 +31,11 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   if (!response.ok) {
     const problem = (await response.json().catch(() => ({}))) as ProblemDetails;
-    const detail = typeof problem.detail === "string" ? problem.detail : problem.detail?.message;
-    throw new Error(detail ?? problem.title ?? `Request failed (${response.status}).`);
+    const detail =
+      typeof problem.detail === "string"
+        ? problem.detail
+        : problem.detail?.message ?? problem.detail?.detail;
+    throw new Error(detail ?? problem.message ?? problem.title ?? `Request failed (${response.status}).`);
   }
 
   if (response.status === 204) {

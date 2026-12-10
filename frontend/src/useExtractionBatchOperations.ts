@@ -23,6 +23,15 @@ export function useExtractionBatchOperations(options: Options) {
       if (batch && isExtractionBatchActive(batch)) return;
       await applyBatch(await scoutApi.startExtractionBatch(crypto.randomUUID()));
     } catch (error) {
+      try {
+        const current = await scoutApi.getCurrentExtractionBatch();
+        if (current && isExtractionBatchActive(current)) {
+          await applyBatch(current);
+          return;
+        }
+      } catch {
+        // Preserve the original start error if active-run recovery also fails.
+      }
       onError(error instanceof Error ? error.message : "Could not start extraction.");
     } finally {
       startInFlight.current = false;
