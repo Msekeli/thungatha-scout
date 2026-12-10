@@ -9,6 +9,7 @@ from scout.vacancy_ingestion.adapters.ats_adapter_contracts import (
     ATSAdapterResult,
     VacancyBatchHandler,
 )
+from scout.vacancy_ingestion.extraction_error_diagnostics import safe_exception_detail
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +38,7 @@ async def retrieve_adapter_stream(
             await on_batch(vacancies)
         except Exception as exception:
             raise BatchPersistenceError(
-                "Vacancy batch persistence failed"
+                f"Vacancy batch persistence failed: {safe_exception_detail(exception)}"
             ) from exception
 
     try:
