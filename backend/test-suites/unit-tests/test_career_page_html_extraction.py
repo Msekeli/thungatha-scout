@@ -41,3 +41,14 @@ def test_deduplicates_job_links_and_rejects_non_https():
     jobs = parse_html_vacancies(html, "https://example.com/careers")
     assert len(jobs) == 1
     assert jobs[0].title == "Data Analyst"
+
+
+def test_generic_parser_leaves_external_ats_links_for_adapter_routing():
+    html = """
+    <article><h2>Platform Engineer</h2>
+      <a href="https://jobs.lever.co/example/123">View role</a>
+    </article>
+    """
+    assert parse_html_vacancies(
+        html, "https://employer.example/careers"
+    ) == []
