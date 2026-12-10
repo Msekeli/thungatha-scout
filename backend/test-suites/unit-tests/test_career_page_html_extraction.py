@@ -26,6 +26,7 @@ def test_ignores_navigation_and_listing_links():
     html = """
     <nav><a href="/jobs">Jobs</a><a href="/careers">Careers</a></nav>
     <a href="/about">About our company</a>
+    <a href="/jobs/browse">Browse jobs</a>
     """
     assert parse_html_vacancies(html, "https://example.com/careers") == []
 
