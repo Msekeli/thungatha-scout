@@ -338,6 +338,7 @@ This separates live operational state from historical reporting. It does not yet
 - Existing batch polling, pause/resume/cancel actions and separate report history remain in place.
 
 **Remaining work:**
+
 - Verify the live screen against a real application run, including cancellation transitioning to a terminal state; no runtime verification is claimed yet.
 - Confirm migration `0029-add-extraction-run-diagnostics.sql` is applied to the Scout database before using the diagnostics-backed query.
 - Review the existing batch-level stage and source outcome presentation during the live run, then correct any application issues found.
