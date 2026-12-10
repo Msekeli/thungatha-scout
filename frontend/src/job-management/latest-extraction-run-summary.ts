@@ -43,7 +43,11 @@ export function getLatestExtractionRunSummary(
     const name =
       employers.find((item) => item.id === source.employer_id)?.name ?? "Unknown company";
     const item = companies.get(source.employer_id) ?? {
-      name, added: 0, missing: 0, baselineSources: 0, sourceCount: 0,
+      name,
+      added: 0,
+      missing: 0,
+      baselineSources: 0,
+      sourceCount: 0,
     };
     item.added += run.jobs_added ?? 0;
     item.missing += run.jobs_missing ?? 0;
@@ -55,7 +59,9 @@ export function getLatestExtractionRunSummary(
   const added = latest.reduce((sum, item) => sum + (item.run.jobs_added ?? 0), 0);
   const missing = latest.reduce((sum, item) => sum + (item.run.jobs_missing ?? 0), 0);
   return {
-    added, missing, net: added - missing,
+    added,
+    missing,
+    net: added - missing,
     baselineSources: latest.filter((item) => item.run.is_baseline).length,
     sourceCount: latest.length,
     companies: Array.from(companies.values()).sort(
