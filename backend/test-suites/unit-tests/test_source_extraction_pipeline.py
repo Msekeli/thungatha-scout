@@ -37,6 +37,7 @@ def test_shared_finalizer_applies_mode_specific_reconciliation(monkeypatch):
         inserted = 2
         updated = 0
         unchanged = 2
+        excluded_freshness = 0
 
         def diagnostics(self):
             return {"writer": "shared"}
