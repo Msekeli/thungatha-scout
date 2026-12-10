@@ -487,3 +487,34 @@ The current recurring-extraction workflow is manually initiated by the existing 
 The approved target is two starts per day, 12 hours apart: 06:00 and 18:00 in `Africa/Johannesburg`. Each run has a maximum duration of one hour, is protected against overlap and exits as soon as its work is complete. The future scheduler must invoke the same recurring-extraction workflow as the manual button. This milestone does not activate scheduling or define an automatic post-extraction trigger.
 
 Onboarding and initial extraction remain unchanged and out of scope.
+
+## Shared extraction core clarification — 10 December 2026
+
+**Decision:** Onboarding/initial extraction and recurring extraction must reuse one extraction core wherever their responsibilities overlap. This supersedes the earlier exclusion of all onboarding extraction changes, but does not merge employer registration/discovery with recurring execution.
+
+### Shared responsibilities
+
+- Use one source extraction entry point and common normalized vacancy contract.
+- Share vacancy batch writing, persistence diagnostics and extraction-run finalization across configured ATS and generic career-page retrieval.
+- Keep source-specific retrieval strategies separate: configured ATS adapters use their registered adapter; generic career pages use the crawler until a suitable adapter is detected.
+- Keep onboarding identity discovery, company confirmation, source registration and source configuration as distinct onboarding responsibilities.
+- Keep AI-assisted interpretation behind the normalized extraction contract. AI output remains untrusted and must pass deterministic validation.
+
+### Mode-specific policies that must remain distinct
+
+- Onboarding/initial extraction retains its approved upsert behavior.
+- Recurring extraction remains insertion-only, applies the inclusive 35-day admission policy and strict geographic/remote exclusions, and never reconciles missing vacancies.
+- A partial or failed run never reconciles missing vacancies in either mode.
+- Staging may remain as a recovery boundary for generic career-page crawling, but staged records must be promoted through the same shared writer and finalization policy as ATS adapter records.
+
+### REC-SHARED-01 — Shared writer and run lifecycle
+
+**Status:** Implemented on `dev`; verification pending.
+
+- Added `source_extraction_pipeline.py` as the common writer-construction and run-finalization seam.
+- Configured ATS extraction and generic career-page promotion now obtain `VacancyChunkWriter` through the same factory.
+- Both paths now use the same finalization function, which applies reconciliation only when the writer is not insertion-only.
+- Career-page crawl diagnostics are attached to the extraction run, and caught exceptions retain sanitized error details instead of collapsing to an exception class.
+- Added unit coverage for onboarding versus recurring writer policy and reconciliation behavior.
+
+**Not yet delivered by this checkpoint:** AI-assisted page interpretation, richer HTML/JavaScript extraction strategies, company identity resolution, logo discovery improvements, or live-source verification. These require separate bounded checkpoints. No tests, builds, lint checks, database operations or live extractions were run as part of REC-SHARED-01.
