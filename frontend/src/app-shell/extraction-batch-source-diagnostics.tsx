@@ -28,9 +28,11 @@ export function ExtractionBatchSourceDiagnostics({
   ].filter(Boolean);
   return (
     <div className="mt-1 space-y-0.5 text-[11px] text-muted-foreground">
+      {source.current_stage && <p>Stage: {source.current_stage.replaceAll("_", " ")}</p>}
       <p>
         Started {timestamp(source.started_at)} · Finished {timestamp(source.finished_at)}
       </p>
+      {["transient_failure", "rate_limited"].includes(source.status) && <p>Retryable on the next run</p>}
       {metrics.length > 0 && <p>{metrics.join(" · ")}</p>}
     </div>
   );
