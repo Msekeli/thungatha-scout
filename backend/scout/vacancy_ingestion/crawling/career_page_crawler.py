@@ -52,7 +52,6 @@ class CareerPageCrawler:
             respect_robots_txt_file=self._settings.crawler_respect_robots_txt,
             retry_on_blocked=False,
         )
-
         @crawler.router.default_handler
         async def handle_page(context: HttpCrawlingContext) -> None:
             nonlocal handler_error
@@ -76,17 +75,14 @@ class CareerPageCrawler:
                 links = validated_discovered_links(observation.discovered_links)
                 if links:
                     await context.add_requests(links)
-
         @crawler.failed_request_handler
         async def handle_failure(
             context: HttpCrawlingContext, error: Exception
         ) -> None:
             failed.append(context.request.url)
-
         @crawler.on_skipped_request
         async def handle_skipped(request) -> None:
             skipped.append(request.url)
-
         try:
             await crawler.run([safe_start_url])
         except Exception as error:  # noqa: BLE001
