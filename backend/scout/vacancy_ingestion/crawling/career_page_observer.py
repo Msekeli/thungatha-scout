@@ -4,6 +4,9 @@ from urllib.parse import urljoin, urlparse
 from crawlee.crawlers import HttpCrawlingContext
 from parsel import Selector
 
+from scout.vacancy_ingestion.crawling.career_page_html_extraction import (
+    parse_html_vacancies,
+)
 from scout.vacancy_ingestion.crawling.career_page_fingerprint import (
     fingerprint_platform,
     parse_job_postings,
@@ -47,6 +50,10 @@ def observe_page(
     elif outcome == "success" and not platform:
         scripts = selector.css('script[type="application/ld+json"]::text').getall()
         vacancies = parse_job_postings(scripts, final_url)
+        if not vacancies:
+            vacancies = parse_html_vacancies(
+                body.decode("utf-8", errors="replace"), final_url
+            )
     return CareerPageObservation(
         requested,
         final_url,
