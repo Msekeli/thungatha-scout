@@ -7,7 +7,9 @@ from crawlee.crawlers import HttpCrawler, HttpCrawlingContext
 
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
-from scout.vacancy_ingestion.crawling.career_page_crawler_handlers import register_failure_handlers
+from scout.vacancy_ingestion.crawling.career_page_crawler_handlers import (
+    register_failure_handlers,
+)
 from scout.vacancy_ingestion.crawling.career_page_observation import (
     CareerPageCrawlResult,
 )
