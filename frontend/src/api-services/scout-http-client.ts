@@ -34,8 +34,10 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const detail =
       typeof problem.detail === "string"
         ? problem.detail
-        : problem.detail?.message ?? problem.detail?.detail;
-    throw new Error(detail ?? problem.message ?? problem.title ?? `Request failed (${response.status}).`);
+        : (problem.detail?.message ?? problem.detail?.detail);
+    throw new Error(
+      detail ?? problem.message ?? problem.title ?? `Request failed (${response.status}).`,
+    );
   }
 
   if (response.status === 204) {
