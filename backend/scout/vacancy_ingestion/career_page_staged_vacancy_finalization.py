@@ -17,6 +17,7 @@ def finish_staged_crawl(factory, run_id, outcome, writer, complete, detail):
             detail,
             writer.unchanged,
             writer.excluded_freshness,
+            reconcile_missing=not writer.insert_only,
             diagnostics=writer.diagnostics(),
         )
 
