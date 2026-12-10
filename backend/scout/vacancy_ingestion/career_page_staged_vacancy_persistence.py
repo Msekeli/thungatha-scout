@@ -21,7 +21,29 @@ from scout.vacancy_ingestion.source_extraction_pipeline import create_vacancy_wr
 __all__ = ["finish_crawl_run", "persist_staged_crawl"]
 
 
-async def persist_staged_crawl(
+async def _crawl_diagnostics(result):
+    return {
+        "pages_observed": len(result.observations),
+        "vacancies_found": sum(
+            page.vacancies_found or len(page.vacancies)
+            for page in result.observations
+        ),
+        "failed_request_count": len(result.failed_urls),
+        "skipped_request_count": len(result.skipped_urls),
+        "page_outcomes": [
+            {
+                "status_code": page.status_code,
+                "content_type": page.content_type,
+                "platform_key": page.platform_key,
+                "outcome": page.outcome,
+                "vacancies_found": page.vacancies_found or len(page.vacancies),
+            }
+            for page in result.observations
+        ],
+    }
+
+
+def persist_staged_crawl(
     factory: Callable[[], Connection],
     source: dict,
     source_id: UUID,
@@ -51,7 +73,10 @@ async def persist_staged_crawl(
         complete = complete and writer.duplicates == 0
         outcome = ("success" if writer.received else "empty") if complete else "partial"
         detail = result.detail or ("Crawl was partial." if not complete else None)
-        return finish_staged_crawl(factory, run_id, outcome, writer, complete, detail)
+        return finish_staged_crawl(
+            factory, run_id, outcome, writer, complete, detail,
+            {"crawl": _crawl_diagnostics(result)},
+        )
     except Exception as error:  # noqa: BLE001
         return finish_staged_crawl(
             factory,
