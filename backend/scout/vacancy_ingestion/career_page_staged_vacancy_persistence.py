@@ -16,6 +16,7 @@ from scout.vacancy_ingestion.career_page_vacancy_staging_repository import (
 from scout.vacancy_ingestion.crawling.career_page_observation import (
     CareerPageCrawlResult,
 )
+from scout.vacancy_ingestion.extraction_error_diagnostics import safe_exception_detail
 from scout.vacancy_ingestion.vacancy_chunk_writer import VacancyChunkWriter
 
 __all__ = ["finish_crawl_run", "persist_staged_crawl"]
@@ -27,6 +28,7 @@ async def persist_staged_crawl(
     source_id: UUID,
     run_id: UUID,
     result: CareerPageCrawlResult,
+    batch_id: UUID | None = None,
 ) -> dict[str, Any]:
     complete = (
         result.complete
@@ -40,6 +42,7 @@ async def persist_staged_crawl(
         source_id,
         run_id,
         get_settings().extraction_persistence_chunk_size,
+        insert_only=batch_id is not None,
     )
     after_id = 0
     try:
@@ -64,5 +67,5 @@ async def persist_staged_crawl(
             "partial",
             writer,
             False,
-            f"Staged vacancy promotion failed ({type(error).__name__}).",
+            f"Staged vacancy promotion failed: {safe_exception_detail(error)}",
         )
