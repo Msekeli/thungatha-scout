@@ -1,21 +1,12 @@
-import re
-from urllib.parse import urljoin, urlparse
-
-from pydantic import BaseModel, Field
 from parsel import Selector
 
+from pydantic import BaseModel, Field
 from scout.ai.ai_request import AIRequest
 from scout.ai.ai_runtime import execute_ai_request
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.vacancy_ingestion.crawling.career_page_html_fields import valid_title
-_JOB_PATH = re.compile(
-    r"/(?:job|jobs|vacancy|vacancies|position|positions|opening|openings|"
-    r"opportunity|opportunities)(?:/|$)",
-    re.I,
-)
-
-
+from scout.vacancy_ingestion.crawling.career_page_ai_links import candidate_job_links
 class ExtractedJob(BaseModel):
     title: str = Field(min_length=5, max_length=180)
     url: str
@@ -36,7 +27,7 @@ def extract_vacancies_with_ai(
         return []
     selector = Selector(text=html)
     text = " ".join(selector.css("body ::text").getall())[:12000]
-    links = _candidate_links(selector, page_url)
+    links = candidate_job_links(selector, page_url)
     if not text.strip() or not links:
         return []
     prompt = (
@@ -90,20 +81,3 @@ def extract_vacancies_with_ai(
         )
     return jobs
 
-def _candidate_links(selector, page_url):
-    host = urlparse(page_url).hostname
-    links = []
-    for anchor in selector.css("a[href]"):
-        url = urljoin(page_url, anchor.attrib.get("href", ""))
-        parsed = urlparse(url)
-        if parsed.scheme != "https" or parsed.hostname != host:
-            continue
-        if not _JOB_PATH.search(parsed.path):
-            continue
-        if parsed.path.rstrip("/").rsplit("/", 1)[-1].lower() in {
-            "browse", "search", "list", "all"
-        }:
-            continue
-        label = " ".join(anchor.css("::text").getall()).strip()
-        links.append({"url": url, "label": label[:180]})
-    return links[:60]
