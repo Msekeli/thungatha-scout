@@ -18,6 +18,7 @@ from scout.vacancy_ingestion.career_page_staged_vacancy_finalization import (
 from scout.vacancy_ingestion.career_page_staged_vacancy_persistence import (
     persist_staged_crawl,
 )
+from scout.vacancy_ingestion.extraction_error_diagnostics import safe_exception_detail
 from scout.vacancy_ingestion.career_page_vacancy_batch_stager import (
     CareerPageVacancyBatchStager,
     start_career_page_run,
@@ -89,9 +90,11 @@ class CareerPageExtractionService:
                 self._connection_factory, source, source_id, run_id, result, batch_id
             )
         except Exception as error:  # noqa: BLE001
+            detail = safe_exception_detail(error)
             return finish_crawl_run(
                 self._connection_factory,
                 run_id,
                 "transient_failure",
-                f"Crawl failed ({type(error).__name__}).",
+                f"Crawl failed: {detail}",
+                diagnostics={"crawl_error": detail},
             )
