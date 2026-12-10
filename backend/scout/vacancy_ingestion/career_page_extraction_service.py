@@ -56,7 +56,7 @@ class CareerPageExtractionService:
                 result = replace(
                     result,
                     complete=False,
-                    detail="Duplicate vacancy identifiers were found across crawl pages.",
+                    detail="Duplicate vacancy IDs found across crawl pages.",
                 )
             persist_crawl_observations(
                 self._connection_factory, source_id, result, stager.sample
