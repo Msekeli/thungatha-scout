@@ -32,7 +32,9 @@ export function ExtractionBatchSourceDiagnostics({
       <p>
         Started {timestamp(source.started_at)} · Finished {timestamp(source.finished_at)}
       </p>
-      {["transient_failure", "rate_limited"].includes(source.status) && <p>Retryable on the next run</p>}
+      {["transient_failure", "rate_limited"].includes(source.status) && (
+        <p>Retryable on the next run</p>
+      )}
       {metrics.length > 0 && <p>{metrics.join(" · ")}</p>}
     </div>
   );
