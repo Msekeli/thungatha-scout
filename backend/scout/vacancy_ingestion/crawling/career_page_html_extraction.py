@@ -20,15 +20,7 @@ def parse_html_vacancies(html: str, page_url: str) -> list[NormalizedVacancy]:
     selector, found = Selector(text=html), {}
     for anchor in selector.css("a[href]"):
         url = urljoin(page_url, anchor.attrib.get("href", "").strip())
-        parsed = urlparse(url)
-        path = parsed.path
-        if (
-            parsed.hostname != urlparse(page_url).hostname
-            or not _JOB_PATH.search(path)
-            or _SKIP_PATH.search(path)
-            or _SKIP_ACTION.search(path)
-            or parsed.scheme != "https"
-        ):
+        if not _is_job_link(url, page_url):
             continue
         card = _job_card(anchor)
         title = _card_title(card) or _text(anchor)
@@ -107,4 +99,16 @@ def _valid_title(value):
         r"learn more|search|login|register)$",
         value.strip(),
         re.I,
+    )
+
+
+def _is_job_link(url, page_url):
+    parsed = urlparse(url)
+    path = parsed.path
+    return (
+        parsed.scheme == "https"
+        and parsed.hostname == urlparse(page_url).hostname
+        and bool(_JOB_PATH.search(path))
+        and not _SKIP_PATH.search(path)
+        and not _SKIP_ACTION.search(path)
     )
