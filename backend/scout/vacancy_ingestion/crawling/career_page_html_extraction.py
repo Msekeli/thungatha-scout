@@ -5,7 +5,11 @@ from parsel import Selector
 
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.vacancy_ingestion.crawling.career_page_html_fields import (
-    DESCRIPTION, LOCATION, labelled_text, text_content, valid_title,
+    DESCRIPTION,
+    LOCATION,
+    labelled_text,
+    text_content,
+    valid_title,
 )
 
 _JOB_PATH = re.compile(

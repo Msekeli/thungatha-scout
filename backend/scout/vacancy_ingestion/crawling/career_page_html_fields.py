@@ -25,5 +25,7 @@ def valid_title(value):
         return False
     return not re.search(
         r"^(apply|apply now|read more|view all|view role|view job|browse jobs|"
-        r"learn more|search|login|register)$", value.strip(), re.I
+        r"learn more|search|login|register)$",
+        value.strip(),
+        re.I,
     )
