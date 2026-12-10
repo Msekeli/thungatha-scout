@@ -67,7 +67,7 @@ export function ExtractionBatchSourceProgress({
                 <p className="truncate text-muted-foreground">
                   {source.adapter_key} · {source.source_url}
                 </p>
-                {source.detail && <p className="truncate text-destructive">{source.detail}</p>}
+                {source.detail && <p title={source.detail} className="truncate text-destructive">{source.detail}</p>}
                 <ExtractionBatchSourceDiagnostics source={source} />
               </div>
             </div>
