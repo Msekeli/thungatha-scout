@@ -327,16 +327,20 @@ This separates live operational state from historical reporting. It does not yet
 
 ### REC-08 — Live extraction monitoring UI
 
-**Status:** Not started; deliberately separate from REC-06.
+**Status:** Implementation in progress on `dev`; source-level diagnostics and terminal-state visibility wired through the API/UI on 10 December 2026. Verification pending.
 
-- Replace the confusing operations-dashboard presentation of a running batch with a clear live extraction experience.
-- Show overall batch state, elapsed time, source totals and honest progress without inventing percentages when totals are unknown.
-- Show each employer/source as queued, running, succeeded, partially completed, failed, cancelled or interrupted, with its current stage and meaningful counters.
-- Surface source-specific error category, readable diagnostic, retryability and timestamps.
-- Provide clear pause, resume and cancel actions with truthful transition states. A cancel request must visibly progress to a terminal state rather than remaining indefinitely on "Cancelling...".
-- Refresh live state automatically and distinguish live batch counts from historical source statistics.
-- Preserve the existing onboarding UI and initial extraction flow.
-- Reuse the existing batch and source-progress APIs where adequate; add only the smallest backend/API progress contract changes required for useful live detail.
+- The live Extraction view reuses the existing batch controls and polling workflow; onboarding and initial extraction remain unchanged.
+- Source progress now exposes the active source's current batch stage, persisted adapter/persistence diagnostics, source timestamps and terminal cancellation/interruption outcomes.
+- The UI displays page/provider totals, attempt/retry/timeout counts, inserted/existing-skipped/freshness-excluded/location-excluded/undated counters where diagnostics are available.
+- Transient and rate-limited source failures are identified as retryable on a subsequent run. Other source outcomes remain visible by their actual outcome category and diagnostic detail.
+- The batch summary displays received, inserted, existing-skipped and freshness-excluded totals. Source filters include cancelled and interrupted outcomes.
+- Pending sources in a cancelled or interrupted batch are no longer misleadingly shown as waiting.
+- Existing batch polling, pause/resume/cancel actions and separate report history remain in place.
+
+**Remaining work:**
+- Verify the live screen against a real application run, including cancellation transitioning to a terminal state; no runtime verification is claimed yet.
+- Confirm migration `0029-add-extraction-run-diagnostics.sql` is applied to the Scout database before using the diagnostics-backed query.
+- Review the existing batch-level stage and source outcome presentation during the live run, then correct any application issues found.
 
 **Acceptance:** An operator can tell what the worker is doing now, which sources are waiting/running/finished/failed, why a source failed, and whether cancellation has completed. The screen must not present stale or historical counts as live progress.
 
