@@ -16,6 +16,8 @@ def test_remote_role_with_verified_sa_place_is_eligible(raw):
     assert resolve_location(raw, REFERENCES).status == "resolved"
 
 
-@pytest.mark.parametrize("raw", ["Remote - South Africa", "Remote - Worldwide", "Remote"])
+@pytest.mark.parametrize(
+    "raw", ["Remote - South Africa", "Remote - Worldwide", "Remote"]
+)
 def test_unanchored_remote_location_is_excluded(raw):
     assert resolve_location(raw, REFERENCES).status == "excluded_remote"

@@ -29,7 +29,6 @@ def test_remote_is_excluded_even_when_sa_is_mentioned():
     )
 
 
-
 def test_explicit_province_disambiguates_collision():
     result = resolve_location("Brooklyn, Gauteng", REFERENCES)
     assert result.status == "resolved"
