@@ -2,6 +2,7 @@ import { Activity } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { ExtractionBatch } from "../api";
 import { ExtractionBatchProgressRing } from "./ExtractionBatchProgressRing";
+import { ExtractionBatchVacancyTotals } from "./extraction-batch-vacancy-totals";
 import { extractionBatchProgressPercent } from "./extraction-batch-progress";
 import {
   failedSourceStates,
@@ -79,13 +80,7 @@ export function ExtractionBatchRunSummary({
             <strong>{running}</strong> running
           </span>
         </div>
-        {batch && (
-          <p className="text-xs text-muted-foreground">
-            {batch.vacancies_received} received · {batch.vacancies_inserted} inserted ·{" "}
-            {batch.vacancies_unchanged} existing skipped · {batch.vacancies_excluded_freshness}{" "}
-            freshness excluded
-          </p>
-        )}
+        {batch && <ExtractionBatchVacancyTotals batch={batch} />}
         {batch?.current_stage && active && (
           <p className="text-xs text-muted-foreground">
             {batch.current_stage.replaceAll("_", " ")}
