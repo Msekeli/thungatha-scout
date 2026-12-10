@@ -65,7 +65,11 @@ def extract_vacancies_with_ai(
             NormalizedVacancy(
                 external_job_id=item.url,
                 title=item.title.strip(),
-                description=item.description,
+                description=(
+                item.description
+                if item.description and item.description.casefold() in text.casefold()
+                else None
+            ),
                 location_text=item.location,
                 department=None,
                 office=None,
