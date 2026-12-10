@@ -30,14 +30,18 @@ def test_remote_is_excluded_even_when_sa_is_mentioned():
 
 
 @pytest.mark.parametrize(
-    "raw", ["Remote - Cape Town", "Cape Town, Remote", "Remote role based in Stellenbosch"]
+    "raw",
+    ["Remote - Cape Town", "Cape Town, Remote", "Remote role based in Stellenbosch"],
 )
 def test_remote_role_with_verified_sa_place_is_eligible(raw):
     assert resolve_location(raw, REFERENCES).status == "resolved"
 
 
 def test_remote_country_only_remains_excluded():
-    assert resolve_location("Remote - South Africa", REFERENCES).status == "excluded_remote"
+    assert (
+        resolve_location("Remote - South Africa", REFERENCES).status
+        == "excluded_remote"
+    )
 
 
 def test_explicit_province_disambiguates_collision():
