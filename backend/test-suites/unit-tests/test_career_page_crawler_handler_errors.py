@@ -2,6 +2,8 @@ from asyncio import run
 from types import SimpleNamespace
 
 from scout.vacancy_ingestion.crawling import career_page_crawler as module
+from scout.vacancy_ingestion.crawling import career_page_http_crawler
+from scout.vacancy_ingestion.crawling import career_page_extraction_strategy
 
 
 def test_batch_handler_error_is_preserved(monkeypatch):
@@ -23,11 +25,11 @@ def test_batch_handler_error_is_preserved(monkeypatch):
             context = SimpleNamespace(request=SimpleNamespace(url=urls[0]))
             await self.handler(context)
 
-    monkeypatch.setattr(module, "HttpCrawler", FakeCrawler)
+    monkeypatch.setattr(career_page_http_crawler, "HttpCrawler", FakeCrawler)
     monkeypatch.setattr(module, "validate_public_career_url", lambda url: url)
     monkeypatch.setattr(module, "read_bounded_body", _body)
     monkeypatch.setattr(
-        module,
+        career_page_extraction_strategy,
         "observe_page",
         lambda *args: SimpleNamespace(
             vacancies=[object()], outcome="success", platform_key="workday"
@@ -57,4 +59,5 @@ def _settings():
         crawler_max_concurrency=1,
         crawler_respect_robots_txt=True,
         crawler_max_response_bytes=1024,
+        crawler_browser_fallback_enabled=False,
     )
