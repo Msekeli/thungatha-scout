@@ -19,7 +19,7 @@ export function ExtractionBatchRunSummary({
 }) {
   const progress = batch?.source_progress ?? [];
   const count = (status: string) => progress.filter((source) => source.status === status).length;
-  const succeeded = count("succeeded");
+  const succeeded = count("succeeded") + count("empty");
   const failed = progress.filter((source) => failedSourceStates.includes(source.status)).length;
   const waiting = count("pending");
   const running = count("running");
