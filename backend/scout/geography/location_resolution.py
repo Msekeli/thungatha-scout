@@ -71,8 +71,6 @@ def _overall_status(components, resolved, ambiguous) -> ResolutionStatus:
 
 
 def _resolve_part(part: str, references: list[LocationReference]) -> LocationComponent:
-    if contains_remote(part):
-        return LocationComponent(part, "excluded_remote", (), ("explicit_remote",))
     if normalize_location(part) in {"south africa", "za", "zaf"} | explicit_provinces(
         part
     ):
@@ -80,6 +78,8 @@ def _resolve_part(part: str, references: list[LocationReference]) -> LocationCom
             part, "unresolved", (), ("insufficient_location_detail",)
         )
     found = match_place(part, references)
+    if contains_remote(part) and not found:
+        return LocationComponent(part, "excluded_remote", (), ("explicit_remote",))
     ids = tuple(sorted({item.geoname_id for item, _ in found}))
     if len(ids) > 1:
         return LocationComponent(part, "ambiguous", ids, ("name_collision",))
