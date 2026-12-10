@@ -49,6 +49,4 @@ def test_generic_parser_leaves_external_ats_links_for_adapter_routing():
       <a href="https://jobs.lever.co/example/123">View role</a>
     </article>
     """
-    assert parse_html_vacancies(
-        html, "https://employer.example/careers"
-    ) == []
+    assert parse_html_vacancies(html, "https://employer.example/careers") == []
