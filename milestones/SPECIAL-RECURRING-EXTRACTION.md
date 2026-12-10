@@ -302,6 +302,9 @@ Diagnostics record field presence and measurable content signals only. They do n
 
 ### REC-07 — Regression testing and acceptance
 
+**Status:** Outstanding; focused regression coverage has been added, but tests and quality gates have not been executed.
+
+- Added `backend/test-suites/unit-tests/test_extraction_batch_source_diagnostics.py` to cover source diagnostics exposure, batch-state terminal mapping and the source-progress query parameters.
 - Test insertion-only persistence and duplicate conflicts.
 - Test freshness boundaries, unknown dates and changed content for existing identities.
 - Inject transient failures, rate limits, timeouts and retry exhaustion; verify bounded attempts and honest final outcomes.
