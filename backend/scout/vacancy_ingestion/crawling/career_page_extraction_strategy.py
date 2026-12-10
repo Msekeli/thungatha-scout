@@ -41,7 +41,10 @@ async def run_browser_fallback(result, start_url, settings, on_batch=None):
         return result
     if any(page.platform_key for page in result.observations):
         return result
-    blocked = {"blocked", "rate_limited", "response_too_large"}
+    blocked = {
+        "blocked", "rate_limited", "response_too_large",
+        "unsupported_content_type", "http_failure",
+    }
     if result.skipped_urls or any(
         page.outcome in blocked for page in result.observations
     ):
