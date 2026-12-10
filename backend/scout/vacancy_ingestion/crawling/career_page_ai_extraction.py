@@ -10,7 +10,8 @@ from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 
 _JOB_PATH = re.compile(
-    r"/(?:job|jobs|vacancy|vacancies|position|positions|opening|openings)(?:/|$)",
+    r"/(?:job|jobs|vacancy|vacancies|position|positions|opening|openings|"
+    r"opportunity|opportunities)(?:/|$)",
     re.I,
 )
 
@@ -53,7 +54,15 @@ def extract_vacancies_with_ai(
     source_urls = {item["url"] for item in links}
     jobs = []
     for item in response.structured_output.vacancies:
-        if item.url not in source_urls or item.evidence not in text:
+        if (
+            item.url not in source_urls
+            or item.evidence not in text
+            or item.title.casefold() not in text.casefold()
+            or (
+                item.location
+                and item.location.casefold() not in text.casefold()
+            )
+        ):
             continue
         jobs.append(NormalizedVacancy(
             external_job_id=item.url,
