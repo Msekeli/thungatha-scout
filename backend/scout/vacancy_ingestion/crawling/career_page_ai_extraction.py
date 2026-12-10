@@ -58,30 +58,29 @@ def extract_vacancies_with_ai(
             item.url not in source_urls
             or item.evidence not in text
             or item.title.casefold() not in text.casefold()
-            or (
-                item.location
-                and item.location.casefold() not in text.casefold()
-            )
+            or (item.location and item.location.casefold() not in text.casefold())
         ):
             continue
-        jobs.append(NormalizedVacancy(
-            external_job_id=item.url,
-            title=item.title.strip(),
-            description=item.description,
-            location_text=item.location,
-            department=None,
-            office=None,
-            application_url=item.url,
-            published_at=None,
-            source_updated_at=None,
-            raw_payload={
-                "extraction_method": "ai_page_interpretation",
-                "evidence": item.evidence,
-                "page_url": page_url,
-                "provider": response.provider,
-                "model": response.model,
-            },
-        ))
+        jobs.append(
+            NormalizedVacancy(
+                external_job_id=item.url,
+                title=item.title.strip(),
+                description=item.description,
+                location_text=item.location,
+                department=None,
+                office=None,
+                application_url=item.url,
+                published_at=None,
+                source_updated_at=None,
+                raw_payload={
+                    "extraction_method": "ai_page_interpretation",
+                    "evidence": item.evidence,
+                    "page_url": page_url,
+                    "provider": response.provider,
+                    "model": response.model,
+                },
+            )
+        )
     return jobs
 
 

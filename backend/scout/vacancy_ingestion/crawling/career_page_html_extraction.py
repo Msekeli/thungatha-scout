@@ -7,7 +7,8 @@ from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVac
 
 _JOB_PATH = re.compile(
     r"/(?:job|jobs|vacancy|vacancies|position|positions|opening|openings|"
-    r"opportunity|opportunities)(?:/|$)", re.I
+    r"opportunity|opportunities)(?:/|$)",
+    re.I,
 )
 _SKIP_PATH = re.compile(r"/(?:jobs?|careers?|vacancies?)/?$", re.I)
 _SKIP_ACTION = re.compile(r"/(?:browse|search|list|all)/?$", re.I)
@@ -20,8 +21,12 @@ def parse_html_vacancies(html: str, page_url: str) -> list[NormalizedVacancy]:
     for anchor in selector.css("a[href]"):
         url = urljoin(page_url, anchor.attrib.get("href", "").strip())
         path = urlparse(url).path
-        if (not _JOB_PATH.search(path) or _SKIP_PATH.search(path)
-                or _SKIP_ACTION.search(path) or urlparse(url).scheme != "https"):
+        if (
+            not _JOB_PATH.search(path)
+            or _SKIP_PATH.search(path)
+            or _SKIP_ACTION.search(path)
+            or urlparse(url).scheme != "https"
+        ):
             continue
         card = _job_card(anchor)
         title = _card_title(card) or _text(anchor)
@@ -46,8 +51,14 @@ def _job_card(anchor):
 
 def _card_title(card):
     node = Selector(text=card)
-    for query in ("h1::text", "h2::text", "h3::text", "h4::text",
-                  "[itemprop='title']::text", "[class*='title']::text"):
+    for query in (
+        "h1::text",
+        "h2::text",
+        "h3::text",
+        "h4::text",
+        "[itemprop='title']::text",
+        "[class*='title']::text",
+    ):
         value = node.css(query).get()
         if _valid_title(value):
             return value.strip()
@@ -57,11 +68,15 @@ def _card_title(card):
 def _vacancy(card, title, url, page_url):
     node = Selector(text=card)
     return NormalizedVacancy(
-        external_job_id=url, title=title.strip(),
+        external_job_id=url,
+        title=title.strip(),
         description=_labelled_text(node, _DESCRIPTION),
         location_text=_labelled_text(node, _LOCATION),
-        department=None, office=None, application_url=url,
-        published_at=None, source_updated_at=None,
+        department=None,
+        office=None,
+        application_url=url,
+        published_at=None,
+        source_updated_at=None,
         raw_payload={"extraction_method": "html_job_card", "page_url": page_url},
     )
 
@@ -77,8 +92,9 @@ def _labelled_text(node, labels):
 
 
 def _text(node):
-    return " ".join(part.strip() for part in node.css("::text").getall()
-                    if part.strip())
+    return " ".join(
+        part.strip() for part in node.css("::text").getall() if part.strip()
+    )
 
 
 def _valid_title(value):
@@ -86,5 +102,7 @@ def _valid_title(value):
         return False
     return not re.search(
         r"^(apply|apply now|read more|view all|view role|view job|browse jobs|"
-        r"learn more|search|login|register)$", value.strip(), re.I
+        r"learn more|search|login|register)$",
+        value.strip(),
+        re.I,
     )

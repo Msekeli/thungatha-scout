@@ -13,9 +13,10 @@ from scout.vacancy_ingestion.crawling.career_page_extraction_strategy import (
 def test_browser_fallback_is_opt_in():
     result = CareerPageCrawlResult((), True, (), ())
     settings = SimpleNamespace(crawler_browser_fallback_enabled=False)
-    assert asyncio.run(
-        run_browser_fallback(result, "https://example.com", settings)
-    ) is result
+    assert (
+        asyncio.run(run_browser_fallback(result, "https://example.com", settings))
+        is result
+    )
 
 
 def test_browser_fallback_runs_when_http_found_no_vacancies(monkeypatch):
@@ -29,9 +30,7 @@ def test_browser_fallback_runs_when_http_found_no_vacancies(monkeypatch):
     monkeypatch.setattr(browser, "crawl_rendered_pages", fake_crawl)
     result = CareerPageCrawlResult((), True, (), ())
     settings = SimpleNamespace(crawler_browser_fallback_enabled=True)
-    output = asyncio.run(
-        run_browser_fallback(result, "https://example.com", settings)
-    )
+    output = asyncio.run(run_browser_fallback(result, "https://example.com", settings))
     assert calls == ["https://example.com"]
     assert output.complete is True
 
@@ -40,6 +39,7 @@ def test_browser_fallback_skips_when_http_already_found_vacancies():
     page = SimpleNamespace(vacancies=(object(),), vacancies_found=1, platform_key=None)
     result = CareerPageCrawlResult((page,), True, (), ())
     settings = SimpleNamespace(crawler_browser_fallback_enabled=True)
-    assert asyncio.run(
-        run_browser_fallback(result, "https://example.com", settings)
-    ) is result
+    assert (
+        asyncio.run(run_browser_fallback(result, "https://example.com", settings))
+        is result
+    )

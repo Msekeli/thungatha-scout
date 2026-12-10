@@ -9,9 +9,12 @@ def test_ai_is_not_called_when_disabled(monkeypatch):
 
     monkeypatch.setattr(module, "execute_ai_request", fail)
     settings = SimpleNamespace(ai_enabled=False)
-    assert module.extract_vacancies_with_ai(
-        '<a href="/jobs/1">Engineer</a>', "https://example.com", settings
-    ) == []
+    assert (
+        module.extract_vacancies_with_ai(
+            '<a href="/jobs/1">Engineer</a>', "https://example.com", settings
+        )
+        == []
+    )
 
 
 def test_ai_output_must_match_source_link_and_exact_page_evidence(monkeypatch):
@@ -24,7 +27,8 @@ def test_ai_output_must_match_source_link_and_exact_page_evidence(monkeypatch):
     )
     structured = SimpleNamespace(vacancies=[job])
     monkeypatch.setattr(
-        module, "execute_ai_request",
+        module,
+        "execute_ai_request",
         lambda *args, **kwargs: SimpleNamespace(
             structured_output=structured, provider="test", model="test-model"
         ),
@@ -54,10 +58,12 @@ def test_ai_cannot_invent_a_job_url(monkeypatch):
         evidence="Software Engineer is an open role",
     )
     monkeypatch.setattr(
-        module, "execute_ai_request",
+        module,
+        "execute_ai_request",
         lambda *args, **kwargs: SimpleNamespace(
             structured_output=SimpleNamespace(vacancies=[job]),
-            provider="test", model="test-model",
+            provider="test",
+            model="test-model",
         ),
     )
     html = """
@@ -66,7 +72,8 @@ def test_ai_cannot_invent_a_job_url(monkeypatch):
     </body>
     """
     jobs = module.extract_vacancies_with_ai(
-        html, "https://example.com/careers",
+        html,
+        "https://example.com/careers",
         SimpleNamespace(ai_enabled=True),
     )
     assert jobs == []
