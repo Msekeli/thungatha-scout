@@ -6,26 +6,25 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
-from scout.settings import get_settings
-
 from scout.persistence.employer_source_repository import EmployerSourceRepository
+from scout.settings import get_settings
+from scout.vacancy_ingestion.adapter_retrieval import retrieve_adapter_stream
+from scout.vacancy_ingestion.recurring_adapter_retrieval import (
+    retrieve_recurring_adapter,
+)
+from scout.vacancy_ingestion.source_extraction_errors import UnsupportedAdapterError
 from scout.vacancy_ingestion.source_extraction_finalization import (
     finish_cancelled_source_extraction,
     finish_failed_source_extraction,
     finish_source_extraction,
 )
-from scout.vacancy_ingestion.recurring_adapter_retrieval import (
-    retrieve_recurring_adapter,
-)
-from scout.vacancy_ingestion.adapter_retrieval import retrieve_adapter_stream
 from scout.vacancy_ingestion.source_extraction_lookup import (
     get_source_for_extraction,
 )
-from scout.vacancy_ingestion.source_extraction_errors import UnsupportedAdapterError
+from scout.vacancy_ingestion.source_extraction_pipeline import create_vacancy_writer
 from scout.vacancy_ingestion.source_extraction_run_start import (
     start_source_extraction_run,
 )
-from scout.vacancy_ingestion.source_extraction_pipeline import create_vacancy_writer
 
 
 async def execute_source_extraction(
