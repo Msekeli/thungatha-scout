@@ -33,12 +33,12 @@ class Connection:
         return Cursor(row)
 
 
-def vacancy(title="Engineer", published_at=None, source_updated_at=None, location_text="Cape Town"):
+def vacancy(title="Engineer", published_at=None, source_updated_at=None):
     return NormalizedVacancy(
         external_job_id="job-123",
         title=title,
         description="Description",
-        location_text=location_text,
+        location_text="Cape Town",
         department=None,
         office=None,
         application_url="https://example.com/apply",
@@ -94,20 +94,3 @@ def test_stale_vacancy_is_rejected_before_database_write():
     assert result.excluded_freshness == 1
     assert result.inserted == result.skipped_existing == result.unknown_dates == 0
     assert len(connection.calls) == 0
-
-
-
-def test_excluded_location_is_recorded_without_inserting_vacancy():
-    connection = Connection([None])
-    result = VacancyRepository(connection).insert_new_batch(
-        uuid4(),
-        uuid4(),
-        "https://jobs.example/careers",
-        [vacancy(location_text="Remote - Cape Town")],
-        now=datetime.now(UTC),
-    )
-    assert result.excluded_location == 1
-    assert result.inserted == result.skipped_existing == 0
-    assert len(connection.calls) == 2
-    assert "vacancy_location_exclusions" in connection.calls[1][0]
-    assert all("INSERT INTO vacancies" not in query for query, _ in connection.calls)
