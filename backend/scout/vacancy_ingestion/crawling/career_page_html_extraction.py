@@ -69,8 +69,8 @@ def _vacancy(card, title, url, page_url):
     return NormalizedVacancy(
         external_job_id=url,
         title=title.strip(),
-        description=labelledtext_content(node, DESCRIPTION),
-        location_text=labelledtext_content(node, LOCATION),
+        description=labelled_text(node, DESCRIPTION),
+        location_text=labelled_text(node, LOCATION),
         department=None,
         office=None,
         application_url=url,
