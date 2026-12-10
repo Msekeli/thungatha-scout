@@ -15,13 +15,7 @@ const failedStates = [
 export const isFailedSourceProgress = (status: string) => failedStates.includes(status);
 
 export const sourceProgressLabel = (status: string) =>
-  status === "pending"
-    ? "Waiting"
-    : status === "running"
-      ? "Running"
-      : status === "succeeded"
-        ? "Completed"
-        : status.replaceAll("_", " ");
+  ({ pending: "Waiting", running: "Running", succeeded: "Completed", partial: "Partial", cancelled: "Cancelled", interrupted: "Interrupted" }[status] ?? status.replaceAll("_", " "));
 
 export function sourceProgressElapsed(source: ExtractionBatchSourceProgress): string {
   if (!source.started_at) return "—";
@@ -38,6 +32,6 @@ export function matchesSourceProgressFilters(
   return (
     source.employer_name.toLowerCase().includes(search.toLowerCase()) &&
     (status === "all" ||
-      (status === "failed" ? isFailedSourceProgress(source.status) : source.status === status))
+      (status === "failed" ? isFailedSourceProgress(source.status) : status === "stopped" ? ["cancelled", "interrupted"].includes(source.status) : source.status === status))
   );
 }
