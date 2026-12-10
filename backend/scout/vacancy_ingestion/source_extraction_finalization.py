@@ -1,6 +1,6 @@
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
-from scout.vacancy_ingestion.source_extraction_pipeline import finish_vacancy_run
 from scout.vacancy_ingestion.extraction_error_diagnostics import safe_exception_detail
+from scout.vacancy_ingestion.source_extraction_pipeline import finish_vacancy_run
 
 
 def finish_failed_source_extraction(factory, run_id, error, writer):
