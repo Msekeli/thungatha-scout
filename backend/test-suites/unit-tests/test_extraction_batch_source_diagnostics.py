@@ -32,6 +32,6 @@ def test_source_progress_exposes_diagnostics_and_terminal_source_states():
     result = repository.list_source_progress(batch_id)
 
     assert result[0]["diagnostics"] == diagnostics
-    assert connection.parameters == (batch_id, batch_id, batch_id)
+    assert connection.parameters == (batch_id, batch_id)
     assert "batch.state IN ('cancelled', 'interrupted')" in connection.query
     assert "run.diagnostics" in connection.query
