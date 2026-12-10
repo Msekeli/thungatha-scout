@@ -1,7 +1,10 @@
 from scout.persistence.extraction_run_repository import ExtractionRunRepository
+from scout.vacancy_ingestion.extraction_error_diagnostics import safe_exception_detail
 
 
 def finish_failed_source_extraction(factory, run_id, error, writer):
+    cause = error.__cause__ or error
+    detail = safe_exception_detail(cause)
     with factory() as connection, connection.transaction():
         return ExtractionRunRepository(connection).finish(
             run_id,
@@ -10,11 +13,11 @@ def finish_failed_source_extraction(factory, run_id, error, writer):
             writer.inserted,
             writer.updated,
             False,
-            f"Extraction persistence failed ({type(error).__name__}).",
+            f"Extraction persistence failed: {detail}",
             writer.unchanged,
             writer.excluded_freshness,
             reconcile_missing=not writer.insert_only,
-            diagnostics=writer.diagnostics(),
+            diagnostics={**writer.diagnostics(), "persistence_error": detail},
         )
 
 
