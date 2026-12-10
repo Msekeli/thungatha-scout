@@ -6,6 +6,8 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
+from scout.settings import get_settings
+
 from scout.persistence.employer_source_repository import EmployerSourceRepository
 from scout.vacancy_ingestion.source_extraction_finalization import (
     finish_cancelled_source_extraction,
