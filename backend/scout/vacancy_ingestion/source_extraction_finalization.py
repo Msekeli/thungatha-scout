@@ -35,6 +35,11 @@ def finish_source_extraction(connection, run_id, result, writer):
         **writer.diagnostics(),
     }
     return finish_vacancy_run(
-        connection, run_id, result.outcome, writer, result.complete,
-        result.detail, diagnostics
+        connection,
+        run_id,
+        result.outcome,
+        writer,
+        result.complete,
+        result.detail,
+        diagnostics,
     )

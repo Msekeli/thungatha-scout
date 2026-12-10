@@ -25,8 +25,7 @@ def _crawl_diagnostics(result):
     return {
         "pages_observed": len(result.observations),
         "vacancies_found": sum(
-            page.vacancies_found or len(page.vacancies)
-            for page in result.observations
+            page.vacancies_found or len(page.vacancies) for page in result.observations
         ),
         "failed_request_count": len(result.failed_urls),
         "skipped_request_count": len(result.skipped_urls),
@@ -74,7 +73,12 @@ async def persist_staged_crawl(
         outcome = ("success" if writer.received else "empty") if complete else "partial"
         detail = result.detail or ("Crawl was partial." if not complete else None)
         return finish_staged_crawl(
-            factory, run_id, outcome, writer, complete, detail,
+            factory,
+            run_id,
+            outcome,
+            writer,
+            complete,
+            detail,
             {"crawl": _crawl_diagnostics(result)},
         )
     except Exception as error:  # noqa: BLE001

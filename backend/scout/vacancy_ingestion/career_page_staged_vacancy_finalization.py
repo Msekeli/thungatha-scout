@@ -21,6 +21,12 @@ def finish_crawl_run(
     with factory() as connection, connection.transaction():
         CareerPageVacancyStagingRepository(connection).delete_run(run_id)
         return ExtractionRunRepository(connection).finish(
-            run_id, outcome, 0, 0, 0, complete, detail,
+            run_id,
+            outcome,
+            0,
+            0,
+            0,
+            complete,
+            detail,
             diagnostics=diagnostics or {},
         )

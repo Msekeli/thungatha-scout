@@ -18,7 +18,8 @@ def test_writer_policy_is_shared_by_onboarding_and_recurring(monkeypatch):
 
     monkeypatch.setattr(pipeline, "VacancyChunkWriter", Writer)
     monkeypatch.setattr(
-        pipeline, "get_settings",
+        pipeline,
+        "get_settings",
         lambda: type("Settings", (), {"extraction_persistence_chunk_size": 20})(),
     )
 
@@ -53,15 +54,19 @@ def test_shared_finalizer_applies_mode_specific_reconciliation(monkeypatch):
 
     monkeypatch.setattr(pipeline, "ExtractionRunRepository", Runs)
     result = pipeline.finish_vacancy_run(
-        _Connection(), uuid4(), "success", Writer(), True, None,
+        _Connection(),
+        uuid4(),
+        "success",
+        Writer(),
+        True,
+        None,
         {"retrieval": {"pages": 3}},
     )
 
     assert result == {"outcome": "success"}
     assert captured["reconcile_missing"] is False
-    assert captured["diagnostics"] == {
-        "writer": "shared", "retrieval": {"pages": 3}
-    }
+    assert captured["diagnostics"] == {"writer": "shared", "retrieval": {"pages": 3}}
+
 
 def test_shared_finalizer_preserves_onboarding_reconciliation(monkeypatch):
     captured = {}
@@ -82,8 +87,6 @@ def test_shared_finalizer_preserves_onboarding_reconciliation(monkeypatch):
             return {}
 
     monkeypatch.setattr(pipeline, "ExtractionRunRepository", Runs)
-    pipeline.finish_vacancy_run(
-        _Connection(), uuid4(), "success", Writer(), True, None
-    )
+    pipeline.finish_vacancy_run(_Connection(), uuid4(), "success", Writer(), True, None)
 
     assert captured["reconcile_missing"] is True
