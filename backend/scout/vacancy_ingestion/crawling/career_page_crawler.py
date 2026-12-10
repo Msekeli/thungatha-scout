@@ -18,6 +18,7 @@ from scout.vacancy_ingestion.crawling.career_page_url_validation import (
     validate_public_career_url,
     validated_discovered_links,
 )
+from scout.vacancy_ingestion.extraction_error_diagnostics import safe_exception_detail
 
 VacancyBatchHandler = Callable[[list[NormalizedVacancy]], Awaitable[None]]
 
@@ -33,6 +34,7 @@ class CareerPageCrawler:
             raise RuntimeError("Career-page crawling is disabled.")
         safe_start_url = validate_public_career_url(start_url)
         observations, failed, skipped = [], [], []
+        handler_error = None
         crawler = HttpCrawler(
             max_requests_per_crawl=self._settings.crawler_max_requests_per_run,
             max_crawl_depth=self._settings.crawler_max_depth,
@@ -53,12 +55,17 @@ class CareerPageCrawler:
 
         @crawler.router.default_handler
         async def handle_page(context: HttpCrawlingContext) -> None:
+            nonlocal handler_error
             body, too_large = await read_bounded_body(
                 context, self._settings.crawler_max_response_bytes
             )
             observation = observe_page(context, body, too_large)
             if on_batch and observation.vacancies:
-                await on_batch(list(observation.vacancies))
+                try:
+                    await on_batch(list(observation.vacancies))
+                except Exception as error:
+                    handler_error = error
+                    raise
                 observation = replace(
                     observation,
                     vacancies_found=len(observation.vacancies),
@@ -83,12 +90,13 @@ class CareerPageCrawler:
         try:
             await crawler.run([safe_start_url])
         except Exception as error:  # noqa: BLE001
+            detail = safe_exception_detail(handler_error or error)
             return CareerPageCrawlResult(
                 tuple(observations),
                 False,
                 tuple(failed),
                 tuple(skipped),
-                f"Crawl interrupted ({type(error).__name__}).",
+                f"Crawl interrupted: {detail}",
             )
         complete = bool(observations) and not failed and not skipped
         complete = complete and all(item.outcome == "success" for item in observations)
