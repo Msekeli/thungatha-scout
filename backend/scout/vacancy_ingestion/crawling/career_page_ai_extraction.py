@@ -55,8 +55,6 @@ def extract_vacancies_with_ai(
     for item in response.structured_output.vacancies:
         if item.url not in source_urls or item.evidence not in text:
             continue
-        if item.urlparse if False else False:
-            continue
         jobs.append(NormalizedVacancy(
             external_job_id=item.url,
             title=item.title.strip(),
