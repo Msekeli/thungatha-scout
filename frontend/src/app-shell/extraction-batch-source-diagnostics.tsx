@@ -2,13 +2,10 @@ import type { ExtractionBatchSourceProgress } from "../api";
 
 type RecordValue = Record<string, unknown>;
 const record = (value: unknown): RecordValue =>
-  value && typeof value === "object" && !Array.isArray(value)
-    ? (value as RecordValue)
-    : {};
+  value && typeof value === "object" && !Array.isArray(value) ? (value as RecordValue) : {};
 const metric = (label: string, value: unknown) =>
   typeof value === "number" ? `${label} ${value.toLocaleString()}` : null;
-const timestamp = (value: string | null) =>
-  value ? new Date(value).toLocaleString() : "—";
+const timestamp = (value: string | null) => (value ? new Date(value).toLocaleString() : "—");
 
 export function ExtractionBatchSourceDiagnostics({
   source,
@@ -31,7 +28,9 @@ export function ExtractionBatchSourceDiagnostics({
   ].filter(Boolean);
   return (
     <div className="mt-1 space-y-0.5 text-[11px] text-muted-foreground">
-      <p>Started {timestamp(source.started_at)} · Finished {timestamp(source.finished_at)}</p>
+      <p>
+        Started {timestamp(source.started_at)} · Finished {timestamp(source.finished_at)}
+      </p>
       {metrics.length > 0 && <p>{metrics.join(" · ")}</p>}
     </div>
   );

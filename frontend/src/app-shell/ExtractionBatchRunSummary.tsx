@@ -79,7 +79,13 @@ export function ExtractionBatchRunSummary({
             <strong>{running}</strong> running
           </span>
         </div>
-        {batch && <p className="text-xs text-muted-foreground">{batch.vacancies_received} received · {batch.vacancies_inserted} inserted · {batch.vacancies_unchanged} existing skipped · {batch.vacancies_excluded_freshness} freshness excluded</p>}
+        {batch && (
+          <p className="text-xs text-muted-foreground">
+            {batch.vacancies_received} received · {batch.vacancies_inserted} inserted ·{" "}
+            {batch.vacancies_unchanged} existing skipped · {batch.vacancies_excluded_freshness}{" "}
+            freshness excluded
+          </p>
+        )}
         {batch?.current_stage && active && (
           <p className="text-xs text-muted-foreground">
             {batch.current_stage.replaceAll("_", " ")}
