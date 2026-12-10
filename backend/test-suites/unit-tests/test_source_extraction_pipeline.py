@@ -61,3 +61,28 @@ def test_shared_finalizer_applies_mode_specific_reconciliation(monkeypatch):
     assert captured["diagnostics"] == {
         "writer": "shared", "retrieval": {"pages": 3}
     }
+
+def test_shared_finalizer_preserves_onboarding_reconciliation(monkeypatch):
+    captured = {}
+
+    class Writer:
+        insert_only = False
+        received = inserted = updated = unchanged = excluded_freshness = 0
+
+        def diagnostics(self):
+            return {}
+
+    class Runs:
+        def __init__(self, connection):
+            pass
+
+        def finish(self, *args, **kwargs):
+            captured.update(kwargs)
+            return {}
+
+    monkeypatch.setattr(pipeline, "ExtractionRunRepository", Runs)
+    pipeline.finish_vacancy_run(
+        _Connection(), uuid4(), "success", Writer(), True, None
+    )
+
+    assert captured["reconcile_missing"] is True
