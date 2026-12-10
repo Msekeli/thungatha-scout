@@ -1,4 +1,4 @@
-from scout.persistence.extraction_run_repository import ExtractionRunRepository
+from scout.vacancy_ingestion.source_extraction_pipeline import finish_vacancy_run
 from scout.vacancy_ingestion.career_page_vacancy_staging_repository import (
     CareerPageVacancyStagingRepository,
 )
@@ -7,18 +7,8 @@ from scout.vacancy_ingestion.career_page_vacancy_staging_repository import (
 def finish_staged_crawl(factory, run_id, outcome, writer, complete, detail):
     with factory() as connection, connection.transaction():
         CareerPageVacancyStagingRepository(connection).delete_run(run_id)
-        return ExtractionRunRepository(connection).finish(
-            run_id,
-            outcome,
-            writer.received,
-            writer.inserted,
-            writer.updated,
-            complete,
-            detail,
-            writer.unchanged,
-            writer.excluded_freshness,
-            reconcile_missing=not writer.insert_only,
-            diagnostics=writer.diagnostics(),
+        return finish_vacancy_run(
+            connection, run_id, outcome, writer, complete, detail
         )
 
 
