@@ -4,5 +4,5 @@ def register_failure_handlers(crawler, failed, skipped):
         failed.append(context.request.url)
 
     @crawler.on_skipped_request
-    async def handle_skipped(request):
-        skipped.append(request.url)
+    async def handle_skipped(url, reason):
+        skipped.append(url)
