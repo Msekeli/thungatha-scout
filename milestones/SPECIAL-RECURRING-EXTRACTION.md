@@ -302,9 +302,12 @@ Diagnostics record field presence and measurable content signals only. They do n
 
 ### REC-07 — Regression testing and acceptance
 
-**Status:** Outstanding; focused regression coverage has been added, but tests and quality gates have not been executed.
+**Status:** Outstanding; focused regression coverage has been added. Automatic repository formatting passed on 10 December 2026. Architecture Compliance stopped at the file-line-limit gate; the test suites and frontend checks were skipped.
 
 - Added `backend/test-suites/unit-tests/test_extraction_batch_source_diagnostics.py` to cover source diagnostics exposure, batch-state terminal mapping and the source-progress query parameters.
+- The changed source-progress component was split to remain within the 100-line limit.
+- The remaining five pre-existing line-limit violations are `extraction_batch_worker.py` (134), `extraction_batch_service.py` (126), `test_extraction_run_repository_deltas.py` (114), `ExtractionBatchReportHistory.tsx` (110) and `test_extraction_batch_read_operations.py` (102). These protected files were not changed.
+- The backend test suite, frontend regression tests, TypeScript check and frontend build did not run because the architecture workflow stopped at the line-limit gate.
 - Test insertion-only persistence and duplicate conflicts.
 - Test freshness boundaries, unknown dates and changed content for existing identities.
 - Inject transient failures, rate limits, timeouts and retry exhaustion; verify bounded attempts and honest final outcomes.
