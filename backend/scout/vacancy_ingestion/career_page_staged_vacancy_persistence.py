@@ -36,7 +36,9 @@ def _crawl_diagnostics(result):
                 "status_code": page.status_code,
                 "content_type": page.content_type,
                 "platform_key": page.platform_key,
+                "page_title": page.page_title,
                 "outcome": page.outcome,
+                "detail": page.detail,
                 "vacancies_found": page.vacancies_found or len(page.vacancies),
             }
             for page in result.observations
