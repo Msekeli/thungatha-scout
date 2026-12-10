@@ -4,7 +4,6 @@ from uuid import UUID
 
 from psycopg.connection import Connection
 
-from scout.settings import get_settings
 from scout.vacancy_ingestion.career_page_staged_vacancy_finalization import (
     finish_crawl_run,
     finish_staged_crawl,
@@ -17,7 +16,7 @@ from scout.vacancy_ingestion.crawling.career_page_observation import (
     CareerPageCrawlResult,
 )
 from scout.vacancy_ingestion.extraction_error_diagnostics import safe_exception_detail
-from scout.vacancy_ingestion.vacancy_chunk_writer import VacancyChunkWriter
+from scout.vacancy_ingestion.source_extraction_pipeline import create_vacancy_writer
 
 __all__ = ["finish_crawl_run", "persist_staged_crawl"]
 
@@ -36,14 +35,7 @@ async def persist_staged_crawl(
         and not result.skipped_urls
         and all(page.outcome == "success" for page in result.observations)
     )
-    writer = VacancyChunkWriter(
-        factory,
-        source,
-        source_id,
-        run_id,
-        get_settings().extraction_persistence_chunk_size,
-        insert_only=batch_id is not None,
-    )
+    writer = create_vacancy_writer(factory, source, source_id, run_id, batch_id)
     after_id = 0
     try:
         while True:
