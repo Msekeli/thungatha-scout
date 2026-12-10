@@ -107,9 +107,7 @@ def test_batch_handler_error_is_preserved(monkeypatch):
         raise RuntimeError("staging database unavailable")
 
     result = asyncio.run(
-        _crawler(monkeypatch).crawl(
-            "https://example.com/careers", on_batch=fail_batch
-        )
+        _crawler(monkeypatch).crawl("https://example.com/careers", on_batch=fail_batch)
     )
 
     assert result.complete is False
