@@ -43,7 +43,15 @@ export function ExtractionBatchSourceProgressRow({
       <Badge variant={failed ? "destructive" : running ? "default" : "secondary"}>
         {sourceProgressLabel(source.status)}
       </Badge>
-      <span>{running ? "In progress" : source.status === "succeeded" ? "Done" : source.status === "empty" ? "No vacancies" : "—"}</span>
+      <span>
+        {running
+          ? "In progress"
+          : source.status === "succeeded"
+            ? "Done"
+            : source.status === "empty"
+              ? "No vacancies"
+              : "—"}
+      </span>
       <span className="tabular-nums">
         {source.jobs_received ?? "—"} received · {source.jobs_inserted ?? 0} new
       </span>
