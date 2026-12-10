@@ -304,7 +304,7 @@ Diagnostics record field presence and measurable content signals only. They do n
 
 **Status:** Outstanding; focused regression coverage has been added. Automatic repository formatting passed on 10 December 2026. Architecture Compliance stopped at the file-line-limit gate; the test suites and frontend checks were skipped.
 
-- Added `backend/test-suites/unit-tests/test_extraction_batch_source_diagnostics.py` to cover source diagnostics exposure, batch-state terminal mapping and the source-progress query parameters.
+- Added `backend/test-suites/unit-tests/test_extraction_batch_source_diagnostics.py` to cover source diagnostics exposure, terminal-state mapping, successful-empty versus partial outcomes and source-progress query parameters.
 - The changed source-progress component was split to remain within the 100-line limit.
 - The remaining five pre-existing line-limit violations are `extraction_batch_worker.py` (134), `extraction_batch_service.py` (126), `test_extraction_run_repository_deltas.py` (114), `ExtractionBatchReportHistory.tsx` (110) and `test_extraction_batch_read_operations.py` (102). These protected files were not changed.
 - The backend test suite, frontend regression tests, TypeScript check and frontend build did not run because the architecture workflow stopped at the line-limit gate.
@@ -340,7 +340,7 @@ This separates live operational state from historical reporting. It does not yet
 - The UI displays page/provider totals, attempt/retry/timeout counts, inserted/existing-skipped/freshness-excluded/location-excluded/undated counters where diagnostics are available.
 - Transient and rate-limited source failures are identified as retryable on a subsequent run. Other source outcomes remain visible by their actual outcome category and diagnostic detail.
 - The batch summary displays received, inserted, existing-skipped and freshness-excluded totals. Source filters include cancelled and interrupted outcomes.
-- Pending sources in a cancelled or interrupted batch are no longer misleadingly shown as waiting.
+- Pending sources in a cancelled or interrupted batch are no longer misleadingly shown as waiting. Successful empty results are distinct from partial retrieval and count as successful sources in the UI.
 - Existing batch polling, pause/resume/cancel actions and separate report history remain in place.
 
 **Remaining work:**
