@@ -21,7 +21,7 @@ from scout.vacancy_ingestion.source_extraction_pipeline import create_vacancy_wr
 __all__ = ["finish_crawl_run", "persist_staged_crawl"]
 
 
-async def _crawl_diagnostics(result):
+def _crawl_diagnostics(result):
     return {
         "pages_observed": len(result.observations),
         "vacancies_found": sum(
@@ -43,7 +43,7 @@ async def _crawl_diagnostics(result):
     }
 
 
-def persist_staged_crawl(
+async def persist_staged_crawl(
     factory: Callable[[], Connection],
     source: dict,
     source_id: UUID,
