@@ -25,11 +25,14 @@ from scout.vacancy_ingestion.crawling.career_page_url_validation import (
     validated_discovered_links,
 )
 from scout.vacancy_ingestion.extraction_error_diagnostics import safe_exception_detail
+
 VacancyBatchHandler = Callable[[list[NormalizedVacancy]], Awaitable[None]]
+
 
 class CareerPageCrawler:
     def __init__(self, settings: Settings | None = None) -> None:
         self._settings = settings or get_settings()
+
     async def crawl(
         self, start_url: str, on_batch: VacancyBatchHandler | None = None
     ) -> CareerPageCrawlResult:
@@ -55,6 +58,7 @@ class CareerPageCrawler:
             respect_robots_txt_file=self._settings.crawler_respect_robots_txt,
             retry_on_blocked=False,
         )
+
         @crawler.router.default_handler
         async def handle_page(context: HttpCrawlingContext) -> None:
             nonlocal handler_error
@@ -82,6 +86,7 @@ class CareerPageCrawler:
                     await context.add_requests(links)
 
         register_failure_handlers(crawler, failed, skipped)
+
         try:
             await crawler.run([safe_start_url])
         except Exception as error:  # noqa: BLE001
