@@ -21,6 +21,7 @@ export type ExtractionBatchSourceProgress = {
   jobs_updated: number | null;
   jobs_unchanged: number | null;
   jobs_excluded_freshness: number | null;
+  diagnostics: Record<string, unknown> | null;
   detail: string | null;
   started_at: string | null;
   finished_at: string | null;
