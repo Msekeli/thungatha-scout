@@ -15,6 +15,7 @@ export type ExtractionBatchSourceProgress = {
   employer_name: string;
   adapter_key: string;
   source_url: string;
+  current_stage: string | null;
   status: string;
   jobs_received: number | null;
   jobs_inserted: number | null;
