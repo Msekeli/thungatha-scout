@@ -94,3 +94,20 @@ def test_stale_vacancy_is_rejected_before_database_write():
     assert result.excluded_freshness == 1
     assert result.inserted == result.skipped_existing == result.unknown_dates == 0
     assert len(connection.calls) == 0
+
+
+
+def test_excluded_location_is_recorded_without_inserting_vacancy():
+    connection = Connection([None])
+    result = VacancyRepository(connection).insert_new_batch(
+        uuid4(),
+        uuid4(),
+        "https://jobs.example/careers",
+        [vacancy()],
+        now=datetime.now(UTC),
+    )
+    assert result.excluded_location == 1
+    assert result.inserted == result.skipped_existing == 0
+    assert len(connection.calls) == 2
+    assert "vacancy_location_exclusions" in connection.calls[1][0]
+    assert all("INSERT INTO vacancies" not in query for query, _ in connection.calls)
