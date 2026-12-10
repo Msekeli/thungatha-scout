@@ -518,3 +518,22 @@ Onboarding and initial extraction remain unchanged and out of scope.
 - Added unit coverage for onboarding versus recurring writer policy and reconciliation behavior.
 
 **Not yet delivered by this checkpoint:** AI-assisted page interpretation, richer HTML/JavaScript extraction strategies, company identity resolution, logo discovery improvements, or live-source verification. These require separate bounded checkpoints. No tests, builds, lint checks, database operations or live extractions were run as part of REC-SHARED-01.
+
+### REC-SHARED-02 — Generic career-page extraction strategies
+
+**Status:** Implemented on `dev`; verification pending.
+
+- Added deterministic HTML vacancy-card parsing as a fallback after JSON-LD `JobPosting` extraction.
+- Generic HTML extraction requires a same-host HTTPS job-detail URL, uses a nearby card heading for the title, and reads labelled location/description fields where present.
+- External ATS links remain on the platform detection and registered-adapter route rather than being ingested as generic HTML vacancies.
+- Added opt-in AI interpretation when deterministic extraction returns no vacancies. AI output is constrained to observed same-host job links, exact page evidence, titles and locations found in the source text. Descriptions are retained only when their exact text occurs in the source.
+- Added opt-in Playwright rendering when HTTP retrieval finds no vacancies and no known ATS platform is detected. Browser concurrency is one; existing crawler request, depth, timeout, robots and response-size settings remain in force.
+- Page diagnostics now retain page title, outcome and extraction detail.
+
+**Configuration:** AI remains disabled unless `AI_ENABLED=true`. Browser rendering remains disabled unless `CRAWLER_BROWSER_FALLBACK_ENABLED=true`. The existing `backend/.env.example` already exposes both controls. Playwright browser binaries must be installed in the local runtime before browser fallback is enabled.
+
+**Verification status:** Unit tests were added/updated for HTML extraction, AI evidence validation, browser fallback routing and the changed HTTP crawler factory. Tests have not been run. Playwright runtime availability and live generic/ATS sources have not been verified. This checkpoint does not claim Shoprite or Takealot extraction is fixed.
+
+**Preserved policies:** Registered ATS adapters retain precedence; onboarding/recurring persistence policies remain distinct; all normalized vacancies still pass through the shared writer and deterministic freshness, geographic, remote and persistence gates.
+
+**Not delivered:** Employer/company-name identity resolution, logo discovery improvements, a broad site-specific selector library, AI extraction for pages with no candidate job links, and live-source acceptance. These remain separate work.
