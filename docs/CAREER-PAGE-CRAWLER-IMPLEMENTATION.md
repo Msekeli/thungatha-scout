@@ -1,6 +1,6 @@
 # South African Careers-Page Crawling and ATS Adapter Strategy
 
-**Status:** Approved architecture direction; implementation pending checkpoint evidence  
+**Status:** Partial implementation on `dev`; live-source verification pending  
 **Updated:** 12 November 2026  
 **Branch:** `dev`
 
@@ -117,3 +117,36 @@ For each employer/platform pair record the official careers URL, final URL, fing
 - **AI-ENRICHMENT — Provider foundation:** settings, secret handling, provider interface, Gemini/Groq implementations, structured validation, cache contract, failover and mocked tests. AI stays disabled until credentials and models are configured locally.
 
 M4-SA-A acceptance requires bounded local crawling, explicit outcomes and provenance, known ATS handoff without duplicate retrieval, generic-page fixture coverage, shared persistence/pipeline integration, safe partial-run semantics, and mandatory repository quality checks. Live employer evidence is a separately recorded smoke test. No hosted recurring workload or paid usage is enabled by this plan.
+
+
+## 9. Implementation checkpoint — REC-SHARED-02 (10 December 2026)
+
+**Status:** Implemented on `dev`; verification pending. This is a partial delivery of the generic extraction strategy, not completion of M4-SA-A.
+
+The generic career-page path now applies these strategies in order:
+
+1. Detect registered ATS hosts and preserve the existing adapter-routing path.
+2. Parse JSON-LD `JobPosting` records.
+3. Parse ordinary HTML vacancy cards using job-detail links, headings and nearby location/description fields. Generic links are restricted to the employer's own HTTPS host; known ATS destinations remain eligible for platform detection and adapter dispatch.
+4. If deterministic parsing finds no vacancies, optionally call the configured AI runtime when `AI_ENABLED=true`. AI output must reference a URL present in the page, an exact evidence quote, a title present in page text, and a location present in page text. Descriptions are retained only when the exact text is present. Provider/model and extraction evidence are stored in the normalized raw payload.
+5. If HTTP retrieval yields no vacancies, optionally retry with Crawlee Playwright when `CRAWLER_BROWSER_FALLBACK_ENABLED=true`. Browser concurrency is fixed at one, while request count, depth, timeout, robots behavior and response-size limits use the existing crawler settings. Browser fallback remains disabled by default.
+
+Page-level diagnostics now retain page title, outcome and detail alongside request counts and vacancy counts. AI/browser failures are not silently presented as a complete extraction.
+
+### Boundaries
+
+- ATS adapters remain preferred over generic HTML or AI extraction.
+- AI is a bounded fallback, not a source of invented vacancy facts or an override for deterministic admission rules.
+- AI and browser fallback are opt-in. Existing default configuration keeps both disabled.
+- Browser rendering is attempted only when HTTP has not already found vacancies and no known ATS platform was detected.
+- Generic HTML/AI vacancy URLs must be same-host HTTPS links. Cross-host ATS links are left to platform detection and registered adapters.
+- All vacancies still pass through the shared normalized vacancy writer and existing freshness, geography, remote exclusion and persistence policies.
+
+### Verification still required
+
+- Run focused unit tests for JSON-LD, HTML cards, AI evidence validation, browser fallback routing, crawler errors and shared persistence.
+- Verify optional Playwright browser installation in the local runtime before enabling browser fallback.
+- Test representative generic career pages and ATS routing with controlled fixtures.
+- Run controlled Shoprite/Takealot source checks only after local tests pass; do not assume these sites are fixed from parser fixtures alone.
+- Confirm AI provider credentials/models locally before enabling AI. The code does not configure providers or incur AI usage while `AI_ENABLED=false`.
+- Record actual test and live-source results. No tests, builds, lint checks, database operations or live extractions were run for this checkpoint.
