@@ -45,10 +45,11 @@ def extract_vacancies_with_ai(
         settings,
     )
     source_urls = {item["url"] for item in links}
-    jobs = []
+    jobs, seen = [], set()
     for item in response.structured_output.vacancies:
         if (
             item.url not in source_urls
+            or item.url in seen
             or item.evidence not in text
             or not valid_title(item.title)
             or item.title.casefold() not in item.evidence.casefold()
@@ -58,6 +59,7 @@ def extract_vacancies_with_ai(
             )
         ):
             continue
+        seen.add(item.url)
         description = item.description
         if description and description.casefold() not in item.evidence.casefold():
             description = None
