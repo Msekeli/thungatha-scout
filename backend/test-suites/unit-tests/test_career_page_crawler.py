@@ -55,6 +55,7 @@ def _crawler(monkeypatch, scenario="success"):
     monkeypatch.setattr(module, "validate_public_career_url", lambda url: url)
     settings = SimpleNamespace(
         crawler_enabled=True,
+        ai_enabled=False,
         crawler_max_requests_per_run=5,
         crawler_max_depth=2,
         crawler_request_timeout_seconds=10,
