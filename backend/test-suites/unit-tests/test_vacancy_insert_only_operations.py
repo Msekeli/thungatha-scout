@@ -33,12 +33,12 @@ class Connection:
         return Cursor(row)
 
 
-def vacancy(title="Engineer", published_at=None, source_updated_at=None):
+def vacancy(title="Engineer", published_at=None, source_updated_at=None, location_text="Cape Town"):
     return NormalizedVacancy(
         external_job_id="job-123",
         title=title,
         description="Description",
-        location_text="Cape Town",
+        location_text=location_text,
         department=None,
         office=None,
         application_url="https://example.com/apply",
@@ -103,7 +103,7 @@ def test_excluded_location_is_recorded_without_inserting_vacancy():
         uuid4(),
         uuid4(),
         "https://jobs.example/careers",
-        [vacancy()],
+        [vacancy(location_text="Remote - Cape Town")],
         now=datetime.now(UTC),
     )
     assert result.excluded_location == 1
