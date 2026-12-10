@@ -29,9 +29,8 @@ export function useExtractionBatchPolling(options: Options) {
         await loadWorkspace();
         onNotice(
           `Run ${next.state}: ${next.successful_sources}/${next.source_count} sources succeeded; ` +
-            `${next.vacancies_added} added, ${next.vacancies_updated} updated, ` +
-            `${next.vacancies_unchanged} unchanged; ${next.vacancies_excluded_freshness} excluded by freshness, ` +
-            `${next.vacancies_missing} missing.`,
+            `${next.vacancies_inserted} inserted, ${next.vacancies_unchanged} existing skipped; ` +
+            `${next.vacancies_excluded_freshness} freshness excluded.`,
         );
       }
     },
