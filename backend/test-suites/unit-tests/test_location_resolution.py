@@ -60,9 +60,9 @@ def test_unrelated_text_does_not_match_substrings():
     assert resolve_location("New Cape Townish", REFERENCES).status == "unresolved"
 
 
-def test_multi_location_resolves_each_segment_and_preserves_evidence():
+def test_multi_location_preserves_components_and_remote_excludes_vacancy():
     result = resolve_location("Cape Town | London, United Kingdom | Remote", REFERENCES)
-    assert result.status == "resolved"
+    assert result.status == "excluded_remote"
     assert result.geoname_ids == (1,)
     assert [part.status for part in result.components] == [
         "resolved",
