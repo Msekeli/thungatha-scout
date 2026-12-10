@@ -1,3 +1,4 @@
+from scout.persistence.extraction_run_repository import ExtractionRunRepository
 from scout.vacancy_ingestion.source_extraction_pipeline import finish_vacancy_run
 from scout.vacancy_ingestion.career_page_vacancy_staging_repository import (
     CareerPageVacancyStagingRepository,
