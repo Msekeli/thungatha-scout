@@ -8,6 +8,7 @@ from scout.ai.ai_request import AIRequest
 from scout.ai.ai_runtime import execute_ai_request
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
+from scout.vacancy_ingestion.crawling.career_page_html_fields import valid_title
 _JOB_PATH = re.compile(
     r"/(?:job|jobs|vacancy|vacancies|position|positions|opening|openings|"
     r"opportunity|opportunities)(?:/|$)",
@@ -56,12 +57,16 @@ def extract_vacancies_with_ai(
         if (
             item.url not in source_urls
             or item.evidence not in text
-            or item.title.casefold() not in text.casefold()
-            or (item.location and item.location.casefold() not in text.casefold())
+            or not valid_title(item.title)
+            or item.title.casefold() not in item.evidence.casefold()
+            or (
+                item.location
+                and item.location.casefold() not in item.evidence.casefold()
+            )
         ):
             continue
         description = item.description
-        if description and description.casefold() not in text.casefold():
+        if description and description.casefold() not in item.evidence.casefold():
             description = None
         jobs.append(
             NormalizedVacancy(
@@ -94,6 +99,10 @@ def _candidate_links(selector, page_url):
         if parsed.scheme != "https" or parsed.hostname != host:
             continue
         if not _JOB_PATH.search(parsed.path):
+            continue
+        if parsed.path.rstrip("/").rsplit("/", 1)[-1].lower() in {
+            "browse", "search", "list", "all"
+        }:
             continue
         label = " ".join(anchor.css("::text").getall()).strip()
         links.append({"url": url, "label": label[:180]})
