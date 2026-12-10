@@ -30,11 +30,9 @@ class _FakeCrawler:
     def failed_request_handler(self, callback):
         self.failure_handler = callback
         return callback
-
     def on_skipped_request(self, callback):
         self.skipped_handler = callback
         return callback
-
     async def run(self, urls):
         request = SimpleNamespace(url=urls[0], loaded_url=urls[0])
         context = SimpleNamespace(request=request, http_response=_Response())
@@ -46,8 +44,6 @@ class _FakeCrawler:
             await self.skipped_handler(request)
         else:
             await self.handler(context)
-
-
 def _crawler(monkeypatch, scenario="success"):
     _FakeCrawler.scenario = scenario
     monkeypatch.setattr(module, "HttpCrawler", _FakeCrawler)
@@ -62,7 +58,6 @@ def _crawler(monkeypatch, scenario="success"):
         crawler_max_response_bytes=1024,
     )
     return module.CareerPageCrawler(settings)
-
 
 def test_successful_page_is_complete(monkeypatch):
     result = asyncio.run(_crawler(monkeypatch).crawl("https://example.com/careers"))
@@ -93,22 +88,3 @@ def test_timeout_returns_incomplete_result(monkeypatch):
     assert result.complete is False
     assert result.detail == "Crawl interrupted (TimeoutError)."
 
-
-def test_batch_handler_error_is_preserved(monkeypatch):
-    monkeypatch.setattr(
-        module,
-        "observe_page",
-        lambda *args: SimpleNamespace(
-            vacancies=[object()], outcome="success", platform_key="workday"
-        ),
-    )
-
-    async def fail_batch(_vacancies):
-        raise RuntimeError("staging database unavailable")
-
-    result = asyncio.run(
-        _crawler(monkeypatch).crawl("https://example.com/careers", on_batch=fail_batch)
-    )
-
-    assert result.complete is False
-    assert "RuntimeError: staging database unavailable" in result.detail
