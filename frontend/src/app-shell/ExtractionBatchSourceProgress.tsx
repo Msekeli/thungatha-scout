@@ -6,6 +6,7 @@ import type {
   ExtractionBatchSourceProgress as SourceProgress,
 } from "../api";
 import { CompanyLogo } from "./CompanyLogo";
+import { ExtractionBatchSourceDiagnostics } from "./extraction-batch-source-diagnostics";
 import {
   isFailedSourceProgress,
   matchesSourceProgressFilters,
@@ -67,6 +68,7 @@ export function ExtractionBatchSourceProgress({
                   {source.adapter_key} · {source.source_url}
                 </p>
                 {source.detail && <p className="truncate text-destructive">{source.detail}</p>}
+                <ExtractionBatchSourceDiagnostics source={source} />
               </div>
             </div>
             <Badge variant={isFailed ? "destructive" : isRunning ? "default" : "secondary"}>
