@@ -35,3 +35,5 @@ def test_source_progress_exposes_diagnostics_and_terminal_source_states():
     assert connection.parameters == (batch_id, batch_id)
     assert "batch.state IN ('cancelled', 'interrupted')" in connection.query
     assert "run.diagnostics" in connection.query
+    assert "run.outcome = 'empty' AND run.complete" in connection.query
+    assert "THEN 'partial'" in connection.query
