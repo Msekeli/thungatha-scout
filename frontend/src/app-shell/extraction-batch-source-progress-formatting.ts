@@ -21,6 +21,13 @@ const sourceLabels: Record<string, string> = {
   partial: "Partial",
   cancelled: "Cancelled",
   interrupted: "Interrupted",
+  transient_failure: "Transient failure",
+  persistence_failure: "Persistence failure",
+  rate_limited: "Rate limited",
+  not_found: "Source not found",
+  malformed: "Malformed data",
+  blocked: "Blocked",
+  failed: "Failed",
 };
 export const sourceProgressLabel = (status: string) =>
   sourceLabels[status] ?? status.replaceAll("_", " ");
