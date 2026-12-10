@@ -8,7 +8,6 @@ from scout.ai.ai_request import AIRequest
 from scout.ai.ai_runtime import execute_ai_request
 from scout.settings import Settings, get_settings
 from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
-
 _JOB_PATH = re.compile(
     r"/(?:job|jobs|vacancy|vacancies|position|positions|opening|openings|"
     r"opportunity|opportunities)(?:/|$)",
