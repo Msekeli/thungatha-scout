@@ -2,6 +2,7 @@ import asyncio
 from types import SimpleNamespace
 
 from scout.vacancy_ingestion.crawling import career_page_crawler as module
+from scout.vacancy_ingestion.crawling import career_page_http_crawler
 
 
 class _Response:
@@ -50,7 +51,7 @@ class _FakeCrawler:
 
 def _crawler(monkeypatch, scenario="success"):
     _FakeCrawler.scenario = scenario
-    monkeypatch.setattr(module, "HttpCrawler", _FakeCrawler)
+    monkeypatch.setattr(career_page_http_crawler, "HttpCrawler", _FakeCrawler)
     monkeypatch.setattr(module, "validate_public_career_url", lambda url: url)
     settings = SimpleNamespace(
         crawler_enabled=True,
@@ -60,6 +61,7 @@ def _crawler(monkeypatch, scenario="success"):
         crawler_max_concurrency=1,
         crawler_respect_robots_txt=True,
         crawler_max_response_bytes=1024,
+        crawler_browser_fallback_enabled=False,
     )
     return module.CareerPageCrawler(settings)
 
@@ -91,4 +93,4 @@ def test_timeout_returns_incomplete_result(monkeypatch):
         _crawler(monkeypatch, "timeout").crawl("https://example.com/careers")
     )
     assert result.complete is False
-    assert result.detail == "Crawl interrupted (TimeoutError)."
+    assert result.detail.startswith("Crawl interrupted: TimeoutError")
