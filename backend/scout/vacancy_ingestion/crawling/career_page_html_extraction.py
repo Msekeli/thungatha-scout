@@ -23,6 +23,8 @@ def parse_html_vacancies(html: str, page_url: str) -> list[NormalizedVacancy]:
         path = urlparse(url).path
         if not _JOB_PATH.search(path) or _SKIP_PATH.search(path):
             continue
+        if re.search(r"/(?:browse|search|list|all)/?$", path, re.I):
+            continue
         if urlparse(url).scheme != "https":
             continue
         card = _job_card(anchor)
@@ -39,7 +41,10 @@ def _job_card(anchor):
         anchor.xpath(
             "ancestor::*[self::article or self::li or "
             "contains(translate(@class, 'JOB', 'job'), 'job') or "
-            "contains(translate(@class, 'CARD', 'card'), 'card')][1]"
+            "contains(translate(@class, 'CARD', 'card'), 'card') or "
+            "contains(translate(@class, 'POSITION', 'position'), 'position') or "
+            "contains(translate(@class, 'VACANCY', 'vacancy'), 'vacancy') or "
+            "@data-job][1]"
         ).get()
         or anchor.get()
     )
@@ -100,7 +105,8 @@ def _valid_title(value):
         return False
     text = value.strip()
     return 5 <= len(text) <= 180 and not re.search(
-        r"^(apply|read more|view all|learn more|search|login|register)$",
+        r"^(apply|apply now|read more|view all|view role|view job|browse jobs|"
+        r"learn more|search|login|register)$",
         text,
         re.I,
     )
