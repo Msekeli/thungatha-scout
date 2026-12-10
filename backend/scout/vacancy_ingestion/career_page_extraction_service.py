@@ -86,7 +86,7 @@ class CareerPageExtractionService:
                     f"Detected {detected}, but no matching registered source exists.",
                 )
             return await persist_staged_crawl(
-                self._connection_factory, source, source_id, run_id, result
+                self._connection_factory, source, source_id, run_id, result, batch_id
             )
         except Exception as error:  # noqa: BLE001
             return finish_crawl_run(
