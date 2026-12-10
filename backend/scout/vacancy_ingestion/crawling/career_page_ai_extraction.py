@@ -61,15 +61,14 @@ def extract_vacancies_with_ai(
             or (item.location and item.location.casefold() not in text.casefold())
         ):
             continue
+        description = item.description
+        if description and description.casefold() not in text.casefold():
+            description = None
         jobs.append(
             NormalizedVacancy(
                 external_job_id=item.url,
                 title=item.title.strip(),
-                description=(
-                item.description
-                if item.description and item.description.casefold() in text.casefold()
-                else None
-            ),
+                description=description,
                 location_text=item.location,
                 department=None,
                 office=None,
@@ -86,7 +85,6 @@ def extract_vacancies_with_ai(
             )
         )
     return jobs
-
 
 def _candidate_links(selector, page_url):
     host = urlparse(page_url).hostname
