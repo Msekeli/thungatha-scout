@@ -43,3 +43,18 @@ def test_browser_fallback_skips_when_http_already_found_vacancies():
         asyncio.run(run_browser_fallback(result, "https://example.com", settings))
         is result
     )
+
+
+def test_browser_fallback_never_retries_blocked_pages(monkeypatch):
+    async def fail(*args, **kwargs):
+        raise AssertionError("blocked pages must not be retried")
+
+    monkeypatch.setattr(browser, "crawl_rendered_pages", fail)
+    page = SimpleNamespace(
+        vacancies=(), vacancies_found=0, platform_key=None, outcome="blocked"
+    )
+    result = CareerPageCrawlResult((page,), False, (), ())
+    settings = SimpleNamespace(crawler_browser_fallback_enabled=True)
+    assert asyncio.run(
+        run_browser_fallback(result, "https://example.com", settings)
+    ) is result
