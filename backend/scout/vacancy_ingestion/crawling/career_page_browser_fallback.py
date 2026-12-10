@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import timedelta
 from types import SimpleNamespace
 
@@ -5,7 +6,6 @@ from crawlee import ConcurrencySettings
 from crawlee.crawlers import PlaywrightCrawler, PlaywrightCrawlingContext
 
 from scout.settings import Settings
-from scout.vacancy_ingestion.adapters.ats_adapter_contracts import NormalizedVacancy
 from scout.vacancy_ingestion.crawling.career_page_extraction_strategy import (
     observe_with_fallback,
 )
@@ -15,8 +15,6 @@ from scout.vacancy_ingestion.crawling.career_page_observation import (
 from scout.vacancy_ingestion.crawling.career_page_url_validation import (
     validated_discovered_links,
 )
-
-BrowserBatchHandler = callable
 
 
 async def crawl_rendered_pages(
@@ -60,12 +58,10 @@ async def crawl_rendered_pages(
         )
         if on_batch and observation.vacancies:
             await on_batch(list(observation.vacancies))
-            observation = observation.__class__(
-                **{
-                    **observation.__dict__,
-                    "vacancies_found": len(observation.vacancies),
-                    "vacancies": (),
-                }
+            observation = replace(
+                observation,
+                vacancies_found=len(observation.vacancies),
+                vacancies=(),
             )
         observations.append(observation)
         if observation.outcome == "success" and not observation.platform_key:
